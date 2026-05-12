@@ -1,0 +1,142 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero__top">
+      <view>
+        <text class="eyebrow">本地特色导览</text>
+        <view class="hero__title">乡味地图</view>
+      </view>
+      <view class="weather">
+        <text class="weather__main">28°</text>
+        <text class="weather__sub">适合出游</text>
+      </view>
+    </view>
+    <view class="hero__copy">老店美食、农产品直播、便民设施、文旅路线和亲子活动，一页快速找到今天的去处。</view>
+    <view class="hero__actions">
+      <button class="primary-action" bindtap="onNavigateTap">一键导航</button>
+      <button class="ghost-action" bindtap="onRoutesTap">查看路线</button>
+    </view>
+    <view class="stats">
+      <view class="stat" wx:for="{{stats}}" wx:key="label">
+        <text class="stat__value">{{item.value}}</text>
+        <text class="stat__label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-card" wx:for="{{quickEntries}}" wx:key="title" bindtap="onCategoryTap" data-type="{{item.type}}">
+      <text class="quick-card__icon">{{item.icon}}</text>
+      <view>
+        <view class="quick-card__title">{{item.title}}</view>
+        <view class="quick-card__desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section__head">
+      <view>
+        <text class="section__label">美食探店</text>
+        <view class="section__title">本地特色老店</view>
+      </view>
+      <text class="section__link" bindtap="onCategoryTap" data-type="food">全部</text>
+    </view>
+    <view class="shop-card" wx:for="{{shops}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+      <view class="shop-card__photo {{item.coverClass}}">
+        <text>{{item.coverText}}</text>
+      </view>
+      <view class="shop-card__content">
+        <view class="shop-card__row">
+          <text class="shop-card__name">{{item.name}}</text>
+          <view class="rating">
+            <view class="rating-stars">
+              <view class="rating-star" wx:for="{{item.starFills}}" wx:for-item="fill" wx:key="index">
+                <text class="rating-star__base">☆</text>
+                <text class="rating-star__fill" style="width: {{fill}};">★</text>
+              </view>
+            </view>
+            <text class="rating__score">{{item.score}}</text>
+          </view>
+        </view>
+        <view class="shop-card__meta">{{item.tag}} · {{item.distance}}</view>
+        <view class="shop-card__desc">{{item.desc}}</view>
+        <view class="shop-card__actions">
+          <button catchtap="onNavigateTap">导航到店</button>
+          <text>评价留言</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section product-section">
+    <view class="section__head">
+      <view>
+        <text class="section__label">农产品展示</text>
+        <view class="section__title">特产与直播短剧</view>
+      </view>
+      <text class="live-badge" bindtap="onCategoryTap" data-type="farm">直播预告</text>
+    </view>
+    <scroll-view class="product-scroll" scroll-x="true" enable-flex="true">
+      <view class="product-card {{item.colorClass}}" wx:for="{{farmProducts}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+        <text class="product-card__label">{{item.label}}</text>
+        <view class="product-card__name">{{item.name}}</view>
+        <view class="product-card__footer">图文 + 视频介绍</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="section map-section">
+    <view class="section__head">
+      <view>
+        <text class="section__label">便民服务</text>
+        <view class="section__title">附近设施标注</view>
+      </view>
+    </view>
+    <view class="map-panel" bindtap="onNavigateTap">
+      <view class="map-pin map-pin--one">P</view>
+      <view class="map-pin map-pin--two">充</view>
+      <view class="map-pin map-pin--three">WC</view>
+      <view class="map-road map-road--one"></view>
+      <view class="map-road map-road--two"></view>
+      <text class="map-panel__hint">点位导航示意</text>
+    </view>
+    <view class="service-grid">
+      <view class="service-item" wx:for="{{services}}" wx:key="name" bindtap="onNavigateTap">
+        <text>{{item.name}}</text>
+        <text>{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section__head">
+      <view>
+        <text class="section__label">游玩服务</text>
+        <view class="section__title">文旅路线推荐</view>
+      </view>
+    </view>
+    <view class="route-card" wx:for="{{routes}}" wx:key="title" bindtap="onRoutesTap" data-id="{{item.id}}">
+      <view>
+        <view class="route-card__title">{{item.title}}</view>
+        <view class="route-card__meta">{{item.meta}}</view>
+      </view>
+      <text class="route-card__time">{{item.duration}}</text>
+    </view>
+  </view>
+
+  <view class="section activity-section">
+    <view class="section__head">
+      <view>
+        <text class="section__label">线上预约</text>
+        <view class="section__title">亲子与研学活动</view>
+      </view>
+    </view>
+    <view class="activity-card" wx:for="{{activities}}" wx:key="title" bindtap="onActivityDetailTap" data-id="{{item.id}}">
+      <view>
+        <view class="activity-card__title">{{item.title}}</view>
+        <view class="activity-card__meta">{{item.time}} · {{item.remain}}</view>
+      </view>
+      <button class="{{item.used ? 'activity-card__button--used' : 'activity-card__button'}}" catchtap="onReserveTap" data-id="{{item.id}}">{{item.used ? '已预约' : '预约'}}</button>
+    </view>
+  </view>
+</view>

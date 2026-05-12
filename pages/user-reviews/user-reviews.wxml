@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="header">
+    <text class="eyebrow">我的反馈</text>
+    <view class="title">评价留言</view>
+  </view>
+  <view class="form-card">
+    <view class="form-title">提供评价留言</view>
+    <textarea placeholder="写下你的体验或建议" value="{{reviewText}}" bindinput="onTextInput"></textarea>
+    <button class="submit" bindtap="onSubmitReview">提交评价</button>
+  </view>
+  <view class="card" wx:for="{{reviews}}" wx:key="target">
+    <view class="card__top">
+      <text class="card__title">{{item.target}}</text>
+      <view class="rating">
+        <view class="rating-stars">
+          <view class="rating-star" wx:for="{{item.starFills}}" wx:for-item="fill" wx:key="index">
+            <text class="rating-star__base">☆</text>
+            <text class="rating-star__fill" style="width: {{fill}};">★</text>
+          </view>
+        </view>
+        <text class="score">{{item.score}}</text>
+      </view>
+    </view>
+    <view class="card__text">{{item.text}}</view>
+  </view>
+</view>

@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/map/map",
+    "pages/routes/routes",
+    "pages/category/category",
+    "pages/detail/detail",
+    "pages/activity/activity",
+    "pages/booking-form/booking-form",
+    "pages/profile/profile",
+    "pages/user-bookings/user-bookings",
+    "pages/user-routes/user-routes",
+    "pages/user-checkins/user-checkins",
+    "pages/user-reviews/user-reviews",
+    "pages/user-support/user-support",
+    "pages/user-feedback/user-feedback",
+    "pages/user-about/user-about"
+  ],
+  "window": {
+    "navigationBarTitleText": "乡味地图",
+    "navigationBarBackgroundColor": "#2f6b4f",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f1e7"
+  },
+  "tabBar": {
+    "color": "#7a887f",
+    "selectedColor": "#2f6b4f",
+    "backgroundColor": "#fffdf7",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tab-user.png",
+        "selectedIconPath": "assets/tab-user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

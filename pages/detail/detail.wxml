@@ -1,0 +1,79 @@
+<view class="page">
+  <view wx:if="{{content.mode === 'farm'}}">
+    <view class="farm-hero">
+      <text class="farm-hero__eyebrow">{{content.eyebrow}}</text>
+      <view class="farm-hero__title">{{content.title}}</view>
+      <view class="farm-hero__summary">{{content.coverSummary}}</view>
+      <view class="farm-hero__badge">{{content.coverTag}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">产地亮点</view>
+      <view class="section-copy">{{content.summary}}</view>
+      <view class="compare-grid">
+        <view class="compare-item" wx:for="{{content.compare}}" wx:key="label">
+          <text class="compare-item__label">{{item.label}}</text>
+          <text class="compare-item__value">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel action-panel">
+      <view class="action-tile" bindtap="onOpenDramaTap">
+        <text class="action-tile__label">{{content.drama.title}}</text>
+        <view class="action-tile__desc">{{content.drama.desc}}</view>
+      </view>
+      <view class="action-tile action-tile--accent" bindtap="onOpenLiveTap">
+        <text class="action-tile__label">{{content.live.title}}</text>
+        <view class="action-tile__time">{{content.live.time}}</view>
+        <view class="action-tile__desc">{{content.live.desc}}</view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">图文介绍建议</view>
+      <view class="story-point" wx:for="{{content.storyPoints}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">互动入口</view>
+      <view class="actions">
+        <button bindtap="onNavigateTap">前往展销点</button>
+        <button class="ghost" bindtap="onLikeTap">加入想买</button>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">用户评价</view>
+      <view class="comment" wx:for="{{content.comments}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+
+  <view wx:else>
+    <view class="cover">
+      <text>{{content.title}}</text>
+    </view>
+
+    <view class="panel">
+      <view class="title">{{content.title}}</view>
+      <view class="meta">图文介绍 · 用户评价 · 一键导航</view>
+      <view class="desc">{{content.summary}}</view>
+      <view class="actions">
+        <button bindtap="onNavigateTap">导航前往</button>
+        <button class="ghost" bindtap="onLikeTap">想去</button>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">晒图活动</view>
+      <view class="photo-row">
+        <view class="photo" wx:for="{{content.photos}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="section-title">用户评价</view>
+      <view class="comment" wx:for="{{content.comments}}" wx:key="*this">{{item}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,145 @@
+.page {
+  padding: 24rpx;
+}
+
+.map-hero,
+.point-card {
+  border-radius: 28rpx;
+  background: #fffdf7;
+  box-shadow: 0 12rpx 34rpx rgba(88, 61, 30, 0.08);
+}
+
+.map-hero {
+  overflow: hidden;
+  padding: 28rpx;
+}
+
+.eyebrow {
+  color: #b1722e;
+  font-size: 22rpx;
+}
+
+.title {
+  margin-top: 8rpx;
+  color: #24372f;
+  font-size: 42rpx;
+  font-weight: 800;
+}
+
+.mini-map {
+  position: relative;
+  height: 310rpx;
+  margin-top: 24rpx;
+  overflow: hidden;
+  border-radius: 24rpx;
+  background: #e6efe5;
+}
+
+.road {
+  position: absolute;
+  height: 34rpx;
+  border-radius: 999rpx;
+  background: white;
+}
+
+.road-a {
+  top: 110rpx;
+  left: -30rpx;
+  width: 600rpx;
+  transform: rotate(-16deg);
+}
+
+.road-b {
+  right: -60rpx;
+  bottom: 88rpx;
+  width: 480rpx;
+  transform: rotate(28deg);
+}
+
+.pin {
+  position: absolute;
+  z-index: 1;
+  min-width: 60rpx;
+  height: 60rpx;
+  padding: 0 12rpx;
+  border-radius: 20rpx 20rpx 20rpx 6rpx;
+  background: #2f6b4f;
+  color: white;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 60rpx;
+  text-align: center;
+}
+
+.pin-a {
+  top: 72rpx;
+  left: 120rpx;
+}
+
+.pin-b {
+  top: 156rpx;
+  right: 160rpx;
+  background: #d79a41;
+}
+
+.pin-c {
+  bottom: 54rpx;
+  left: 310rpx;
+  background: #bd5734;
+}
+
+.tabs {
+  margin: 22rpx 0 8rpx;
+  white-space: nowrap;
+}
+
+.tab {
+  display: inline-flex;
+  height: 64rpx;
+  align-items: center;
+  margin-right: 14rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #fffdf7;
+  color: #64736c;
+  font-size: 25rpx;
+}
+
+.tab--active {
+  background: #2f6b4f;
+  color: white;
+}
+
+.point-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  margin-top: 18rpx;
+  padding: 24rpx;
+}
+
+.point-card__name {
+  color: #24372f;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.point-card__meta,
+.point-card__desc {
+  margin-top: 8rpx;
+  color: #77847d;
+  font-size: 23rpx;
+}
+
+.point-card button {
+  flex: 0 0 auto;
+  height: 58rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #2f6b4f;
+  color: white;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 58rpx;
+}

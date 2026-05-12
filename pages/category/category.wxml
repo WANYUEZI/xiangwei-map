@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="header">
+    <text class="eyebrow">专题入口</text>
+    <view class="title">{{title}}</view>
+    <view class="subtitle">{{subtitle}}</view>
+  </view>
+
+  <view class="feature-card" wx:for="{{cards}}" wx:key="id" bindtap="onOpenDetail" data-id="{{item.id}}">
+    <view class="feature-card__cover">{{index + 1}}</view>
+    <view>
+      <view class="feature-card__title">{{item.title}}</view>
+      <view class="feature-card__meta">查看介绍、评价、留言与导航</view>
+    </view>
+  </view>
+</view>

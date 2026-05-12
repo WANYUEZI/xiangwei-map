@@ -1,0 +1,59 @@
+.page {
+  padding: 24rpx;
+}
+
+.header,
+.feature-card {
+  border-radius: 28rpx;
+  background: #fffdf7;
+  box-shadow: 0 12rpx 34rpx rgba(88, 61, 30, 0.08);
+}
+
+.header {
+  padding: 30rpx;
+}
+
+.eyebrow {
+  color: #b1722e;
+  font-size: 22rpx;
+}
+
+.title {
+  margin-top: 8rpx;
+  color: #24372f;
+  font-size: 42rpx;
+  font-weight: 800;
+}
+
+.subtitle,
+.feature-card__meta {
+  margin-top: 10rpx;
+  color: #77847d;
+  font-size: 24rpx;
+}
+
+.feature-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 20rpx;
+  padding: 22rpx;
+}
+
+.feature-card__cover {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 22rpx;
+  background: #2f6b4f;
+  color: white;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 104rpx;
+  text-align: center;
+}
+
+.feature-card__title {
+  color: #24372f;
+  font-size: 30rpx;
+  font-weight: 800;
+}

@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="panel">
+    <text class="eyebrow">服务支持</text>
+    <view class="title">联系客服</view>
+    <view class="desc">如需路线咨询、活动预约协助或商户入驻沟通，可联系游客服务中心。</view>
+    <button bindtap="onCallTap">联系游客服务中心</button>
+  </view>
+</view>

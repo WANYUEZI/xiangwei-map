@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="map-hero">
+    <view>
+      <text class="eyebrow">多点位导航</text>
+      <view class="title">附近便民设施</view>
+    </view>
+    <view class="mini-map">
+      <view class="road road-a"></view>
+      <view class="road road-b"></view>
+      <view class="pin pin-a">P</view>
+      <view class="pin pin-b">充</view>
+      <view class="pin pin-c">WC</view>
+    </view>
+  </view>
+
+  <scroll-view class="tabs" scroll-x="true" enable-flex="true">
+    <view class="tab {{activeTab === index ? 'tab--active' : ''}}" wx:for="{{tabs}}" wx:key="label" bindtap="onTabTap" data-index="{{index}}">
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <view class="point-card" wx:for="{{filteredPoints}}" wx:key="name">
+    <view>
+      <view class="point-card__name">{{item.name}}</view>
+      <view class="point-card__meta">{{item.type}} · {{item.distance}}</view>
+      <view class="point-card__desc">{{item.desc}}</view>
+    </view>
+    <button bindtap="onStartNavigation" data-name="{{item.name}}">导航</button>
+  </view>
+</view>

@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="hero">
+    <text class="eyebrow">线上预约</text>
+    <view class="title">{{activity.title}}</view>
+    <view class="meta">{{activity.time}} · {{activity.remain}}</view>
+  </view>
+
+  <view class="panel">
+    <view class="section-title">活动介绍</view>
+    <view class="desc">{{activity.intro}}</view>
+  </view>
+
+  <view class="panel">
+    <view class="section-title">预约说明</view>
+    <view class="desc">点击下方活动的预约按钮后，会进入预约表单页填写人数、日期、联系人和手机号，再提交到“我的预约”。</view>
+  </view>
+
+  <view class="panel">
+    <view class="section-title">线上预约</view>
+    <view class="activity-row" wx:for="{{activities}}" wx:key="id">
+      <view>
+        <view class="activity-row__title">{{item.title}}</view>
+        <view class="activity-row__meta">{{item.time}} · {{item.remain}}</view>
+      </view>
+      <button class="{{item.used ? 'button--used' : ''}}" bindtap="onSubmitTap" data-id="{{item.id}}">{{item.used ? '已预约' : '预约'}}</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="header">
+    <text class="eyebrow">文旅路线推荐</text>
+    <view class="title">今天这样玩</view>
+  </view>
+
+  <view class="route-card" wx:for="{{routes}}" wx:key="title">
+    <view class="route-card__top">
+      <view>
+        <view class="route-card__title">{{item.title}}</view>
+        <view class="route-card__meta">{{item.duration}} · {{item.highlight}}</view>
+      </view>
+      <button class="{{item.used ? 'button--used' : ''}}" bindtap="onUseRoute" data-id="{{item.id}}">{{item.used ? '已使用' : '使用'}}</button>
+    </view>
+    <view class="steps">
+      <view class="step" wx:for="{{item.stops}}" wx:for-item="stop" wx:key="*this">
+        <view class="dot"></view>
+        <text>{{stop}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="panel">
+    <text class="eyebrow">关于项目</text>
+    <view class="title">乡味地图</view>
+    <view class="desc">面向游客和本地居民的文旅服务小程序参考页，聚合美食、农产品、便民设施、路线和活动预约。</view>
+  </view>
+  <view class="feature" wx:for="{{features}}" wx:key="*this">{{item}}</view>
+</view>
