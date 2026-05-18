@@ -6,6 +6,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const app = JSON.parse(read("app.json"));
 
 const requiredPages = [
+  "pages/ad/ad",
   "pages/home/home",
   "pages/map/map",
   "pages/routes/routes",
@@ -21,6 +22,7 @@ const requiredPages = [
   "pages/user-support/user-support",
   "pages/user-feedback/user-feedback",
   "pages/user-about/user-about"
+  
 ];
 
 for (const page of requiredPages) {
@@ -122,7 +124,8 @@ if (!userRoutesJs.includes("wx.getStorageSync(\"myRoutes\"") || !userRoutesJs.in
 }
 
 const reviewsWxml = read("pages/user-reviews/user-reviews.wxml");
-if (!reviewsWxml.includes("textarea") || !reviewsWxml.includes("评分")) {
+const reviewsJs = read("pages/user-reviews/user-reviews.js");
+if (!reviewsWxml.includes("textarea") || !reviewsJs.includes("onSubmitReview")) {
   throw new Error("reviews page must provide review input");
 }
 
@@ -159,5 +162,9 @@ const detailWxml = read("pages/detail/detail.wxml");
 if (!detailJs.includes("farm-sweet-potato") || !detailJs.includes("直播预告") || !detailJs.includes("短剧看点") || !detailWxml.includes("action-tile")) {
   throw new Error("farm detail page must provide a richer product feature layout");
 }
-
+const adJs =read("pages/ad/ad.js")
+const adWxml = read("pages/ad/ad.wxml");
+if (!adJs.includes("countdown") || !adJs.includes("reLaunch") || !adWxml.includes("跳过")) {
+  throw new Error("ad page must provide countdown skip and auto redirect");
+}
 console.log("miniapp validation passed");
