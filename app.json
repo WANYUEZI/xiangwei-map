@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/ad/ad",
     "pages/home/home",
     "pages/map/map",
     "pages/routes/routes",
@@ -15,6 +16,7 @@
     "pages/user-support/user-support",
     "pages/user-feedback/user-feedback",
     "pages/user-about/user-about"
+    
   ],
   "window": {
     "navigationBarTitleText": "乡味地图",

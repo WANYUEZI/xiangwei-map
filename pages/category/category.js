@@ -12,9 +12,12 @@ const CONTENT = {
     title: "农产品",
     subtitle: "特产图文、视频和直播广告",
     cards: [
-      { id: "farm-sweet-potato", title: "山地番薯" },
-      { id: "farm-rice-wine", title: "古法米酒" },
-      { id: "farm-kueh", title: "手作粿品" }
+      { id: "farm-bamboo-shoots", title: "坪埔竹笋" },
+      { id: "farm-vegetable", title: "新亨菜脯" },
+      { id: "farm-dongcai", title: "仙美冬菜" },
+      { id: "farm-oil", title: "仙美金桔油" },
+      { id: "farm-wulan", title: "仙美乌榄" },
+      { id: "farm-cookie", title: "硕联糖葱薄饼" }
     ]
   },
   service: {

@@ -36,9 +36,12 @@ Page({
       }
     ],
     farmProducts: [
-      { name: "山地番薯", label: "短剧同款", colorClass: "product-card--red", id: "farm-sweet-potato" },
-      { name: "古法米酒", label: "直播热推", colorClass: "product-card--green", id: "farm-rice-wine" },
-      { name: "手作粿品", label: "伴手礼", colorClass: "product-card--gold", id: "farm-kueh" }
+      { name: "坪埔竹笋", label: "淘宝在售", colorClass: "product-card--red", id: "farm-bamboo-shoots" },
+      { name: "新亨菜脯", label: "淘宝在售", colorClass: "product-card--green", id: "farm-vegetable" },
+      { name: "仙美冬菜", label: "淘宝在售", colorClass: "product-card--gold", id: "farm-dongcai" },
+      { name: "仙美金桔油", label: "淘宝在售", colorClass: "product-card--red", id: "farm-oil" },
+      { name: "仙美乌榄", label: "淘宝在售", colorClass: "product-card--green", id: "farm-wulan" },
+      { name: "硕联糖葱薄饼", label: "淘宝在售", colorClass: "product-card--gold", id: "farm-cookie" },
     ],
     services: [
       { name: "停车场", count: "3处" },
