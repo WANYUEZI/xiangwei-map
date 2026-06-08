@@ -17,19 +17,6 @@
         </view>
       </view>
     </view>
-
-    <view class="panel action-panel">
-      <view class="action-tile" bindtap="onOpenDramaTap">
-        <text class="action-tile__label">{{content.drama.title}}</text>
-        <view class="action-tile__desc">{{content.drama.desc}}</view>
-      </view>
-      <view class="action-tile action-tile--accent" bindtap="onOpenLiveTap">
-        <text class="action-tile__label">{{content.live.title}}</text>
-        <view class="action-tile__time">{{content.live.time}}</view>
-        <view class="action-tile__desc">{{content.live.desc}}</view>
-      </view>
-    </view>
-
     <view class="panel">
       <view class="section-title">图文介绍建议</view>
       <view class="story-point" wx:for="{{content.storyPoints}}" wx:key="*this">{{item}}</view>
