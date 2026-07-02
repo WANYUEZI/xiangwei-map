@@ -1,17 +1,24 @@
 <view class="page">
+  <!-- ==================== 登录卡片 ==================== -->
   <view class="login-card">
     <view class="avatar">
-      <text wx:if="{{!isLoggedIn}}">未</text>
-      <text wx:else>乡</text>
+      <image wx:if="{{isLoggedIn && user.avatar}}" src="{{user.avatar}}" mode="aspectFill"></image>
+      <text wx:elif="{{isAdmin}}">管</text>
+      <text wx:elif="{{isLoggedIn}}">乡</text>
+      <text wx:else>未</text>
     </view>
     <view class="login-card__content">
-      <view class="login-card__title">{{isLoggedIn ? user.name : '欢迎来到乡味地图'}}</view>
+      <view class="login-card__title">
+        {{isLoggedIn ? user.name : '欢迎来到乡味地图'}}
+        <text wx:if="{{isAdmin}}" class="admin-badge">管理员</text>
+      </view>
       <view class="login-card__desc">{{isLoggedIn ? user.desc : '登录后可保存预约、打卡照片和评价留言'}}</view>
     </view>
     <button wx:if="{{!isLoggedIn}}" bindtap="onLoginTap">微信一键登录</button>
     <button wx:else class="logout" bindtap="onLogoutTap">退出</button>
   </view>
 
+  <!-- ==================== 我的服务 ==================== -->
   <view class="section">
     <view class="section-title">我的服务</view>
     <view class="entry-card" wx:for="{{entries}}" wx:key="title" bindtap="onEntryTap" data-url="{{item.url}}">
@@ -23,11 +30,76 @@
     </view>
   </view>
 
+  <!-- ==================== 常用工具 ==================== -->
   <view class="section">
     <view class="section-title">常用工具</view>
     <view class="tool-item" wx:for="{{tools}}" wx:key="title" bindtap="onEntryTap" data-url="{{item.url}}">
       <text>{{item.title}}</text>
       <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- ==================== 登录弹窗 ==================== -->
+  <view class="modal-overlay" wx:if="{{showLoginModal}}" catchtouchmove="noop">
+    <view class="modal-container">
+
+      <!-- 普通登录模式 -->
+      <block wx:if="{{modalMode === 'normal'}}">
+        <view class="modal-close" bindtap="onCloseModal">×</view>
+        <view class="modal-icon">🗺️</view>
+        <view class="modal-title">授权登录</view>
+        <view class="modal-desc">
+          乡味地图需要获取你的微信昵称和头像，用于展示个人资料。你的信息仅在本小程序内使用，不会泄露给第三方。
+        </view>
+
+        <view class="modal-agree" bindtap="onAgreeChange">
+          <view class="agree-checkbox {{agreeChecked ? 'agree-checkbox--checked' : ''}}">
+            <text wx:if="{{agreeChecked}}">✓</text>
+          </view>
+          <text class="agree-text">我已阅读并同意《用户服务协议》和《隐私政策》</text>
+        </view>
+
+        <view class="modal-buttons">
+          <button class="modal-btn modal-btn--cancel" bindtap="onCloseModal">暂不登录</button>
+          <button class="modal-btn modal-btn--confirm" bindtap="onConfirmLogin">同意并登录</button>
+        </view>
+
+        <view class="modal-admin-entry" bindtap="onAdminEntry">
+          <text>管理员登录</text>
+          <text class="modal-admin-arrow">›</text>
+        </view>
+      </block>
+
+      <!-- 管理员登录模式 -->
+      <block wx:else>
+        <view class="modal-back" bindtap="onBackToNormal">‹ 返回</view>
+        <view class="modal-icon">🔐</view>
+        <view class="modal-title">管理员登录</view>
+        <view class="modal-desc">请输入管理员账号和密码</view>
+
+        <view class="admin-form">
+          <view class="admin-form-item">
+            <text class="admin-form-label">管理员账号</text>
+            <input 
+              placeholder="请输入管理员账号" 
+              value="{{adminAccount}}"
+              bindinput="onAdminAccountInput"
+            />
+          </view>
+          <view class="admin-form-item">
+            <text class="admin-form-label">管理员密码</text>
+            <input 
+              placeholder="请输入管理员密码" 
+              value="{{adminPassword}}"
+              bindinput="onAdminPasswordInput"
+              password
+            />
+          </view>
+        </view>
+
+        <button class="modal-btn modal-btn--confirm admin-login-btn" bindtap="onAdminLogin">登录</button>
+      </block>
+
     </view>
   </view>
 </view>

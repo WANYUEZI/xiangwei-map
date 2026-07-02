@@ -1,9 +1,19 @@
 Page({
   data: {
     isLoggedIn: false,
+    isAdmin: false,
+    // 登录弹窗
+    showLoginModal: false,
+    modalMode: 'normal', // 'normal' | 'admin'
+    agreeChecked: false,
+    // 管理员登录表单
+    adminAccount: '',
+    adminPassword: '',
+    // 用户信息
     user: {
       name: "乡味游客",
-      desc: "收藏路线、预约活动、记录打卡"
+      desc: "收藏路线、预约活动、记录打卡",
+      avatar: ""
     },
     entries: [
       { title: "我的预约", desc: "亲子活动与研学课程", count: "0", url: "/pages/user-bookings/user-bookings" },
@@ -19,6 +29,19 @@ Page({
   },
 
   onShow() {
+    // 恢复登录状态
+    const loginState = wx.getStorageSync('loginState');
+    if (loginState) {
+      this.setData({
+        isLoggedIn: true,
+        isAdmin: loginState.isAdmin || false,
+        'user.name': loginState.nickName || '乡味游客',
+        'user.desc': loginState.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、记录打卡',
+        'user.avatar': loginState.avatarUrl || ''
+      });
+    }
+
+    // 刷新各板块计数
     const myBookings = wx.getStorageSync("myBookings") || [];
     const myRoutes = wx.getStorageSync("myRoutes") || [];
     const myReviews = wx.getStorageSync("myReviews") || [];
@@ -37,28 +60,155 @@ Page({
     this.setData({ entries });
   },
 
+  // ========== 弹窗控制 ==========
+
+  // 点击"微信一键登录"按钮 → 打开弹窗
   onLoginTap() {
     this.setData({
-      isLoggedIn: true
-    });
-    wx.showToast({
-      title: "登录成功",
-      icon: "none"
+      showLoginModal: true,
+      modalMode: 'normal',
+      agreeChecked: false
     });
   },
 
-  onLogoutTap() {
-    this.setData({
-      isLoggedIn: false
+  // 关闭弹窗
+  onCloseModal() {
+    this.setData({ showLoginModal: false });
+  },
+
+  // 阻止弹窗背景滚动穿透
+  noop() {},
+
+  // ========== 普通用户登录 ==========
+
+  // 勾选/取消同意协议
+  onAgreeChange() {
+    this.setData({ agreeChecked: !this.data.agreeChecked });
+  },
+
+  // 确认登录（弹窗内点击"同意并登录"）
+  onConfirmLogin() {
+    if (!this.data.agreeChecked) {
+      wx.showToast({ title: '请先勾选同意用户协议', icon: 'none' });
+      return;
+    }
+
+    // 调用微信授权获取用户信息
+    wx.getUserProfile({
+      desc: '用于完善个人资料',
+      success: (res) => {
+        const userInfo = res.userInfo;
+        this.doLogin({
+          nickName: userInfo.nickName,
+          avatarUrl: userInfo.avatarUrl,
+          isAdmin: false
+        });
+      },
+      fail: () => {
+        // 用户拒绝授权，仍允许基础登录
+        this.doLogin({
+          nickName: '乡味游客',
+          avatarUrl: '',
+          isAdmin: false
+        });
+      }
     });
   },
+
+  // 执行登录
+  doLogin(loginData) {
+    this.setData({
+      isLoggedIn: true,
+      isAdmin: loginData.isAdmin,
+      showLoginModal: false,
+      user: {
+        name: loginData.nickName,
+        desc: loginData.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、记录打卡',
+        avatar: loginData.avatarUrl || ''
+      }
+    });
+    wx.setStorageSync('loginState', loginData);
+    wx.showToast({ title: '登录成功', icon: 'success' });
+  },
+
+  // ========== 管理员登录 ==========
+
+  // 弹窗内点击"管理员登录"
+  onAdminEntry() {
+    this.setData({
+      modalMode: 'admin',
+      adminAccount: '',
+      adminPassword: ''
+    });
+  },
+
+  // 管理员表单 → 返回普通登录
+  onBackToNormal() {
+    this.setData({ modalMode: 'normal' });
+  },
+
+  // 管理员账号输入
+  onAdminAccountInput(e) {
+    this.setData({ adminAccount: e.detail.value });
+  },
+
+  // 管理员密码输入
+  onAdminPasswordInput(e) {
+    this.setData({ adminPassword: e.detail.value });
+  },
+
+  // 管理员登录提交
+  onAdminLogin() {
+    const { adminAccount, adminPassword } = this.data;
+    if (!adminAccount.trim()) {
+      wx.showToast({ title: '请输入管理员账号', icon: 'none' });
+      return;
+    }
+    if (!adminPassword.trim()) {
+      wx.showToast({ title: '请输入管理员密码', icon: 'none' });
+      return;
+    }
+
+    // 简易管理员验证（生产环境请对接后端 API）
+    const ADMIN_ACCOUNT = 'admin';
+    const ADMIN_PASSWORD = 'admin888';
+
+    if (adminAccount === ADMIN_ACCOUNT && adminPassword === ADMIN_PASSWORD) {
+      this.doLogin({
+        nickName: '管理员',
+        avatarUrl: '',
+        isAdmin: true
+      });
+    } else {
+      wx.showToast({ title: '账号或密码错误', icon: 'none' });
+    }
+  },
+
+  // ========== 退出登录 ==========
+
+  onLogoutTap() {
+    wx.showModal({
+      title: '确认退出',
+      content: '退出后需要重新登录',
+      success: (res) => {
+        if (res.confirm) {
+          this.setData({
+            isLoggedIn: false,
+            isAdmin: false
+          });
+          wx.removeStorageSync('loginState');
+        }
+      }
+    });
+  },
+
+  // ========== 板块跳转 ==========
 
   onEntryTap(event) {
     const url = event.currentTarget.dataset.url;
     if (!url) {
       return;
     }
-
     wx.navigateTo({
       url
     });

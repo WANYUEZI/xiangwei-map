@@ -31,6 +31,12 @@
   color: white;
   font-size: 38rpx;
   font-weight: 800;
+  overflow: hidden;
+}
+
+.avatar image {
+  width: 100%;
+  height: 100%;
 }
 
 .login-card__content {
@@ -39,9 +45,22 @@
 }
 
 .login-card__title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
   color: #24372f;
   font-size: 32rpx;
   font-weight: 800;
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(135deg, #bd5734, #d79a41);
+  color: white;
+  font-size: 20rpx;
+  font-weight: 600;
 }
 
 .login-card__desc {
@@ -132,4 +151,191 @@
 .arrow {
   color: #b1722e;
   font-size: 36rpx;
+}
+
+/* ==================== 登录弹窗 ==================== */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-container {
+  position: relative;
+  width: 620rpx;
+  max-height: 80vh;
+  padding: 56rpx 40rpx 40rpx;
+  border-radius: 36rpx;
+  background: #fffdf7;
+  animation: slideUp 0.3s ease;
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(60rpx); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 18rpx;
+  right: 26rpx;
+  width: 52rpx;
+  height: 52rpx;
+  color: #b0a090;
+  font-size: 40rpx;
+  line-height: 52rpx;
+  text-align: center;
+}
+
+.modal-icon {
+  text-align: center;
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.modal-title {
+  text-align: center;
+  color: #24372f;
+  font-size: 36rpx;
+  font-weight: 800;
+  margin-bottom: 20rpx;
+}
+
+.modal-desc {
+  color: #77847d;
+  font-size: 26rpx;
+  line-height: 1.6;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+/* 同意协议 */
+.modal-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  margin-bottom: 32rpx;
+  padding: 0 8rpx;
+}
+
+.agree-checkbox {
+  flex: 0 0 auto;
+  width: 36rpx;
+  height: 36rpx;
+  margin-top: 2rpx;
+  border: 2rpx solid #b0a090;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.agree-checkbox--checked {
+  border-color: #2f6b4f;
+  background: #2f6b4f;
+  color: white;
+  font-size: 22rpx;
+}
+
+.agree-text {
+  color: #77847d;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+/* 弹窗按钮 */
+.modal-buttons {
+  display: flex;
+  gap: 20rpx;
+}
+
+.modal-btn {
+  flex: 1;
+  height: 84rpx;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 84rpx;
+}
+
+.modal-btn--cancel {
+  border: 2rpx solid #d9c9b0;
+  background: transparent;
+  color: #7a887f;
+}
+
+.modal-btn--confirm {
+  background: linear-gradient(135deg, #2f6b4f, #3d8a65);
+  color: white;
+}
+
+/* 管理员入口 */
+.modal-admin-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  margin-top: 28rpx;
+  padding: 16rpx;
+  color: #b0a090;
+  font-size: 24rpx;
+}
+
+.modal-admin-arrow {
+  font-size: 28rpx;
+}
+
+/* 管理员登录表单 */
+.modal-back {
+  color: #b1722e;
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.admin-form {
+  margin-bottom: 32rpx;
+}
+
+.admin-form-item {
+  margin-bottom: 24rpx;
+}
+
+.admin-form-label {
+  display: block;
+  margin-bottom: 12rpx;
+  color: #24372f;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.admin-form-item input {
+  width: 100%;
+  height: 80rpx;
+  padding: 0 22rpx;
+  border-radius: 18rpx;
+  background: #f8f0e3;
+  color: #24372f;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.admin-login-btn {
+  width: 100%;
 }
