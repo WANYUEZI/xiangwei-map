@@ -1,5 +1,6 @@
 {
   "description": "本地文旅微信小程序参考页面",
+  "cloudfunctionRoot": "cloudfunctions/",
   "packOptions": {
     "ignore": [
       {

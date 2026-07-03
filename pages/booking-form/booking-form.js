@@ -1,3 +1,5 @@
+const db = require('../../utils/cloud-db.js');
+
 Page({
   data: {
     activityId: "",
@@ -54,35 +56,33 @@ Page({
   },
 
   onSubmitTap() {
-    if (!this.data.contact || !/^1\\d{10}$/.test(this.data.phone)) {
-      wx.showToast({
-        title: "请填写正确手机号",
-        icon: "none"
-      });
+    if (!this.data.contact || !this.data.contact.trim()) {
+      wx.showToast({ title: "请填写联系人", icon: "none" });
+      return;
+    }
+    if (!/^\d{11}$/.test(this.data.phone) || this.data.phone[0] !== '1') {
+      wx.showToast({ title: "请填写正确手机号", icon: "none" });
       return;
     }
 
-    const myBookings = wx.getStorageSync("myBookings") || [];
-    const nextBookings = myBookings.filter((item) => item.id !== this.data.activityId);
-    nextBookings.push({
-      id: this.data.activityId,
+    wx.showLoading({ title: '提交中...' });
+
+    db.callFunc('addBooking', {
+      activityId: this.data.activityId,
       title: this.data.title,
-      time: this.data.date + " " + this.data.timeSlots[this.data.timeSlotIndex],
-      status: "待参加",
+      date: this.data.date,
+      timeSlot: this.data.timeSlots[this.data.timeSlotIndex],
       people: this.data.people,
       contact: this.data.contact,
       phone: this.data.phone,
       note: this.data.note
+    }).then(() => {
+      wx.hideLoading();
+      wx.showToast({ title: '预约提交成功', icon: 'success' });
+      setTimeout(() => wx.navigateBack(), 1000);
+    }).catch(err => {
+      wx.hideLoading();
+      wx.showToast({ title: err.msg || '提交失败', icon: 'none' });
     });
-    wx.setStorageSync("myBookings", nextBookings);
-
-    wx.showToast({
-      title: "预约提交成功",
-      icon: "none"
-    });
-
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 500);
   }
 });

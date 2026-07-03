@@ -191,6 +191,8 @@ function buildGenericContent(id) {
   };
 }
 
+const db = require('../../utils/cloud-db.js');
+
 Page({
   data: {
     content: buildGenericContent(""),
@@ -213,26 +215,23 @@ Page({
     const id = this.data.currentId;
     if (!id) return;
 
-    // 读取已有想买清单
-    let buyList = wx.getStorageSync('buyList') || [];
+    db.query('buy_list', { where: { productId: id } }).then(list => {
+      if (list.length > 0) {
+        wx.showToast({ title: '已在想买清单中', icon: 'none' });
+        return;
+      }
 
-    // 检查是否已存在
-    const exists = buyList.some(item => item.id === id);
-    if (exists) {
-      wx.showToast({ title: '已在想买清单中', icon: 'none' });
-      return;
-    }
-
-    // 添加到想买清单
-    buyList.push({
-      id: id,
-      title: this.data.content.title,
-      tag: this.data.content.coverTag || '',
-      addedTime: Date.now()
+      db.add('buy_list', {
+        productId: id,
+        title: this.data.content.title,
+        tag: this.data.content.coverTag || '',
+        createTime: new Date()
+      }).then(() => {
+        wx.showToast({ title: '已加入想买清单', icon: 'success' });
+      }).catch(() => {
+        wx.showToast({ title: '添加失败', icon: 'none' });
+      });
     });
-
-    wx.setStorageSync('buyList', buyList);
-    wx.showToast({ title: '已加入想买清单', icon: 'success' });
   }
-  
+
 });

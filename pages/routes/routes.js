@@ -1,3 +1,5 @@
+const db = require('../../utils/cloud-db.js');
+
 Page({
   data: {
     routes: [
@@ -37,36 +39,44 @@ Page({
   },
 
   onShow() {
-    const myRoutes = wx.getStorageSync("myRoutes") || [];
-    const routes = this.data.routes.map((route) => ({
-      ...route,
-      used: myRoutes.some((item) => item.id === route.id)
-    }));
-    this.setData({ routes });
+    db.query('routes_used').then(list => {
+      const routes = this.data.routes.map(route => {
+        return Object.assign({}, route, {
+          used: list.some(item => item.routeId === route.id)
+        });
+      });
+      this.setData({ routes: routes });
+    });
   },
 
   onUseRoute(event) {
     const id = event.currentTarget.dataset.id;
-    const route = this.data.routes.find((item) => item.id === id);
+    const route = this.data.routes.find(item => item.id === id);
     if (!route || route.used) {
       return;
     }
 
-    const myRoutes = wx.getStorageSync("myRoutes") || [];
-    myRoutes.push({
-      id: route.id,
-      title: route.title,
-      duration: route.duration,
-      status: "已使用"
-    });
-    wx.setStorageSync("myRoutes", myRoutes);
+    db.query('routes_used', { where: { routeId: id } }).then(list => {
+      if (list.length > 0) {
+        wx.showToast({ title: '已在路线中', icon: 'none' });
+        return;
+      }
 
-    const routes = this.data.routes.map((item) => item.id === id ? { ...item, used: true } : item);
-    this.setData({ routes });
-
-    wx.showToast({
-      title: "已加入我的路线",
-      icon: "none"
+      db.add('routes_used', {
+        routeId: route.id,
+        title: route.title,
+        duration: route.duration,
+        status: '已使用',
+        createTime: new Date()
+      }).then(() => {
+        const routes = this.data.routes.map(item => {
+          return item.id === id ? Object.assign({}, item, { used: true }) : item;
+        });
+        this.setData({ routes: routes });
+        wx.showToast({ title: '已加入我的路线', icon: 'success' });
+      }).catch(() => {
+        wx.showToast({ title: '添加失败', icon: 'none' });
+      });
     });
   }
 });

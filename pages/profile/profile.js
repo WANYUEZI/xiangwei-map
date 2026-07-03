@@ -1,17 +1,15 @@
+const db = require('../../utils/cloud-db.js');
+
 Page({
   data: {
     isLoggedIn: false,
     isAdmin: false,
-    // 登录弹窗
     showLoginModal: false,
-    modalMode: 'normal', // 'normal' | 'admin'
+    modalMode: 'normal',
     agreeChecked: false,
-    // 管理员登录表单
     adminAccount: '',
     adminPassword: '',
-    // 想买清单
     buyList: [],
-    // 用户信息
     user: {
       name: "乡味游客",
       desc: "收藏路线、预约活动、记录打卡",
@@ -31,7 +29,6 @@ Page({
   },
 
   onShow() {
-    // 恢复登录状态
     const loginState = wx.getStorageSync('loginState');
     if (loginState) {
       this.setData({
@@ -43,24 +40,133 @@ Page({
       });
     }
 
-    // 刷新各板块计数
-    const myBookings = wx.getStorageSync("myBookings") || [];
-    const myRoutes = wx.getStorageSync("myRoutes") || [];
-    const myReviews = wx.getStorageSync("myReviews") || [];
-    const buyList = wx.getStorageSync("buyList") || [];
-    const entries = this.data.entries.map((entry) => {
-      if (entry.title === "我的预约") {
-        return { ...entry, count: String(myBookings.length) };
-      }
-      if (entry.title === "我的路线") {
-        return { ...entry, count: String(myRoutes.length) };
-      }
-      if (entry.title === "评价留言") {
-        return { ...entry, count: String(2 + myReviews.length) };
-      }
-      return entry;
+    this.migrateLocalToCloud();
+    this.loadCloudData();
+  },
+
+  migrateLocalToCloud() {
+    if (wx.getStorageSync('cloudMigrated')) return;
+
+    var buyList = wx.getStorageSync('buyList') || [];
+    if (buyList.length > 0) {
+      buyList.forEach(function(item) {
+        db.add('buy_list', {
+          productId: item.id,
+          title: item.title,
+          tag: item.tag || '',
+          createTime: new Date(item.addedTime || Date.now())
+        });
+      });
+      wx.removeStorageSync('buyList');
+    }
+
+    var myReviews = wx.getStorageSync('myReviews') || [];
+    if (myReviews.length > 0) {
+      myReviews.forEach(function(item) {
+        db.callFunc('addReview', {
+          target: item.target,
+          score: item.score,
+          text: item.text,
+          images: item.images || []
+        });
+      });
+      wx.removeStorageSync('myReviews');
+    }
+
+    var feedbackList = wx.getStorageSync('feedbackList') || [];
+    if (feedbackList.length > 0) {
+      feedbackList.forEach(function(item) {
+        db.callFunc('submitFeedback', {
+          type: item.type,
+          typeLabel: item.typeLabel,
+          content: item.content,
+          contact: item.contact,
+          images: item.images || []
+        });
+      });
+      wx.removeStorageSync('feedbackList');
+    }
+
+    var myBookings = wx.getStorageSync('myBookings') || [];
+    if (myBookings.length > 0) {
+      myBookings.forEach(function(item) {
+        db.callFunc('addBooking', {
+          activityId: item.id,
+          title: item.title,
+          date: (item.time || '').split(' ')[0] || '',
+          timeSlot: (item.time || '').split(' ')[1] || '',
+          people: item.people,
+          contact: item.contact,
+          phone: item.phone,
+          note: item.note || ''
+        });
+      });
+      wx.removeStorageSync('myBookings');
+    }
+
+    var myRoutes = wx.getStorageSync('myRoutes') || [];
+    if (myRoutes.length > 0) {
+      myRoutes.forEach(function(item) {
+        db.add('routes_used', {
+          routeId: item.id,
+          title: item.title,
+          duration: item.duration,
+          status: item.status || '已使用',
+          createTime: new Date()
+        });
+      });
+      wx.removeStorageSync('myRoutes');
+    }
+
+    wx.setStorageSync('cloudMigrated', true);
+    console.log('[迁移] 本地数据已迁移到云端');
+  },
+
+  loadCloudData() {
+    var that = this;
+
+    db.query('bookings').then(function(list) {
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '我的预约') {
+          return Object.assign({}, entry, { count: String(list.length) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
     });
-    this.setData({ entries, buyList });
+
+    db.query('reviews').then(function(list) {
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '评价留言') {
+          return Object.assign({}, entry, { count: String(2 + list.length) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
+    });
+
+    db.query('routes_used').then(function(list) {
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '我的路线') {
+          return Object.assign({}, entry, { count: String(list.length) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
+    });
+
+    db.query('buy_list', { orderBy: 'createTime desc' }).then(function(list) {
+      var buyList = list.map(function(item) {
+        return {
+          id: item._id,
+          productId: item.productId,
+          title: item.title,
+          tag: item.tag || '',
+          addedTime: new Date(item.createTime).getTime()
+        };
+      });
+      that.setData({ buyList: buyList });
+    });
   },
 
   // ========== 弹窗控制 ==========
@@ -227,11 +333,15 @@ Page({
       content: '确定要从想买清单中移除吗？',
       success: (res) => {
         if (res.confirm) {
-          let buyList = wx.getStorageSync('buyList') || [];
-          buyList = buyList.filter(item => item.id !== id);
-          wx.setStorageSync('buyList', buyList);
-          this.setData({ buyList });
-          wx.showToast({ title: '已移除', icon: 'success' });
+          db.remove('buy_list', id).then(() => {
+            var buyList = this.data.buyList.filter(function(item) {
+              return item.id !== id;
+            });
+            this.setData({ buyList: buyList });
+            wx.showToast({ title: '已移除', icon: 'success' });
+          }).catch(() => {
+            wx.showToast({ title: '移除失败', icon: 'none' });
+          });
         }
       }
     });
