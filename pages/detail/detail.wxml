@@ -18,8 +18,17 @@
       </view>
     </view>
     <view class="panel">
-      <view class="section-title">图文介绍建议</view>
-      <view class="story-point" wx:for="{{content.storyPoints}}" wx:key="*this">{{item}}</view>
+      <view class="section-title">图文介绍</view>
+      <view class="story-card" wx:for="{{content.storyPoints}}" wx:key="title">
+        <view class="story-card__img" style="background: {{item.color}};">
+          <text class="story-card__emoji">{{item.emoji}}</text>
+          <text class="story-card__img-label">{{item.imgLabel}}</text>
+        </view>
+        <view class="story-card__body">
+          <text class="story-card__title">{{item.title}}</text>
+          <text class="story-card__desc">{{item.desc}}</text>
+        </view>
+      </view>
     </view>
 
     <view class="panel">
@@ -47,7 +56,7 @@
       <view class="desc">{{content.summary}}</view>
       <view class="actions">
         <button bindtap="onNavigateTap">导航前往</button>
-        <button class="ghost" bindtap="onLikeTap">想去</button>
+        <button class="ghost" bindtap="onLikeTap">加入想买</button>
       </view>
     </view>
 

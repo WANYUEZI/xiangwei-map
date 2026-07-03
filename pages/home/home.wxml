@@ -1,18 +1,31 @@
 <view class="page">
-  <view class="hero">
+  <!-- ====== Hero 区（天气动态主题色） ====== -->
+  <view
+    class="hero"
+    style="background: linear-gradient(135deg, {{theme.gradientStart}} 0%, {{theme.gradientMiddle}} 48%, {{theme.gradientEnd}} 100%); box-shadow: 0 18rpx 48rpx {{theme.boxShadowColor}};"
+  >
     <view class="hero__top">
       <view>
         <text class="eyebrow">本地特色导览</text>
         <view class="hero__title">乡味地图</view>
       </view>
-      <view class="weather">
-        <text class="weather__main">28°</text>
-        <text class="weather__sub">适合出游</text>
+      <view class="weather" style="border-color: rgba(255,250,241,0.34); background: rgba(255,255,255,0.13);">
+        <text class="weather__main">{{weatherTemp}}°</text>
+        <text class="weather__sub">{{travelAdvice}}</text>
       </view>
     </view>
+
+    <!-- 天气状态标注条 -->
+    <view class="weather-bar" style="background: rgba(255,255,255,0.15);">
+      <text class="weather-icon">{{weatherIcon}}</text>
+      <text class="weather-text">{{weatherDesc}} {{weatherTempMin}}°~{{weatherTemp}}°</text>
+      <text class="weather-divider">|</text>
+      <text class="weather-text">{{weatherLocation}}</text>
+    </view>
+
     <view class="hero__copy">老店美食、农产品直播、便民设施、文旅路线和亲子活动，一页快速找到今天的去处。</view>
     <view class="hero__actions">
-      <button class="primary-action" bindtap="onNavigateTap">一键导航</button>
+      <button class="primary-action" style="color: {{theme.primaryBtnText || '#285741'}};" bindtap="onNavigateTap">一键导航</button>
       <button class="ghost-action" bindtap="onRoutesTap">查看路线</button>
     </view>
     <view class="stats">
@@ -76,6 +89,20 @@
       </view>
       <text class="live-badge" bindtap="onCategoryTap" data-type="farm">直播预告</text>
     </view>
+
+    <!-- 精选农产品轮播 -->
+    <swiper class="farm-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
+      <swiper-item wx:for="{{featuredProducts}}" wx:key="id" bindtap="onDetailTap" data-id="{{item.id}}">
+        <view class="farm-slide" style="background: {{item.gradient}};">
+          <text class="farm-slide__emoji">{{item.emoji}}</text>
+          <view class="farm-slide__info">
+            <text class="farm-slide__name">{{item.name}}</text>
+            <text class="farm-slide__desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+
     <scroll-view class="product-scroll" scroll-x="true" enable-flex="true">
       <view class="product-card {{item.colorClass}}" wx:for="{{farmProducts}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
         <text class="product-card__label">{{item.label}}</text>

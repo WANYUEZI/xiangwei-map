@@ -9,6 +9,8 @@ Page({
     // 管理员登录表单
     adminAccount: '',
     adminPassword: '',
+    // 想买清单
+    buyList: [],
     // 用户信息
     user: {
       name: "乡味游客",
@@ -45,6 +47,7 @@ Page({
     const myBookings = wx.getStorageSync("myBookings") || [];
     const myRoutes = wx.getStorageSync("myRoutes") || [];
     const myReviews = wx.getStorageSync("myReviews") || [];
+    const buyList = wx.getStorageSync("buyList") || [];
     const entries = this.data.entries.map((entry) => {
       if (entry.title === "我的预约") {
         return { ...entry, count: String(myBookings.length) };
@@ -57,7 +60,7 @@ Page({
       }
       return entry;
     });
-    this.setData({ entries });
+    this.setData({ entries, buyList });
   },
 
   // ========== 弹窗控制 ==========
@@ -211,6 +214,26 @@ Page({
     }
     wx.navigateTo({
       url
+    });
+  },
+
+  // ========== 想买清单 ==========
+
+  // 删除想买清单中的某一项
+  onDeleteBuyItem(event) {
+    const id = event.currentTarget.dataset.id;
+    wx.showModal({
+      title: '确认移除',
+      content: '确定要从想买清单中移除吗？',
+      success: (res) => {
+        if (res.confirm) {
+          let buyList = wx.getStorageSync('buyList') || [];
+          buyList = buyList.filter(item => item.id !== id);
+          wx.setStorageSync('buyList', buyList);
+          this.setData({ buyList });
+          wx.showToast({ title: '已移除', icon: 'success' });
+        }
+      }
     });
   }
 });

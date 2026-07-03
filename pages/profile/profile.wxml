@@ -18,6 +18,22 @@
     <button wx:else class="logout" bindtap="onLogoutTap">退出</button>
   </view>
 
+  <!-- ==================== 想买清单 ==================== -->
+  <view class="section">
+    <view class="section-title">想买清单</view>
+    <view class="empty-tip" wx:if="{{buyList.length === 0}}">
+      <text>还没有加入想买清单的产品哦~</text>
+      <text class="empty-sub">浏览农产品详情页点击「加入想买」即可收藏</text>
+    </view>
+    <view class="buy-item" wx:for="{{buyList}}" wx:key="id">
+      <view class="buy-item__info">
+        <text class="buy-item__name">{{item.title}}</text>
+        <text class="buy-item__tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+      </view>
+      <text class="buy-item__delete" data-id="{{item.id}}" bindtap="onDeleteBuyItem">×</text>
+    </view>
+  </view>
+
   <!-- ==================== 我的服务 ==================== -->
   <view class="section">
     <view class="section-title">我的服务</view>

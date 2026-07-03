@@ -12,9 +12,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "白灼蘸酱油、煲汤、炒腊味" }
     ],
     "storyPoints": [
-      "产地故事：坪埔村民世代守护竹林，坚持人工采挖，只取春笋初冒尖时最嫩一节。",
-      "图文亮点：可展示带泥鲜笋、剥壳对比、切片透光感及成菜色泽。",
-      "现场玩法：支持‘开箱验鲜’直播、限时预售和用户晒单返图。"
+      { title: "产地故事", desc: "坪埔村民世代守护竹林，坚持人工采挖，只取春笋初冒尖时最嫩一节。", imgLabel: "竹林采挖现场", emoji: "🎋", color: "#6b8f5e" },
+      { title: "图文亮点", desc: "可展示带泥鲜笋、剥壳对比、切片透光感及成菜色泽。", imgLabel: "鲜笋/成菜对比图", emoji: "📸", color: "#d79a41" },
+      { title: "现场玩法", desc: "支持「开箱验鲜」直播、限时预售和用户晒单返图。", imgLabel: "直播开箱截图", emoji: "📺", color: "#bd5734" }
     ],
     "comments": [
       "真的不涩！比超市买的嫩太多了，煮汤清甜到喝三碗。",
@@ -34,9 +34,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "炒饭、煮汤、配粥" }
     ],
     "storyPoints": [
-      "产地故事：采用本地优质芥菜，经多道工序手工腌制，日晒夜露，风味独特。",
-      "图文亮点：可展示切面纹理、包装细节和搭配菜肴效果。",
-      "现场玩法：支持游客试吃、直播间下单和互动留言。"
+      { title: "产地故事", desc: "采用本地优质芥菜，经多道工序手工腌制，日晒夜露，风味独特。", imgLabel: "传统晒制场景", emoji: "☀️", color: "#d79a41" },
+      { title: "图文亮点", desc: "可展示切面纹理、包装细节和搭配菜肴效果。", imgLabel: "菜脯炒饭实拍", emoji: "🍚", color: "#2f6b4f" },
+      { title: "现场玩法", desc: "支持游客试吃、直播间下单和互动留言。", imgLabel: "直播试吃画面", emoji: "📺", color: "#bd5734" }
     ],
     "drama": {
       "title": "短剧看点",
@@ -65,9 +65,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "炖肉、焖饭、拌面" }
     ],
     "storyPoints": [
-      "产地故事：传承百年腌制技艺，冬季采收，慢工出细活。",
-      "图文亮点：可展示酱色油润、包装质感和炖菜实拍。",
-      "现场玩法：支持游客试吃、直播间拼单和评论互动。"
+      { title: "产地故事", desc: "传承百年腌制技艺，冬季采收，慢工出细活。", imgLabel: "冬菜腌制工艺", emoji: "🥬", color: "#5a7a96" },
+      { title: "图文亮点", desc: "可展示酱色油润、包装质感和炖菜实拍。", imgLabel: "冬菜焖肉成品", emoji: "🍖", color: "#d79a41" },
+      { title: "现场玩法", desc: "支持游客试吃、直播间拼单和评论互动。", imgLabel: "直播开坛画面", emoji: "📺", color: "#bd5734" }
     ],
     "drama": {
       "title": "短剧看点",
@@ -96,9 +96,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "泡水、入菜、蜜饯" }
     ],
     "storyPoints": [
-      "产地故事：山地种植，天然无添加，采摘后手工清洗、去蒂处理。",
-      "图文亮点：可展示金黄果皮、切片状态和泡水效果。",
-      "现场玩法：支持游客试饮、直播间下单和留言分享饮用体验。"
+      { title: "产地故事", desc: "山地种植，天然无添加，采摘后手工清洗、去蒂处理。", imgLabel: "金桔果园实景", emoji: "🍊", color: "#d79a41" },
+      { title: "图文亮点", desc: "可展示金黄果皮、切片状态和泡水效果。", imgLabel: "金桔茶成品图", emoji: "🍵", color: "#6ba3cf" },
+      { title: "现场玩法", desc: "支持游客试饮、直播间下单和留言分享饮用体验。", imgLabel: "直播泡制过程", emoji: "📺", color: "#bd5734" }
     ],
     "drama": {
       "title": "短剧看点",
@@ -127,9 +127,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "煲汤、炒菜、蘸碟" }
     ],
     "storyPoints": [
-      "产地故事：生长于山坡林地，自然成熟后手工采摘，传统工艺腌制。",
-      "图文亮点：可展示深色果身、切面纹理和使用场景图。",
-      "现场玩法：支持游客试吃、直播间演示用途和互动问答。"
+      { title: "产地故事", desc: "生长于山坡林地，自然成熟后手工采摘，传统工艺腌制。", imgLabel: "乌榄树采摘场景", emoji: "🫒", color: "#4a5d3a" },
+      { title: "图文亮点", desc: "可展示深色果身、切面纹理和使用场景图。", imgLabel: "乌榄炖汤成品", emoji: "🍲", color: "#d79a41" },
+      { title: "现场玩法", desc: "支持游客试吃、直播间演示用途和互动问答。", imgLabel: "直播开罐试味", emoji: "📺", color: "#bd5734" }
     ],
     "drama": {
       "title": "短剧看点",
@@ -158,9 +158,9 @@ const DETAIL_CONTENT = {
       { "label": "推荐做法", "value": "直接食用、搭配奶茶" }
     ],
     "storyPoints": [
-      "产地故事：传承百年手工技艺，糖葱由麦芽糖拉丝而成，薄饼现擀现烤。",
-      "图文亮点：可展示糖葱拉丝过程、成品切面和礼盒包装。",
-      "现场玩法：支持游客现场观看制作、试吃和直播间下单。"
+      { title: "产地故事", desc: "传承百年手工技艺，糖葱由麦芽糖拉丝而成，薄饼现擀现烤。", imgLabel: "糖葱拉丝过程", emoji: "🍬", color: "#d79a41" },
+      { title: "图文亮点", desc: "可展示糖葱拉丝过程、成品切面和礼盒包装。", imgLabel: "薄饼卷制成品", emoji: "🥞", color: "#bd5734" },
+      { title: "现场玩法", desc: "支持游客现场观看制作、试吃和直播间下单。", imgLabel: "现场制作直播", emoji: "📺", color: "#2f6b4f" }
     ],
     "drama": {
       "title": "短剧看点",
@@ -193,13 +193,14 @@ function buildGenericContent(id) {
 
 Page({
   data: {
-    content: buildGenericContent("")
+    content: buildGenericContent(""),
+    currentId: ""
   },
 
   onLoad(options) {
     const id = options.id || "";
     const content = DETAIL_CONTENT[id] || buildGenericContent(id);
-    this.setData({ content });
+    this.setData({ content, currentId: id });
   },
 
   onNavigateTap() {
@@ -209,10 +210,29 @@ Page({
   },
 
   onLikeTap() {
-    wx.showToast({
-      title: "已加入想去清单",
-      icon: "none"
+    const id = this.data.currentId;
+    if (!id) return;
+
+    // 读取已有想买清单
+    let buyList = wx.getStorageSync('buyList') || [];
+
+    // 检查是否已存在
+    const exists = buyList.some(item => item.id === id);
+    if (exists) {
+      wx.showToast({ title: '已在想买清单中', icon: 'none' });
+      return;
+    }
+
+    // 添加到想买清单
+    buyList.push({
+      id: id,
+      title: this.data.content.title,
+      tag: this.data.content.coverTag || '',
+      addedTime: Date.now()
     });
+
+    wx.setStorageSync('buyList', buyList);
+    wx.showToast({ title: '已加入想买清单', icon: 'success' });
   }
   
 });

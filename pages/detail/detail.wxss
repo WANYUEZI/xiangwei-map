@@ -69,7 +69,6 @@
 }
 
 .section-copy,
-.story-point,
 .comment,
 .action-tile__desc,
 .meta,
@@ -146,10 +145,51 @@
   font-weight: 800;
 }
 
-.story-point {
-  padding: 18rpx 20rpx;
-  border-radius: 18rpx;
+/* ====== 图文介绍卡片（带图片展示区）====== */
+.story-card {
+  margin-top: 18rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
   background: #f8f0e3;
+}
+
+.story-card__img {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 240rpx;
+  gap: 10rpx;
+}
+
+.story-card__emoji {
+  font-size: 72rpx;
+}
+
+.story-card__img-label {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 23rpx;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+}
+
+.story-card__body {
+  padding: 22rpx 24rpx;
+}
+
+.story-card__title {
+  display: block;
+  color: #24372f;
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+}
+
+.story-card__desc {
+  color: #77847d;
+  font-size: 25rpx;
+  line-height: 1.55;
 }
 
 .actions {
