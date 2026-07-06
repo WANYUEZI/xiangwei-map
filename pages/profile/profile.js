@@ -40,8 +40,29 @@ Page({
       });
     }
 
+    this.updateAdminEntry();
     this.migrateLocalToCloud();
     this.loadCloudData();
+  },
+
+  updateAdminEntry() {
+    var isAdmin = this.data.isAdmin;
+    var entries = this.data.entries;
+    var hasAdmin = entries.some(function(e) { return e.title === '管理面板'; });
+
+    if (isAdmin && !hasAdmin) {
+      entries.unshift({
+        title: '管理面板',
+        desc: '审核评价、管理预约、处理反馈',
+        count: '',
+        url: '/pages/admin-panel/admin-panel',
+        isAdmin: true
+      });
+      this.setData({ entries: entries });
+    } else if (!isAdmin && hasAdmin) {
+      entries = entries.filter(function(e) { return e.title !== '管理面板'; });
+      this.setData({ entries: entries });
+    }
   },
 
   migrateLocalToCloud() {
@@ -236,6 +257,7 @@ Page({
         avatar: loginData.avatarUrl || ''
       }
     });
+    this.updateAdminEntry();
     wx.setStorageSync('loginState', loginData);
     wx.showToast({ title: '登录成功', icon: 'success' });
   },
