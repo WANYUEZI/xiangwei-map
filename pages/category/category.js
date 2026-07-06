@@ -1,3 +1,5 @@
+const db = require('../../utils/cloud-db.js');
+
 const CONTENT = {
   food: {
     title: "美食探店",
@@ -41,6 +43,14 @@ const CONTENT = {
   }
 };
 
+// 分类类型到云数据库集合的映射
+const TYPE_TO_COLLECTION = {
+  food: 'content_shops',
+  farm: 'content_products',
+  service: 'content_facilities',
+  mural: 'content_activities'
+};
+
 Page({
   data: {
     title: "",
@@ -49,8 +59,30 @@ Page({
   },
 
   onLoad(options) {
-    const content = CONTENT[options.type] || CONTENT.food;
+    var type = options.type || 'food';
+    var content = CONTENT[type] || CONTENT.food;
     this.setData(content);
+
+    // 从云数据库加载最新内容
+    var collection = TYPE_TO_COLLECTION[type];
+    if (collection) {
+      var that = this;
+      db.query(collection, { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(function(data) {
+        if (data && data.length > 0) {
+          var cards = data.map(function(item) {
+            return {
+              id: item.id || item._id,
+              title: item.title || item.name
+            };
+          });
+          that.setData({
+            cards: cards,
+            title: content.title,
+            subtitle: content.subtitle
+          });
+        }
+      }).catch(function() {});
+    }
   },
 
   onOpenDetail(event) {

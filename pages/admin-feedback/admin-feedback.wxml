@@ -1,0 +1,28 @@
+<view class="page">
+  <!-- 筛选 -->
+  <view class="filter-bar">
+    <text class="filter {{filter === 'all' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="all">全部</text>
+    <text class="filter {{filter === '未处理' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="未处理">未处理</text>
+    <text class="filter {{filter === '已处理' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="已处理">已处理</text>
+  </view>
+
+  <view class="list" wx:if="{{!loading}}">
+    <block wx:for="{{list}}" wx:key="_id" wx:for-item="item">
+      <view class="card" wx:if="{{filter === 'all' || (item.status || '未处理') === filter}}">
+        <view class="card-new" wx:if="{{item._isNew}}">NEW</view>
+        <view class="card-head">
+          <text class="card-title">{{item.typeLabel || item.type || '反馈'}}</text>
+          <text class="badge {{item.status === '已处理' ? 'badge-green' : 'badge-gray'}}">{{item.status || '未处理'}}</text>
+        </view>
+        <view class="card-text">{{item.content}}</view>
+        <view class="card-foot">
+          <text class="card-meta">{{item.contact || '匿名'}} · {{item.createTime}}</text>
+          <text class="action" bindtap="onToggle" data-id="{{item._id}}" data-status="{{item.status}}">{{item.status === '已处理' ? '撤销' : '标记已处理'}}</text>
+        </view>
+      </view>
+    </block>
+    <view class="empty" wx:if="{{list.length === 0}}">暂无反馈</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+</view>

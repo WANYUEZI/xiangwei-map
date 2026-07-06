@@ -1,0 +1,9 @@
+{
+  "name": "adminManage",
+  "version": "1.0.0",
+  "description": "管理员特权操作 — 删除评价/管理预约/处理反馈",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

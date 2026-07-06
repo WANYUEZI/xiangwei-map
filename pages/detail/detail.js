@@ -201,8 +201,81 @@ Page({
 
   onLoad(options) {
     const id = options.id || "";
-    const content = DETAIL_CONTENT[id] || buildGenericContent(id);
-    this.setData({ content, currentId: id });
+    const that = this;
+
+    // 先从硬编码获取兜底内容
+    const fallback = DETAIL_CONTENT[id] || buildGenericContent(id);
+    this.setData({ content: fallback, currentId: id });
+
+    // 尝试从云数据库加载最新数据
+    this.fetchCloudDetail(id);
+  },
+
+  // 从云数据库加载详情（Web管理后台修改后自动同步）
+  fetchCloudDetail(id) {
+    if (!id) return;
+    var that = this;
+
+    // 根据 id 前缀判断来源集合
+    var collection, idField;
+    if (id.startsWith('shop-')) {
+      collection = 'content_shops';
+      idField = 'id';
+    } else if (id.startsWith('farm-')) {
+      collection = 'content_products';
+      idField = 'id';
+    } else if (id.startsWith('route-')) {
+      collection = 'content_routes';
+      idField = 'id';
+    } else if (id.startsWith('service-')) {
+      collection = 'content_facilities';
+      idField = 'id';
+    } else if (id.startsWith('mural-') || id === 'paint' || id === 'study') {
+      collection = 'content_activities';
+      idField = 'id';
+    } else {
+      return; // 未知id，保持兜底数据
+    }
+
+    db.query(collection, { where: JSON.parse('{"' + idField + '":"' + id + '"}') }).then(function(data) {
+      if (data && data.length > 0) {
+        var item = data[0];
+        var content = that.buildContentFromCloud(id, item);
+        that.setData({ content: content });
+      }
+    }).catch(function() {});
+  },
+
+  // 构建云数据到详情页格式
+  buildContentFromCloud(id, item) {
+    var isShop = id.startsWith('shop-');
+    var isFarm = id.startsWith('farm-');
+    var isRoute = id.startsWith('route-');
+    var isFacility = id.startsWith('service-');
+    var isActivity = id.startsWith('mural-') || id === 'paint' || id === 'study';
+
+    var content = {
+      mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
+      title: item.title || item.name || '',
+      eyebrow: item.eyebrow || (isFarm ? '农产品展示' : '特色介绍'),
+      coverTag: item.coverTag || item.label || '',
+      coverSummary: item.coverSummary || item.desc || item.summary || '',
+      summary: item.summary || item.intro || '',
+      compare: item.compare || [],
+      storyPoints: item.storyPoints || [],
+      comments: item.comments || [],
+      coverImage: item.coverImage || '',
+      images: item.images || []
+    };
+
+    // 附加属性
+    if (item.drama) content.drama = item.drama;
+    if (item.live) content.live = item.live;
+    if (item.duration) content.duration = item.duration;
+    if (item.stops) content.stops = item.stops;
+    if (item.highlight) content.highlight = item.highlight;
+
+    return content;
   },
 
   onNavigateTap() {
