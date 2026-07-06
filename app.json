@@ -16,10 +16,15 @@
     "pages/user-support/user-support",
     "pages/user-feedback/user-feedback",
     "pages/user-about/user-about",
+<<<<<<< HEAD
     "pages/admin-panel/admin-panel",
     "pages/admin-bookings/admin-bookings",
     "pages/admin-reviews/admin-reviews",
     "pages/admin-feedback/admin-feedback"
+=======
+    "pages/live-manage/live-manage",
+    "pages/live-form/live-form"
+>>>>>>> 67f86bfe444162090fea8a00ff203856c5a7973d
   ],
   "window": {
     "navigationBarTitleText": "乡味地图",

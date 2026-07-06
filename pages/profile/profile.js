@@ -21,11 +21,7 @@ Page({
       { title: "打卡记录", desc: "墙绘晒图与路线足迹", count: "6", url: "/pages/user-checkins/user-checkins" },
       { title: "评价留言", desc: "老店美食和农产品反馈", count: "2", url: "/pages/user-reviews/user-reviews" }
     ],
-    tools: [
-      { title: "联系客服", url: "/pages/user-support/user-support" },
-      { title: "意见反馈", url: "/pages/user-feedback/user-feedback" },
-      { title: "关于乡味地图", url: "/pages/user-about/user-about" }
-    ]
+    tools: []
   },
 
   onShow() {
@@ -43,6 +39,16 @@ Page({
     this.updateAdminEntry();
     this.migrateLocalToCloud();
     this.loadCloudData();
+
+    // 过滤管理员专属工具项
+    const allTools = [
+      { title: "联系客服", url: "/pages/user-support/user-support" },
+      { title: "意见反馈", url: "/pages/user-feedback/user-feedback" },
+      { title: "关于乡味地图", url: "/pages/user-about/user-about" },
+      { title: "直播管理", url: "/pages/live-manage/live-manage", adminOnly: true }
+    ];
+    const filteredTools = allTools.filter(t => !t.adminOnly || this.data.isAdmin);
+    this.setData({ tools: filteredTools });
   },
 
   updateAdminEntry() {
