@@ -1,0 +1,103 @@
+<!--pages/live-form/live-form.wxml-->
+<view class="page">
+  <!-- 标题 -->
+  <view class="section">
+    <view class="field">
+      <text class="field-label">直播标题</text>
+      <input class="field-input" placeholder="如：山地番薯礼盒直播" value="{{title}}" bindinput="onTitleInput" />
+    </view>
+  </view>
+
+  <!-- 视频号信息 -->
+  <view class="section">
+    <text class="section-title">视频号信息</text>
+
+    <view class="field">
+      <text class="field-label">视频号ID</text>
+      <input class="field-input" value="{{finderUserName}}" bindinput="onFinderInput" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">直播ID</text>
+      <input class="field-input" placeholder="选填，创建直播后填写" value="{{eventId}}" bindinput="onEventIdInput" />
+      <text class="field-hint">填写后点击开屏广告可直接进入直播间</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">视频ID</text>
+      <input class="field-input" placeholder="选填，未开播时跳转此视频" value="{{feedId}}" bindinput="onFeedIdInput" />
+      <text class="field-hint">填写视频 feedId，未开播时跳转该视频</text>
+    </view>
+  </view>
+
+  <!-- 直播时间 -->
+  <view class="section">
+    <text class="section-title">直播时间</text>
+
+    <view class="field-row">
+      <view class="field field--half">
+        <text class="field-label">开始日期</text>
+        <picker mode="date" value="{{liveDate}}" bindchange="onLiveDateChange">
+          <view class="field-picker">{{liveDate || '选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="field field--half">
+        <text class="field-label">开始时间</text>
+        <picker mode="time" value="{{liveTime}}" bindchange="onLiveTimeChange">
+          <view class="field-picker">{{liveTime || '选择时间'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field-row">
+      <view class="field field--half">
+        <text class="field-label">结束日期</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="field-picker">{{endDate || '选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="field field--half">
+        <text class="field-label">结束时间</text>
+        <picker mode="time" value="{{endTime}}" bindchange="onEndTimeChange">
+          <view class="field-picker">{{endTime || '选择时间'}}</view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 广告页显示 -->
+  <view class="section">
+    <text class="section-title">开屏广告显示</text>
+
+    <view class="field">
+      <text class="field-label">广告标题</text>
+      <input class="field-input" placeholder="如：山地番薯礼盒" value="{{posterTitle}}" bindinput="onPosterTitleInput" />
+      <text class="field-hint">显示在开屏广告「直播预告」标签上</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">广告副标题</text>
+      <view class="field-row-inline">
+        <input class="field-input" placeholder="如：7月10日 10:00" value="{{posterMeta}}" bindinput="onPosterMetaInput" />
+        <view class="auto-btn" bindtap="onAutoMetaTap">自动填充</view>
+      </view>
+      <text class="field-hint">显示在标题右侧，建议格式：X月X日 HH:MM</text>
+    </view>
+  </view>
+
+  <!-- 状态 -->
+  <view class="section">
+    <view class="field field--row">
+      <text class="field-label">启用此直播</text>
+      <switch checked="{{enabled}}" bindchange="onEnabledChange" color="#2f6b4f" />
+    </view>
+    <text class="field-hint">关闭后开屏广告不再显示此直播</text>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-wrap">
+    <view class="save-btn" bindtap="onSaveTap">
+      <text class="save-btn-text">保存</text>
+    </view>
+  </view>
+</view>

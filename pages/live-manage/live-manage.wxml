@@ -1,0 +1,71 @@
+<!--pages/live-manage/live-manage.wxml-->
+<view class="page">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="header-title">直播管理</text>
+    <text class="header-desc">管理开屏广告的直播预告信息</text>
+  </view>
+
+  <!-- 开屏广告设置 -->
+  <view class="setting-card">
+    <view class="setting-title">开屏广告跳过时长</view>
+    <view class="setting-row">
+      <slider class="setting-slider" min="1" max="10" step="1" value="{{adSkipDuration}}" activeColor="#2f6b4f" block-size="24" bindchange="onSkipDurationChange" />
+      <text class="setting-value">{{adSkipDuration}} 秒</text>
+    </view>
+    <view class="setting-hint">用户在开屏广告页停留此时长后自动跳转至首页</view>
+    <view class="setting-save {{savingSetting ? 'setting-save--disabled' : ''}}" bindtap="onSaveSetting">
+      <text>{{savingSetting ? '保存中...' : '保存设置'}}</text>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{!loading && list.length === 0}}">
+    <text class="empty-icon">📺</text>
+    <text class="empty-title">暂无直播安排</text>
+    <text class="empty-desc">点击右下角按钮添加</text>
+  </view>
+
+  <!-- 列表 -->
+  <view class="list" wx:if="{{!loading && list.length > 0}}">
+    <view class="item" wx:for="{{list}}" wx:key="_id">
+      <!-- 左侧：信息 -->
+      <view class="item-main" bindtap="onItemTap" data-id="{{item._id}}">
+        <view class="item-top">
+          <text class="item-title">{{item.title || '未命名直播'}}</text>
+          <view class="item-badge {{item.enabled ? 'item-badge--on' : 'item-badge--off'}}">
+            {{item.enabled ? '已启用' : '已停用'}}
+          </view>
+        </view>
+        <view class="item-meta">
+          <text class="item-time">开始：{{item.liveTimeStr}}</text>
+          <text class="item-time">结束：{{item.endTimeStr}}</text>
+        </view>
+        <view class="item-poster" wx:if="{{item.posterTitle}}">
+          <text class="item-poster-label">广告显示：</text>
+          <text class="item-poster-text">{{item.posterTitle}}</text>
+        </view>
+      </view>
+
+      <!-- 右侧：操作 -->
+      <view class="item-actions">
+        <view class="action-switch" bindtap="onToggleTap" data-id="{{item._id}}">
+          <switch checked="{{item.enabled}}" color="#2f6b4f" />
+        </view>
+        <view class="action-del" bindtap="onDeleteTap" data-id="{{item._id}}" data-title="{{item.title}}">
+          <text class="action-del-text">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新增按钮 -->
+  <view class="fab" bindtap="onAddTap">
+    <text class="fab-icon">+</text>
+  </view>
+</view>

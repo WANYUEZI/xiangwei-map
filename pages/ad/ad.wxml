@@ -1,15 +1,20 @@
-<view class="page">
-  <view class="hero">
-    <view class="skip-btn" bindtap="onSkipTap">{{countdown}}s 跳过
+<!--pages/ad/ad.wxml-->
+<view class="container">
+  <!-- 背景海报（点击进入首页）-->
+  <image class="poster" src="/assets/poster.png" mode="aspectFill" bindtap="onPosterTap" />
+
+  <!-- 直播预告标签（只在有直播安排时显示，点击跳转视频号）-->
+  <view class="live-tag" wx:if="{{liveEvent}}" bindtap="onLiveTagTap">
+    <view class="live-tag-inner">
+      <!-- 直播状态指示 -->
+      <view class="live-dot {{liveStatus === 'live' ? 'live-dot--on' : ''}}"></view>
+      <text class="live-tag-title">{{liveEvent.posterTitle || '直播预告'}}</text>
+      <text class="live-tag-meta">{{liveEvent.posterMeta || liveCountdown}}</text>
     </view>
-    <view class="brand">乡味地图</view>
-    <view class="headline">今日上新<br />本地特产与乡野玩法</view>
-    <view class="subcopy">一页看老店、农产、路线和活动预约，先逛逛这期推荐内容。</view>
-    <view class="poster">
-      <view class="poster__tag">直播预告</view>
-      <view class="poster__title">山地番薯礼盒</view>
-      <view class="poster__meta">今晚 19:30 开播 · 现蒸试吃 · 礼盒拼单</view>
-    
-    </view>
+  </view>
+
+  <!-- 跳过按钮（含3秒倒计时） -->
+  <view class="skip" bindtap="onSkipTap">
+    <text class="skip-text">跳过 ({{autoSkipCount}})</text>
   </view>
 </view>
