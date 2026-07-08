@@ -1,0 +1,61 @@
+<!--pages/survey-edit/survey-edit.wxml-->
+<view class="page">
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-label">问卷标题</view>
+    <input class="section-input" placeholder="如：乡味地图用户体验调查" value="{{title}}" bindinput="onTitleInput" />
+    <view class="section-label">问卷描述（选填）</view>
+    <textarea class="section-textarea" placeholder="简要说明问卷目的，如：感谢您使用乡味地图，请花2分钟填写..." value="{{description}}" bindinput="onDescInput" />
+  </view>
+
+  <!-- 问题列表 -->
+  <view class="section" wx:for="{{questions}}" wx:key="id" wx:for-item="q" wx:for-index="qIndex">
+    <view class="question-header">
+      <text class="question-num">第{{qIndex + 1}}题</text>
+      <view class="question-type">
+        <picker mode="selector" range="{{['单选题','多选题','文本题']}}" value="{{q.type === 'single' ? 0 : (q.type === 'multiple' ? 1 : 2)}}" bindchange="onTypeChange" data-index="{{qIndex}}">
+          <text class="type-label">{{typeLabels[q.type]}} ▾</text>
+        </picker>
+      </view>
+      <view class="question-required">
+        <text class="required-label">必答</text>
+        <switch checked="{{q.required}}" color="#2f6b4f" bindchange="onRequiredChange" data-index="{{qIndex}}" style="transform:scale(0.7)" />
+      </view>
+    </view>
+
+    <input class="question-input" placeholder="输入问题标题" value="{{q.title}}" bindinput="onQuestionTitleInput" data-index="{{qIndex}}" />
+
+    <!-- 选项列表（单选/多选题）-->
+    <block wx:if="{{q.type === 'single' || q.type === 'multiple'}}">
+      <view class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt" wx:for-index="optIndex">
+        <text class="option-marker">{{q.type === 'single' ? '○' : '□'}}</text>
+        <input class="option-input" placeholder="选项{{optIndex + 1}}" value="{{opt}}" bindinput="onOptionInput" data-index="{{qIndex}}" data-opt="{{optIndex}}" />
+        <text class="option-del" bindtap="removeOption" data-index="{{qIndex}}" data-opt="{{optIndex}}">×</text>
+      </view>
+      <view class="option-add" bindtap="addOption" data-index="{{qIndex}}">
+        <text>+ 添加选项</text>
+      </view>
+    </block>
+
+    <!-- 文本题提示 -->
+    <view class="text-hint" wx:if="{{q.type === 'text'}}">
+      <text>用户可输入自由文本回答</text>
+    </view>
+
+    <view class="question-del" bindtap="removeQuestion" data-index="{{qIndex}}">
+      <text>删除此题</text>
+    </view>
+  </view>
+
+  <!-- 添加问题 -->
+  <view class="add-question" bindtap="addQuestion">
+    <text class="add-question-text">+ 添加问题</text>
+  </view>
+
+  <!-- 保存按钮 -->
+  <view class="save-bar">
+    <view class="save-btn {{saving ? 'save-btn--disabled' : ''}}" bindtap="onSaveTap">
+      <text>{{saving ? '保存中...' : '保存问卷'}}</text>
+    </view>
+  </view>
+</view>

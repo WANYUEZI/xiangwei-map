@@ -1,0 +1,57 @@
+<!--pages/survey-stats/survey-stats.wxml-->
+<view class="page">
+  <view class="loading" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:if="{{!loading && survey}}">
+    <!-- 概览 -->
+    <view class="header">
+      <text class="header-title">{{survey.title}}</text>
+      <view class="header-meta">
+        <text class="header-meta-item">共 {{stats.length}} 题</text>
+        <text class="header-meta-item">回收 {{total}} 份</text>
+      </view>
+      <text class="header-desc" wx:if="{{survey.description}}">{{survey.description}}</text>
+    </view>
+
+    <!-- 每题统计 -->
+    <view class="question-card" wx:for="{{stats}}" wx:key="questionId" wx:for-item="stat" wx:for-index="qIndex">
+      <view class="question-title">
+        <text class="question-num">Q{{qIndex + 1}}</text>
+        <text class="question-text">{{stat.title}}</text>
+        <text class="question-type-tag">{{stat.type === 'single' ? '单选' : (stat.type === 'multiple' ? '多选' : '文本')}}</text>
+      </view>
+
+      <!-- 选项统计 -->
+      <block wx:if="{{stat.type === 'single' || stat.type === 'multiple'}}">
+        <view class="option-stat" wx:for="{{stat.options}}" wx:key="label" wx:for-item="opt">
+          <view class="option-stat-row">
+            <text class="option-stat-label">{{opt.label}}</text>
+            <text class="option-stat-count">{{opt.count}} 票 · {{opt.percent}}%</text>
+          </view>
+          <view class="option-bar-bg">
+            <view class="option-bar-fill" style="width: {{opt.percent}}%"></view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 文本回答 -->
+      <block wx:if="{{stat.type === 'text'}}">
+        <view class="text-empty" wx:if="{{stat.texts.length === 0}}">
+          <text>暂无文本回答</text>
+        </view>
+        <view class="text-answer" wx:for="{{stat.texts}}" wx:key="*this" wx:for-item="txt" wx:for-index="tIndex">
+          <text class="text-answer-num">#{{tIndex + 1}}</text>
+          <text class="text-answer-content">{{txt}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="empty" wx:if="{{total === 0}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-title">还没有人填写</text>
+      <text class="empty-desc">发布问卷后可在用户端填写</text>
+    </view>
+  </block>
+</view>

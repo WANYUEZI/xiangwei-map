@@ -221,6 +221,15 @@ function getOpenid() {
 
 // ==================== 导出 ====================
 
+// 惰性获取数据库指令（避免 wx.cloud.init 之前就执行）
+let _commandCache = null;
+function getCommand() {
+  if (!_commandCache) {
+    _commandCache = wx.cloud.database().command;
+  }
+  return _commandCache;
+}
+
 module.exports = {
   // 读
   query,
@@ -237,5 +246,7 @@ module.exports = {
   uploadImages,
   deleteFile,
   // 身份
-  getOpenid
+  getOpenid,
+  // 数据库指令（用于构建查询条件，如 _.gt(now)）
+  get _() { return getCommand(); }
 };

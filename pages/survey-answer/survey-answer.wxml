@@ -1,0 +1,56 @@
+<!--pages/survey-answer/survey-answer.wxml-->
+<view class="page">
+  <view class="loading" wx:if="{{loading}}">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:if="{{!loading && survey}}">
+    <!-- 问卷标题 -->
+    <view class="header">
+      <text class="header-title">{{survey.title}}</text>
+      <text class="header-desc" wx:if="{{survey.description}}">{{survey.description}}</text>
+    </view>
+
+    <!-- 问题列表 -->
+    <view class="question-card" wx:for="{{survey.questions}}" wx:key="id" wx:for-item="q" wx:for-index="qIndex">
+      <view class="question-title">
+        <text class="question-num">Q{{qIndex + 1}}</text>
+        <text class="question-text">{{q.title}}</text>
+        <text class="question-required" wx:if="{{q.required}}">*</text>
+      </view>
+
+      <!-- 单选题 -->
+      <radio-group wx:if="{{q.type === 'single'}}" bindchange="onSingleChange" data-qid="{{q.id}}">
+        <label class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt">
+          <radio value="{{opt}}" color="#2f6b4f" checked="{{answers[q.id] === opt}}" />
+          <text class="option-text">{{opt}}</text>
+        </label>
+      </radio-group>
+
+      <!-- 多选题 -->
+      <checkbox-group wx:elif="{{q.type === 'multiple'}}" bindchange="onMultipleChange" data-qid="{{q.id}}">
+        <label class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt">
+          <checkbox value="{{opt}}" color="#2f6b4f" checked="{{answers[q.id].indexOf(opt) >= 0}}" />
+          <text class="option-text">{{opt}}</text>
+        </label>
+      </checkbox-group>
+
+      <!-- 文本题 -->
+      <textarea wx:elif="{{q.type === 'text'}}"
+        class="text-area"
+        placeholder="请输入您的回答..."
+        value="{{answers[q.id]}}"
+        bindinput="onTextInput"
+        data-qid="{{q.id}}"
+        maxlength="500"
+      />
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-bar">
+      <view class="submit-btn {{submitting ? 'submit-btn--disabled' : ''}}" bindtap="onSubmit">
+        <text>{{submitting ? '提交中...' : '提交问卷'}}</text>
+      </view>
+    </view>
+  </block>
+</view>

@@ -19,7 +19,8 @@ Page({
       { title: "我的预约", desc: "亲子活动与研学课程", count: "0", url: "/pages/user-bookings/user-bookings" },
       { title: "我的路线", desc: "已使用的文旅推荐路线", count: "0", url: "/pages/user-routes/user-routes" },
       { title: "打卡记录", desc: "墙绘晒图与路线足迹", count: "6", url: "/pages/user-checkins/user-checkins" },
-      { title: "评价留言", desc: "老店美食和农产品反馈", count: "2", url: "/pages/user-reviews/user-reviews" }
+      { title: "评价留言", desc: "老店美食和农产品反馈", count: "2", url: "/pages/user-reviews/user-reviews" },
+      { title: "问卷中心", desc: "参与调查，帮助改进", count: "0", url: "/pages/survey-list/survey-list" }
     ],
     tools: []
   },
@@ -44,7 +45,8 @@ Page({
       { title: "联系客服", url: "/pages/user-support/user-support" },
       { title: "意见反馈", url: "/pages/user-feedback/user-feedback" },
       { title: "关于乡味地图", url: "/pages/user-about/user-about" },
-      { title: "直播管理", url: "/pages/live-manage/live-manage", adminOnly: true }
+      { title: "直播管理", url: "/pages/live-manage/live-manage", adminOnly: true },
+      { title: "问卷管理", url: "/pages/survey-manage/survey-manage", adminOnly: true }
     ];
     const filteredTools = allTools.filter(t => !t.adminOnly || this.data.isAdmin);
     this.setData({ tools: filteredTools });
@@ -172,6 +174,16 @@ Page({
         };
       });
       that.setData({ buyList: buyList });
+    });
+
+    db.query('surveys', { where: { status: 'published' } }).then(function(list) {
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '问卷中心') {
+          return Object.assign({}, entry, { count: String((list || []).length) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
     });
   },
 

@@ -17,7 +17,12 @@
     "pages/user-feedback/user-feedback",
     "pages/user-about/user-about",
     "pages/live-manage/live-manage",
-    "pages/live-form/live-form"
+    "pages/live-form/live-form",
+    "pages/survey-manage/survey-manage",
+    "pages/survey-edit/survey-edit",
+    "pages/survey-stats/survey-stats",
+    "pages/survey-list/survey-list",
+    "pages/survey-answer/survey-answer"
   ],
   "window": {
     "navigationBarTitleText": "乡味地图",
