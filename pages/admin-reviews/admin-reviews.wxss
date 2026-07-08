@@ -1,0 +1,16 @@
+.page { min-height: 100vh; background: #f2f3f5; padding: 24rpx; padding-bottom: 120rpx; }
+
+.card { position: relative; background: #fff; border-radius: 12rpx; padding: 28rpx; margin-bottom: 16rpx; box-shadow: 0 1rpx 4rpx rgba(0,0,0,.04); }
+.card-new { position: absolute; top: 0; right: 0; background: #f53f3f; color: #fff; font-size: 20rpx; font-weight: 700; padding: 4rpx 16rpx; border-radius: 0 12rpx 0 12rpx; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.card-title { font-size: 30rpx; font-weight: 600; color: #1d2129; }
+.stars { font-size: 24rpx; color: #e6a817; }
+.card-text { font-size: 26rpx; color: #4e5969; line-height: 1.6; margin-bottom: 12rpx; }
+.card-imgs { display: flex; gap: 10rpx; margin-bottom: 12rpx; }
+.card-img { width: 120rpx; height: 120rpx; border-radius: 8rpx; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 16rpx; border-top: 1rpx solid #f7f7f7; }
+.card-meta { font-size: 22rpx; color: #86909c; }
+.action { font-size: 26rpx; color: #165dff; }
+.danger { color: #f53f3f; }
+.empty { text-align: center; padding: 100rpx 40rpx; font-size: 28rpx; color: #86909c; }
+.loading { text-align: center; padding: 100rpx; color: #86909c; font-size: 28rpx; }

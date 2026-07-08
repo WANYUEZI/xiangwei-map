@@ -1,0 +1,32 @@
+<view class="page">
+  <!-- 筛选 -->
+  <view class="filter-bar">
+    <text class="filter {{filter === 'all' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="all">全部</text>
+    <text class="filter {{filter === '待确认' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="待确认">待确认</text>
+    <text class="filter {{filter === '已确认' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="已确认">已确认</text>
+    <text class="filter {{filter === '已取消' ? 'filter--active' : ''}}" bindtap="onFilterTap" data-filter="已取消">已取消</text>
+  </view>
+
+  <!-- 列表 -->
+  <view class="list" wx:if="{{!loading}}">
+    <block wx:for="{{list}}" wx:key="_id" wx:for-item="item">
+      <view class="card" wx:if="{{filter === 'all' || (item.status || '待确认') === filter}}">
+        <view class="card-new" wx:if="{{item._isNew}}">NEW</view>
+        <view class="card-head">
+          <text class="card-title">{{item.title}}</text>
+          <text class="badge {{item.status === '已确认' ? 'badge-green' : item.status === '已取消' ? 'badge-red' : 'badge-gray'}}">{{item.status || '待确认'}}</text>
+        </view>
+        <view class="card-row">{{item.date}} {{item.timeSlot}} · {{item.people}}人</view>
+        <view class="card-row">{{item.contact}} {{item.phone}}</view>
+        <view class="card-row" wx:if="{{item.note}}">备注：{{item.note}}</view>
+        <view class="card-foot">
+          <text class="card-time">{{item.createTime}}</text>
+          <text class="action" bindtap="onStatusTap" data-id="{{item._id}}">变更状态</text>
+        </view>
+      </view>
+    </block>
+    <view class="empty" wx:if="{{list.length === 0}}">暂无预约</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+</view>

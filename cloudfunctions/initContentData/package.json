@@ -1,0 +1,9 @@
+{
+  "name": "initContentData",
+  "version": "1.0.0",
+  "description": "初始化内容数据 — 将硬编码内容迁移到云数据库",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

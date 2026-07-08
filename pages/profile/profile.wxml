@@ -37,7 +37,7 @@
   <!-- ==================== 我的服务 ==================== -->
   <view class="section">
     <view class="section-title">我的服务</view>
-    <view class="entry-card" wx:for="{{entries}}" wx:key="title" bindtap="onEntryTap" data-url="{{item.url}}">
+    <view class="entry-card {{item.isAdmin ? 'entry-card--admin' : ''}}" wx:for="{{entries}}" wx:key="title" bindtap="onEntryTap" data-url="{{item.url}}">
       <view>
         <view class="entry-card__title">{{item.title}}</view>
         <view class="entry-card__desc">{{item.desc}}</view>

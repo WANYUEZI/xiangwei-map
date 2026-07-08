@@ -1,3 +1,5 @@
+const db = require('../../utils/cloud-db.js');
+
 Page({
   data: {
     // ====== 天气相关 ======
@@ -241,6 +243,7 @@ Page({
 
   onShow() {
     this.fetchWeather();
+    this.fetchCloudContent(); // 从云数据库同步内容
 
     var myBookings = wx.getStorageSync("myBookings") || [];
     var activities = this.data.activities.map(function(activity) {
@@ -250,6 +253,117 @@ Page({
       };
     });
     this.setData({ activities: activities });
+  },
+
+  // 从云数据库加载内容（Web管理后台修改后自动同步）
+  fetchCloudContent() {
+    var that = this;
+    // 加载美食探店
+    db.query('content_shops', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var shops = data.map(function(item) {
+          return {
+            name: item.name || item.title,
+            coverText: item.coverText || '',
+            tag: item.tag || '',
+            distance: item.distance || '',
+            score: item.score || '',
+            starFills: item.starFills || that.generateStars(item.score),
+            desc: item.desc || '',
+            coverClass: item.coverClass || 'shop-card__photo--gold',
+            id: item.id || item._id
+          };
+        });
+        that.setData({ shops: shops });
+      }
+    }).catch(function() {});
+
+    // 加载农产品
+    db.query('content_products', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var farmProducts = data.map(function(item) {
+          return {
+            name: item.name || item.title,
+            label: item.label || item.coverTag || '淘宝在售',
+            colorClass: item.colorClass || 'product-card--green',
+            id: item.id || item._id
+          };
+        });
+        var featured = data.slice(0, 3).map(function(item, i) {
+          var gradients = [
+            'linear-gradient(135deg, #5a7a3a, #8ba85c)',
+            'linear-gradient(135deg, #d49a3a, #e8c06a)',
+            'linear-gradient(135deg, #6b8f5e, #9abf88)'
+          ];
+          var emojis = ['🥒', '🥞', '🎋'];
+          return {
+            name: item.name || item.title,
+            desc: item.coverSummary || item.summary || '',
+            emoji: emojis[i] || '🌾',
+            gradient: gradients[i] || gradients[0],
+            id: item.id || item._id
+          };
+        });
+        that.setData({ farmProducts: farmProducts, featuredProducts: featured });
+      }
+    }).catch(function() {});
+
+    // 加载文旅路线
+    db.query('content_routes', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var routes = data.map(function(item) {
+          return {
+            title: item.title,
+            meta: item.meta || (item.stops ? item.stops.join(' → ') : ''),
+            duration: item.duration || '',
+            id: item.id || item._id
+          };
+        });
+        that.setData({ routes: routes });
+      }
+    }).catch(function() {});
+
+    // 加载便民设施
+    db.query('content_facilities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var services = data.map(function(item) {
+          return {
+            name: item.name || item.title,
+            count: item.count || item.distance || ''
+          };
+        });
+        that.setData({ services: services });
+      }
+    }).catch(function() {});
+
+    // 加载研学活动/墙绘
+    db.query('content_activities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var myBookings = wx.getStorageSync("myBookings") || [];
+        var activities = data.map(function(item) {
+          return {
+            title: item.title || item.name,
+            time: item.time || '',
+            remain: item.remain || '',
+            id: item.id || item._id,
+            used: myBookings.some(function(b) { return b.id === (item.id || item._id); })
+          };
+        });
+        that.setData({ activities: activities });
+      }
+    }).catch(function() {});
+  },
+
+  // 根据评分生成星级数组
+  generateStars: function(score) {
+    var s = parseFloat(score) || 0;
+    var stars = [];
+    for (var i = 1; i <= 5; i++) {
+      if (i <= s) stars.push('100%');
+      else if (i - 0.5 <= s) stars.push((s - Math.floor(s)) * 100 + '%');
+      else stars.push('0%');
+    }
+    return stars;
   },
 
   // ==================== 获取天气（固定位置：揭阳市新亨镇）====================

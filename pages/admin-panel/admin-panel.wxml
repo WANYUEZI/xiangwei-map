@@ -1,0 +1,48 @@
+<view class="page">
+  <!-- 顶栏 -->
+  <view class="header">
+    <view class="header-title">管理面板</view>
+    <view class="header-sub">数据概览 · 上次刷新 {{refreshTime}}</view>
+  </view>
+
+  <!-- 三大入口 -->
+  <view class="entry-list">
+    <!-- 预约管理 -->
+    <view class="entry" bindtap="goBookings">
+      <view class="entry-icon entry-icon--blue">📅</view>
+      <view class="entry-body">
+        <view class="entry-title">预约管理</view>
+        <view class="entry-desc">{{stats.bookings}} 条预约</view>
+      </view>
+      <view class="entry-badge" wx:if="{{newCounts.bookings > 0}}">{{newCounts.bookings}}</view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <!-- 评价审核 -->
+    <view class="entry" bindtap="goReviews">
+      <view class="entry-icon entry-icon--orange">💬</view>
+      <view class="entry-body">
+        <view class="entry-title">评价审核</view>
+        <view class="entry-desc">{{stats.reviews}} 条评价</view>
+      </view>
+      <view class="entry-badge" wx:if="{{newCounts.reviews > 0}}">{{newCounts.reviews}}</view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <!-- 反馈处理 -->
+    <view class="entry" bindtap="goFeedback">
+      <view class="entry-icon entry-icon--green">📋</view>
+      <view class="entry-body">
+        <view class="entry-title">反馈处理</view>
+        <view class="entry-desc">{{stats.feedback}} 条反馈</view>
+      </view>
+      <view class="entry-badge" wx:if="{{newCounts.feedback > 0}}">{{newCounts.feedback}}</view>
+      <view class="entry-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 刷新 -->
+  <view class="refresh" bindtap="onRefresh">⟳ 刷新数据</view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+</view>
