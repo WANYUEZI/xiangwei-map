@@ -1,11 +1,21 @@
 // cloudfunctions/adminWeb/index.js
 // Web 管理后台云函数 — 内容管理 CRUD + 用户数据查询与管理
+// 支持 HTTP 触发（浏览器直接 fetch 调用）+ 小程序 wx.cloud.callFunction 调用
 const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 
 const ADMIN_PASSWORD = 'admin888';
+
+// CORS 响应头
+const CORS_HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '86400'
+};
 
 // 集合名映射
 const COLLECTION_MAP = {
@@ -20,6 +30,50 @@ const COLLECTION_MAP = {
 const VALID_TYPES = ['shop', 'product', 'route', 'facility', 'activity'];
 
 exports.main = async (event, context) => {
+  // ====== HTTP 触发模式 ======
+  // 当通过 HTTP 调用时，event 会包含 httpMethod 字段
+  if (event.httpMethod) {
+    // 处理 CORS 预检请求
+    if (event.httpMethod === 'OPTIONS') {
+      return {
+        statusCode: 204,
+        headers: CORS_HEADERS,
+        body: ''
+      };
+    }
+
+    // 解析请求体
+    let body = {};
+    if (event.httpMethod === 'POST' && event.body) {
+      try {
+        body = JSON.parse(event.body);
+      } catch (e) {
+        return {
+          statusCode: 200,
+          headers: CORS_HEADERS,
+          body: JSON.stringify({ code: -1, msg: '请求体格式错误: ' + e.message })
+        };
+      }
+    } else if (event.httpMethod === 'GET') {
+      // GET 请求从 queryString 取参数
+      body = event.queryString || {};
+    }
+
+    // 用解析出的参数执行业务逻辑
+    const result = await handleRequest(body);
+    return {
+      statusCode: 200,
+      headers: CORS_HEADERS,
+      body: JSON.stringify(result)
+    };
+  }
+
+  // ====== 小程序直接调用模式（wx.cloud.callFunction）======
+  return await handleRequest(event);
+};
+
+// ====== 核心业务逻辑（两种调用方式共用）======
+async function handleRequest(event) {
   const { action, adminPassword, data } = event;
 
   // 除了 ping 之外都需要管理员密码
@@ -81,7 +135,7 @@ exports.main = async (event, context) => {
     console.error('[adminWeb] 操作失败:', action, err);
     return { code: -1, msg: '操作失败: ' + (err.message || '未知错误') };
   }
-};
+}
 
 // ========== 内容管理 ==========
 
