@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>乡味地图 - 管理后台</title>
+<style>
+:root {
+  --primary: #2f6b4f;
+  --primary-light: #3d8a65;
+  --primary-dark: #1f4a36;
+  --accent: #d79a41;
+  --danger: #d94a4a;
+  --danger-light: #fce8e8;
+  --success: #3d8a4f;
+  --success-light: #e8f5e9;
+  --warning: #d9a03a;
+  --warning-light: #fff8e1;
+  --info: #4a90d9;
+  --info-light: #e3f2fd;
+  --bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --sidebar-bg: #1a2835;
+  --sidebar-hover: #243342;
+  --sidebar-active: #2f6b4f;
+  --text: #2c3e50;
+  --text-light: #6b7c8e;
+  --text-white: #ecf0f1;
+  --border: #e2e8f0;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+
+/* ===== Login ===== */
+.login-overlay { position:fixed; inset:0; background:linear-gradient(135deg,#1a2835 0%,#2c4a3e 50%,#1f4a36 100%); display:flex; align-items:center; justify-content:center; z-index:9999; }
+.login-card { background:#fff; border-radius:16px; padding:44px 36px; width:440px; box-shadow:0 20px 60px rgba(0,0,0,0.3); text-align:center; }
+.login-card .logo { font-size:44px; margin-bottom:8px; }
+.login-card h1 { font-size:22px; color:var(--primary-dark); margin-bottom:4px; }
+.login-card .subtitle { color:var(--text-light); font-size:13px; margin-bottom:28px; }
+.login-card input { width:100%; padding:12px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); font-size:15px; transition:border-color .2s; margin-bottom:14px; }
+.login-card input:focus { outline:none; border-color:var(--primary); }
+.login-card .btn-login { width:100%; padding:12px; background:var(--primary); color:#fff; border:none; border-radius:var(--radius-sm); font-size:15px; font-weight:600; cursor:pointer; transition:background .2s; }
+.login-card .btn-login:hover { background:var(--primary-dark); }
+.login-card .login-error { color:var(--danger); font-size:13px; margin-top:8px; min-height:18px; }
+.login-card .login-hint { margin-top:16px; padding:10px; background:var(--info-light); border-radius:var(--radius-sm); font-size:12px; color:var(--info); text-align:left; line-height:1.6; }
+.login-card .conn-status { margin-top:10px; font-size:13px; }
+.login-card .conn-status .ok { color:var(--success); }
+.login-card .conn-status .fail { color:var(--danger); }
+
+/* ===== Layout ===== */
+.app { display:flex; height:100vh; }
+.sidebar { width:220px; background:var(--sidebar-bg); color:var(--text-white); display:flex; flex-direction:column; flex-shrink:0; }
+.sidebar .logo-area { padding:20px 24px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.sidebar .logo-area .logo-icon { font-size:24px; }
+.sidebar .logo-area .logo-text { font-size:15px; font-weight:600; margin-top:4px; }
+.sidebar nav { flex:1; padding:12px 0; overflow-y:auto; }
+.sidebar nav .nav-item { display:flex; align-items:center; gap:10px; padding:11px 24px; cursor:pointer; font-size:14px; color:#a0aec0; transition:all .15s; border-left:3px solid transparent; }
+.sidebar nav .nav-item:hover { background:var(--sidebar-hover); color:var(--text-white); }
+.sidebar nav .nav-item.active { background:var(--sidebar-active); color:#fff; border-left-color:var(--accent); }
+.sidebar nav .nav-section { padding:12px 24px 4px; font-size:11px; color:#5a6f80; text-transform:uppercase; letter-spacing:1px; }
+.sidebar .sidebar-footer { padding:12px 24px; border-top:1px solid rgba(255,255,255,0.08); font-size:12px; }
+
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar { height:56px; background:var(--card-bg); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 24px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.topbar h2 { font-size:17px; font-weight:600; }
+.topbar .topbar-right { display:flex; align-items:center; gap:16px; }
+.topbar .btn-logout { color:var(--text-light); font-size:13px; cursor:pointer; padding:6px 12px; border-radius:var(--radius-sm); transition:all .15s; }
+.topbar .btn-logout:hover { background:var(--danger-light); color:var(--danger); }
+.content-area { flex:1; overflow-y:auto; padding:24px; }
+
+/* ===== Cards ===== */
+.card { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; margin-bottom:16px; }
+.card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.card-header h3 { font-size:16px; font-weight:600; }
+
+/* ===== Stats Grid ===== */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+.stat-card { background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; display:flex; align-items:center; gap:16px; }
+.stat-card .stat-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.stat-card .stat-info .stat-value { font-size:26px; font-weight:700; line-height:1.2; }
+.stat-card .stat-info .stat-label { font-size:13px; color:var(--text-light); margin-top:2px; }
+
+/* ===== Tabs ===== */
+.tabs { display:flex; gap:4px; margin-bottom:16px; background:var(--card-bg); border-radius:var(--radius); padding:4px; box-shadow:var(--shadow); flex-wrap:wrap; }
+.tab { padding:8px 16px; border-radius:var(--radius-sm); cursor:pointer; font-size:13px; font-weight:500; color:var(--text-light); transition:all .15s; }
+.tab:hover { background:var(--bg); }
+.tab.active { background:var(--primary); color:#fff; }
+
+/* ===== Table ===== */
+.table-wrapper { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; padding:10px 12px; color:var(--text-light); font-weight:600; border-bottom:2px solid var(--border); white-space:nowrap; }
+td { padding:10px 12px; border-bottom:1px solid var(--border); }
+tr:hover { background:var(--bg); }
+.table-empty { text-align:center; padding:40px; color:var(--text-light); }
+
+/* ===== Buttons ===== */
+.btn { padding:7px 14px; border:none; border-radius:var(--radius-sm); font-size:13px; font-weight:500; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:4px; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-dark); }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-danger:hover { background:#c43e3e; }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { background:var(--bg); }
+.btn-success { background:var(--success); color:#fff; }
+.btn-sm { padding:4px 10px; font-size:12px; }
+.btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+/* ===== Badges ===== */
+.badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+.badge-success { background:var(--success-light); color:var(--success); }
+.badge-warning { background:var(--warning-light); color:var(--warning); }
+.badge-danger { background:var(--danger-light); color:var(--danger); }
+.badge-info { background:var(--info-light); color:var(--info); }
+.badge-default { background:#f0f0f0; color:#666; }
+
+/* ===== Modal ===== */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:9998; opacity:0; pointer-events:none; transition:opacity .2s; }
+.modal-overlay.show { opacity:1; pointer-events:auto; }
+.modal { background:#fff; border-radius:var(--radius); width:560px; max-height:85vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+.modal-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-header h3 { font-size:16px; font-weight:600; }
+.modal-header .close { cursor:pointer; font-size:20px; color:var(--text-light); }
+.modal-body { padding:20px; }
+.modal-footer { padding:12px 20px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
+
+/* ===== Confirm Dialog ===== */
+.confirm-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:9997; opacity:0; pointer-events:none; transition:opacity .2s; }
+.confirm-overlay.show { opacity:1; pointer-events:auto; }
+.confirm-box { background:#fff; border-radius:var(--radius); width:400px; padding:24px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+.confirm-box .confirm-icon { font-size:40px; margin-bottom:12px; }
+.confirm-box .confirm-title { font-size:17px; font-weight:600; margin-bottom:8px; }
+.confirm-box .confirm-msg { font-size:14px; color:var(--text-light); margin-bottom:20px; line-height:1.6; }
+.confirm-box .confirm-actions { display:flex; gap:10px; justify-content:center; }
+
+/* ===== Form ===== */
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:13px; color:var(--text-light); margin-bottom:5px; font-weight:500; }
+.form-group input, .form-group textarea, .form-group select { width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:14px; font-family:inherit; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline:none; border-color:var(--primary); }
+.form-group textarea { resize:vertical; min-height:60px; }
+.form-row { display:flex; gap:12px; }
+.form-row .form-group { flex:1; }
+
+/* ===== Toast ===== */
+.toast-container { position:fixed; top:20px; right:20px; z-index:99999; display:flex; flex-direction:column; gap:8px; }
+.toast { padding:12px 20px; border-radius:var(--radius-sm); box-shadow:0 4px 12px rgba(0,0,0,0.15); font-size:14px; color:#fff; animation:slideIn .3s ease; max-width:360px; }
+.toast.success { background:var(--success); }
+.toast.error { background:var(--danger); }
+.toast.info { background:var(--info); }
+.toast.warning { background:var(--warning); }
+@keyframes slideIn { from { transform:translateX(400px); } to { transform:translateX(0); } }
+
+/* ===== Loading ===== */
+.loading { text-align:center; padding:40px; color:var(--text-light); }
+.spinner { display:inline-block; width:24px; height:24px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ===== Search ===== */
+.search-bar { display:flex; gap:8px; margin-bottom:12px; align-items:center; }
+.search-bar input { padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:13px; width:240px; }
+
+/* ===== Misc ===== */
+.text-muted { color:var(--text-light); }
+.text-center { text-align:center; }
+.mt-16 { margin-top:16px; }
+.mb-0 { margin-bottom:0; }
+.image-thumb { width:40px; height:40px; border-radius:var(--radius-sm); object-fit:cover; }
+.content-title-cell { display:flex; align-items:center; gap:8px; }
+.content-title-cell img { width:36px; height:36px; border-radius:4px; object-fit:cover; }
+.score-stars { color:#f5a623; letter-spacing:1px; }
+.filter-bar { display:flex; gap:8px; margin-bottom:12px; align-items:center; }
+.filter-bar select { padding:6px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:13px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Login ===== -->
+<div class="login-overlay" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">🗺️</div>
+    <h1>乡味地图 · 管理后台</h1>
+    <p class="subtitle">Web Admin Console</p>
+    <input type="password" id="loginPassword" placeholder="管理员密码" onkeyup="if(event.key==='Enter')doLogin()" autofocus>
+    <button class="btn-login" onclick="doLogin()">登 录</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="conn-status" id="connStatus"></div>
+    <div class="login-hint">
+      <strong>首次使用：</strong>请输入管理员密码（默认 admin888）<br>
+      登录后可管理所有内容，修改自动同步到小程序。
+    </div>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div class="app" id="app" style="display:none">
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon">🗺️</div>
+      <div class="logo-text">乡味地图</div>
+    </div>
+    <nav>
+      <div class="nav-section">概览</div>
+      <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">📊 统计概览</div>
+      <div class="nav-section">内容管理</div>
+      <div class="nav-item" data-page="content" onclick="switchPage('content')">🏪 内容管理</div>
+      <div class="nav-section">用户数据</div>
+      <div class="nav-item" data-page="bookings" onclick="switchPage('bookings')">📅 预约管理</div>
+      <div class="nav-item" data-page="reviews" onclick="switchPage('reviews')">💬 评价管理</div>
+      <div class="nav-item" data-page="feedback" onclick="switchPage('feedback')">📨 反馈管理</div>
+      <div class="nav-item" data-page="buyList" onclick="switchPage('buyList')">🛒 购买记录</div>
+      <div class="nav-section">系统</div>
+      <div class="nav-item" data-page="settings" onclick="switchPage('settings')">⚙️ 设置</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="margin-bottom:4px">已连接云服务</div>
+      <span class="badge badge-success" id="connBadge">☁ 在线</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">统计概览</h2>
+      <div class="topbar-right">
+        <span class="text-muted" style="font-size:13px" id="currentTime"></span>
+        <span class="btn-logout" onclick="doLogout()">退出登录</span>
+      </div>
+    </div>
+    <div class="content-area" id="contentArea"></div>
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">标题</h3>
+      <span class="close" onclick="closeModal()">&times;</span>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ===== Confirm Dialog ===== -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">确认操作</div>
+    <div class="confirm-msg" id="confirmMsg">确定要执行此操作吗？</div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" id="confirmCancel" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" id="confirmOk">确定删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== 全局状态 ====================
+let currentPage = 'dashboard';
+let currentContentType = 'shop';
+let cachedData = {};
+let API_URL = window.location.href;  // 自动使用当前页面URL作为API地址
+let ADMIN_PWD = localStorage.getItem('admin_pwd') || '';
+
+const CONTENT_TYPES = [
+  { key: 'shop', label: '美食探店', icon: '🏪' },
+  { key: 'product', label: '农产品', icon: '🌾' },
+  { key: 'route', label: '文旅路线', icon: '🗺️' },
+  { key: 'facility', label: '便民设施', icon: '🏪' },
+  { key: 'activity', label: '亲子研学/墙绘', icon: '🎨' }
+];
+
+// ==================== API 核心 ====================
+async function callAPI(action, params = {}) {
+  const body = { action, adminPassword: ADMIN_PWD, ...params };
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    throw new Error('HTTP ' + res.status + ': ' + res.statusText);
+  }
+  const data = await res.json();
+  // 兼容两种响应格式
+  if (data.body && typeof data.body === 'string') {
+    return JSON.parse(data.body);
+  }
+  return data;
+}
+
+// ==================== Toast ====================
+function toast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ==================== Confirm Dialog ====================
+let confirmCallback = null;
+function showConfirm(title, msg, callback, icon = '⚠️', okText = '确定删除') {
+  document.getElementById('confirmIcon').textContent = icon;
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmOk').textContent = okText;
+  document.getElementById('confirmOverlay').classList.add('show');
+  confirmCallback = callback;
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('show');
+  confirmCallback = null;
+}
+document.getElementById('confirmOk').onclick = function() {
+  if (confirmCallback) confirmCallback();
+  closeConfirm();
+};
+document.getElementById('confirmOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeConfirm();
+});
+
+// ==================== Auth ====================
+async function doLogin() {
+  const pwd = document.getElementById('loginPassword').value.trim();
+  const errEl = document.getElementById('loginError');
+  const statusEl = document.getElementById('connStatus');
+
+  if (!pwd) { errEl.textContent = '请输入管理员密码'; return; }
+
+  errEl.textContent = '';
+  statusEl.innerHTML = '<span class="text-muted">正在连接...</span>';
+
+  // API_URL 已自动设为当前页面地址
+  ADMIN_PWD = pwd;
+
+  try {
+    const res = await callAPI('ping');
+    if (res.code === 0) {
+      statusEl.innerHTML = '<span class="ok">✓ 云函数连通成功</span>';
+      // 验证密码
+      const statsRes = await callAPI('stats');
+      if (statsRes.code === 0) {
+        // 登录成功，保存到 localStorage
+        localStorage.setItem('admin_pwd', pwd);
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        switchPage('dashboard');
+      } else {
+        statusEl.innerHTML = '<span class="fail">✗ 密码错误</span>';
+        ADMIN_PWD = '';
+      }
+    } else {
+      statusEl.innerHTML = '<span class="fail">✗ 连接失败: ' + (res.msg || '未知错误') + '</span>';
+      ADMIN_PWD = '';
+    }
+  } catch (err) {
+    statusEl.innerHTML = '<span class="fail">✗ 连接失败: ' + err.message + '</span>';
+    ADMIN_PWD = '';
+  }
+}
+
+function doLogout() {
+  localStorage.removeItem('admin_pwd');
+  ADMIN_PWD = '';
+  location.reload();
+}
+
+// ==================== Page Router ====================
+function switchPage(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (navEl) navEl.classList.add('active');
+  const titles = { dashboard:'统计概览', content:'内容管理', bookings:'预约管理', reviews:'评价管理', feedback:'反馈管理', buyList:'购买记录', settings:'设置' };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+
+  const area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">加载中...</p></div>';
+
+  switch (page) {
+    case 'dashboard': renderDashboard(); break;
+    case 'content': renderContent(); break;
+    case 'bookings': renderBookings(); break;
+    case 'reviews': renderReviews(); break;
+    case 'feedback': renderFeedback(); break;
+    case 'buyList': renderBuyList(); break;
+    case 'settings': renderSettings(); break;
+  }
+}
+
+// ==================== Dashboard ====================
+async function renderDashboard() {
+  const area = document.getElementById('contentArea');
+  try {
+    const res = await callAPI('stats');
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const d = res.data;
+    const cards = [
+      { icon:'🏪', bg:'#e8f5e9', val:d.contentStats.shops, label:'美食探店' },
+      { icon:'🌾', bg:'#fff3e0', val:d.contentStats.products, label:'农产品' },
+      { icon:'🗺️', bg:'#e3f2fd', val:d.contentStats.routes, label:'文旅路线' },
+      { icon:'🏪', bg:'#f3e5f5', val:d.contentStats.facilities, label:'便民设施' },
+      { icon:'🎨', bg:'#fce4ec', val:d.contentStats.activities, label:'亲子研学/墙绘' },
+      { icon:'📅', bg:'#e8f5e9', val:d.dataStats.bookings, label:'总预约' },
+      { icon:'⏳', bg:'#fff8e1', val:d.dataStats.pendingBookings, label:'待确认预约' },
+      { icon:'💬', bg:'#fff3e0', val:d.dataStats.reviews, label:'用户评价' },
+      { icon:'📨', bg:'#e3f2fd', val:d.dataStats.feedback, label:'用户反馈' },
+      { icon:'🛒', bg:'#f3e5f5', val:d.dataStats.buyList, label:'购买记录' }
+    ];
+
+    area.innerHTML = `
+      <div class="stats-grid">
+        ${cards.map(c => `
+          <div class="stat-card">
+            <div class="stat-icon" style="background:${c.bg}">${c.icon}</div>
+            <div class="stat-info">
+              <div class="stat-value">${c.val}</div>
+              <div class="stat-label">${c.label}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>数据概览</h3></div>
+        <div class="stats-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+          <div><span class="badge badge-success">总内容</span> <strong style="font-size:18px">${d.totalContent}</strong></div>
+          <div><span class="badge badge-info">已确认预约</span> <strong style="font-size:18px">${d.dataStats.confirmedBookings}</strong></div>
+          <div><span class="badge badge-warning">待处理反馈</span> <strong style="font-size:18px">${d.dataStats.unreadFeedback}</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>快捷操作</h3></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="switchPage('content')">管理内容</button>
+          <button class="btn btn-outline" onclick="switchPage('bookings')">查看预约</button>
+          <button class="btn btn-outline" onclick="switchPage('reviews')">查看评价</button>
+          <button class="btn btn-outline" onclick="switchPage('feedback')">处理反馈</button>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
+// ==================== Content Management ====================
+async function renderContent() {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="tabs">
+      ${CONTENT_TYPES.map(t => `<div class="tab ${t.key===currentContentType?'active':''}" onclick="switchContentType('${t.key}')">${t.icon} ${t.label}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>${CONTENT_TYPES.find(t=>t.key===currentContentType)?.label || ''}列表</h3>
+        <button class="btn btn-primary" onclick="openContentModal()">+ 添加</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="contentSearch" placeholder="搜索标题..." oninput="filterContentList(this.value)">
+      </div>
+      <div id="contentTable"><div class="loading"><div class="spinner"></div></div></div>
+    </div>
+  `;
+  loadContentList();
+}
+
+function switchContentType(type) {
+  currentContentType = type;
+  renderContent();
+}
+
+async function loadContentList() {
+  const el = document.getElementById('contentTable');
+  if (!el) return;
+  el.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const res = await callAPI('list', { type: currentContentType });
+    if (res.code !== 0) {
+      el.innerHTML = '<p class="text-muted">' + (res.msg || '加载失败') + '</p>';
+      return;
+    }
+    const list = res.data || [];
+    cachedData.content = list;
+    renderContentTable(list);
+  } catch (err) {
+    el.innerHTML = '<p style="color:var(--danger)">加载失败: ' + err.message + '</p>';
+  }
+}
+
+function renderContentTable(list) {
+  const el = document.getElementById('contentTable');
+  if (list.length === 0) {
+    el.innerHTML = '<div class="table-empty">暂无数据，点击右上角"+ 添加"按钮新增</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>标题</th><th>副标题/描述</th><th>排序</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          ${list.map(item => `
+            <tr>
+              <td><div class="content-title-cell">${item.coverImage ? `<img src="${item.coverImage}" onerror="this.style.display='none'">` : ''}<span>${item.title || item.name || ''}</span></div></td>
+              <td class="text-muted">${item.subtitle || item.desc || item.summary || '-'}</td>
+              <td>${item.sort ?? '-'}</td>
+              <td><span class="badge ${item.status==='active'?'badge-success':'badge-default'}">${item.status==='active'?'已上架':'未上架'}</span></td>
+              <td class="text-muted">${formatTime(item.updateTime)}</td>
+              <td>
+                <button class="btn btn-outline btn-sm" onclick="openContentModal('${item._id}')">编辑</button>
+                <button class="btn btn-danger btn-sm" onclick="confirmDeleteContent('${item._id}','${(item.title||item.name||'').replace(/'/g,'')}')">删除</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function filterContentList(keyword) {
+  if (!keyword || !cachedData.content) {
+    renderContentTable(cachedData.content || []);
+    return;
+  }
+  const filtered = cachedData.content.filter(item =>
+    (item.title || item.name || '').toLowerCase().includes(keyword.toLowerCase())
+  );
+  renderContentTable(filtered);
+}
+
+function openContentModal(id) {
+  let item = {};
+  if (id) {
+    item = (cachedData.content || []).find(c => c._id === id) || {};
+  }
+  const typeLabel = CONTENT_TYPES.find(t => t.key === currentContentType)?.label || '';
+  const isShop = currentContentType === 'shop';
+  const isProduct = currentContentType === 'product';
+  const isRoute = currentContentType === 'route';
+  const isFacility = currentContentType === 'facility';
+  const isActivity = currentContentType === 'activity';
+
+  let extraFields = '';
+  if (isProduct) {
+    extraFields += `
+      <div class="form-group"><label>价格</label><input id="ct_price" type="number" step="0.01" value="${item.price || ''}" placeholder="元"></div>
+      <div class="form-group"><label>标签</label><input id="ct_label" value="${item.label || item.coverTag || ''}" placeholder="如：淘宝在售"></div>
+      <div class="form-group"><label>摘要</label><textarea id="ct_summary" placeholder="简短描述">${item.summary || item.coverSummary || ''}</textarea></div>
+    `;
+  }
+  if (isShop) {
+    extraFields += `
+      <div class="form-group"><label>评分</label><input id="ct_score" type="number" step="0.1" max="5" value="${item.score || ''}" placeholder="如：4.5"></div>
+      <div class="form-group"><label>标签</label><input id="ct_tag" value="${item.tag || ''}" placeholder="如：本地特色老店"></div>
+      <div class="form-group"><label>距离</label><input id="ct_distance" value="${item.distance || ''}" placeholder="如：1.2km"></div>
+    `;
+  }
+  if (isShop || isFacility) {
+    extraFields += `<div class="form-group"><label>位置/地址</label><input id="ct_location" value="${item.location || ''}" placeholder="详细地址"></div>`;
+  }
+  if (isRoute) {
+    extraFields += `
+      <div class="form-group"><label>时长</label><input id="ct_duration" value="${item.duration || ''}" placeholder="如：半天"></div>
+      <div class="form-group"><label>途经点（每行一个）</label><textarea id="ct_stops" placeholder="站点1&#10;站点2&#10;站点3">${(item.stops||[]).join('\n')}</textarea></div>
+    `;
+  }
+  if (isActivity) {
+    extraFields += `
+      <div class="form-group"><label>活动时间</label><input id="ct_time" value="${item.time || ''}" placeholder="如：2026-07-15 09:00"></div>
+      <div class="form-group"><label>剩余名额</label><input id="ct_remain" value="${item.remain || ''}" placeholder="如：30"></div>
+    `;
+  }
+
+  showModal(
+    id ? '编辑' + typeLabel : '添加' + typeLabel,
+    `
+      <div class="form-group">
+        <label>标题 *</label>
+        <input id="ct_title" value="${item.title || item.name || ''}" placeholder="请输入标题">
+      </div>
+      <div class="form-group">
+        <label>副标题 / 简短描述</label>
+        <input id="ct_subtitle" value="${item.subtitle || item.desc || ''}" placeholder="简短描述">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>排序值（越小越靠前）</label>
+          <input id="ct_sort" type="number" value="${item.sort ?? 999}">
+        </div>
+        <div class="form-group">
+          <label>状态</label>
+          <select id="ct_status">
+            <option value="active" ${item.status!=='inactive'?'selected':''}>已上架</option>
+            <option value="inactive" ${item.status==='inactive'?'selected':''}>未上架</option>
+          </select>
+        </div>
+      </div>
+      ${extraFields}
+      <div class="form-group">
+        <label>封面图 URL</label>
+        <input id="ct_coverImage" value="${item.coverImage || ''}" placeholder="图片链接地址">
+      </div>
+      <div class="form-group">
+        <label>详细描述 / 介绍</label>
+        <textarea id="ct_description" placeholder="详细描述内容" style="min-height:100px">${item.description || item.intro || ''}</textarea>
+      </div>
+    `,
+    [
+      { text: '取消', class: 'btn-outline', action: 'closeModal()' },
+      { text: '保存', class: 'btn-primary', action: `saveContent('${id||''}')` }
+    ]
+  );
+}
+
+async function saveContent(id) {
+  const data = {
+    title: document.getElementById('ct_title').value.trim(),
+    subtitle: document.getElementById('ct_subtitle').value.trim(),
+    sort: parseInt(document.getElementById('ct_sort').value) || 999,
+    status: document.getElementById('ct_status').value
+  };
+  if (!data.title) { toast('标题不能为空', 'error'); return; }
+
+  // 可选字段
+  const priceEl = document.getElementById('ct_price');
+  if (priceEl) data.price = parseFloat(priceEl.value) || 0;
+  const labelEl = document.getElementById('ct_label');
+  if (labelEl) data.label = labelEl.value.trim();
+  const tagEl = document.getElementById('ct_tag');
+  if (tagEl) data.tag = tagEl.value.trim();
+  const scoreEl = document.getElementById('ct_score');
+  if (scoreEl) data.score = scoreEl.value.trim();
+  const distEl = document.getElementById('ct_distance');
+  if (distEl) data.distance = distEl.value.trim();
+  const locEl = document.getElementById('ct_location');
+  if (locEl) data.location = locEl.value.trim();
+  const durEl = document.getElementById('ct_duration');
+  if (durEl) data.duration = durEl.value.trim();
+  const stopsEl = document.getElementById('ct_stops');
+  if (stopsEl) data.stops = stopsEl.value.split('\n').map(s=>s.trim()).filter(s=>s);
+  const timeEl = document.getElementById('ct_time');
+  if (timeEl) data.time = timeEl.value.trim();
+  const remainEl = document.getElementById('ct_remain');
+  if (remainEl) data.remain = remainEl.value.trim();
+  const summaryEl = document.getElementById('ct_summary');
+  if (summaryEl) { data.summary = summaryEl.value.trim(); data.coverSummary = data.summary; }
+  const coverEl = document.getElementById('ct_coverImage');
+  if (coverEl) data.coverImage = coverEl.value.trim();
+  const descEl = document.getElementById('ct_description');
+  if (descEl) { data.description = descEl.value.trim(); data.intro = data.description; }
+
+  try {
+    let res;
+    if (id) {
+      res = await callAPI('update', { type: currentContentType, id, data });
+    } else {
+      res = await callAPI('add', { type: currentContentType, data });
+    }
+    if (res.code === 0) {
+      toast(res.msg || '保存成功，已同步到小程序', 'success');
+      closeModal();
+      loadContentList();
+    } else {
+      toast(res.msg || '保存失败', 'error');
+    }
+  } catch (err) {
+    toast('保存失败: ' + err.message, 'error');
+  }
+}
+
+function confirmDeleteContent(id, title) {
+  showConfirm('删除确认', '确定要删除「' + title + '」吗？\n此操作不可恢复，删除后将同步到小程序。', async () => {
+    try {
+      const res = await callAPI('delete', { type: currentContentType, id });
+      if (res.code === 0) {
+        toast('删除成功，已同步到小程序', 'success');
+        loadContentList();
+      } else {
+        toast(res.msg || '删除失败', 'error');
+      }
+    } catch (err) {
+      toast('删除失败: ' + err.message, 'error');
+    }
+  }, '🗑️', '确定删除');
+}
+
+// ==================== Bookings ====================
+async function renderBookings() {
+  const area = document.getElementById('contentArea');
+  try {
+    const res = await callAPI('bookings', { limit: 200 });
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const list = res.data || [];
+    cachedData.bookings = list;
+
+    const statusFilter = `<div class="filter-bar">
+      <span class="text-muted">筛选状态：</span>
+      <select id="bookingFilter" onchange="filterBookings(this.value)">
+        <option value="">全部</option>
+        <option value="待确认">待确认</option>
+        <option value="已确认">已确认</option>
+        <option value="已取消">已取消</option>
+        <option value="已完成">已完成</option>
+      </select>
+      <span style="margin-left:auto" class="text-muted">共 ${list.length} 条预约</span>
+    </div>`;
+
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3>预约管理</h3></div>
+        ${statusFilter}
+        <div id="bookingTable"></div>
+      </div>
+    `;
+    renderBookingsTable(list);
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
+function renderBookingsTable(list) {
+  const el = document.getElementById('bookingTable');
+  if (!el) return;
+  if (list.length === 0) {
+    el.innerHTML = '<div class="table-empty">暂无预约记录</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>姓名</th><th>电话</th><th>店铺/活动</th><th>日期</th><th>时间</th><th>人数</th><th>状态</th><th>备注</th><th>提交时间</th><th>操作</th></tr></thead>
+        <tbody>
+          ${list.map(b => `
+            <tr>
+              <td>${b.name||'-'}</td>
+              <td>${b.phone||'-'}</td>
+              <td>${b.shopName||b.shop||b.activityName||'-'}</td>
+              <td>${b.date||'-'}</td>
+              <td>${b.time||'-'}</td>
+              <td>${b.people||b.persons||'-'}</td>
+              <td><span class="badge ${bookingBadgeClass(b.status)}">${b.status||'未知'}</span></td>
+              <td class="text-muted" style="max-width:150px">${(b.remark||'').substring(0,40)||'-'}</td>
+              <td class="text-muted">${formatTime(b.createTime)}</td>
+              <td>
+                <select onchange="updateBookingStatus('${b._id}', this.value)" style="padding:4px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px">
+                  <option value="">改状态</option>
+                  <option value="待确认">待确认</option>
+                  <option value="已确认">已确认</option>
+                  <option value="已取消">已取消</option>
+                  <option value="已完成">已完成</option>
+                </select>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function filterBookings(status) {
+  if (!status) { renderBookingsTable(cachedData.bookings || []); return; }
+  const filtered = (cachedData.bookings || []).filter(b => b.status === status);
+  renderBookingsTable(filtered);
+}
+
+function bookingBadgeClass(status) {
+  if (status === '已确认' || status === '已完成') return 'badge-success';
+  if (status === '待确认') return 'badge-warning';
+  if (status === '已取消') return 'badge-danger';
+  return 'badge-default';
+}
+
+async function updateBookingStatus(id, status) {
+  if (!status) return;
+  try {
+    const res = await callAPI('updateBooking', { id, status });
+    if (res.code === 0) { toast('状态已更新，已同步到小程序', 'success'); renderBookings(); }
+    else { toast(res.msg || '更新失败', 'error'); }
+  } catch (err) { toast('更新失败: ' + err.message, 'error'); }
+}
+
+// ==================== Reviews ====================
+async function renderReviews() {
+  const area = document.getElementById('contentArea');
+  try {
+    const res = await callAPI('reviews', { limit: 200 });
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const list = res.data || [];
+    cachedData.reviews = list;
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3>用户评价（共 ${list.length} 条）</h3></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>用户</th><th>店铺/对象</th><th>评分</th><th>内容</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+              ${list.length === 0 ? '<tr><td colspan="6" class="table-empty">暂无评价</td></tr>' :
+                list.map(r => `
+                  <tr>
+                    <td>${r.userName||r.nickName||'匿名'}</td>
+                    <td>${r.shopName||r.shop||r.targetName||'-'}</td>
+                    <td><span class="score-stars">${'★'.repeat(r.score||5)}${'☆'.repeat(5-(r.score||5))}</span> <span class="text-muted">${r.score||5}分</span></td>
+                    <td style="max-width:300px">${(r.content||'').substring(0,100)}${(r.content||'').length>100?'...':''}</td>
+                    <td class="text-muted">${formatTime(r.createTime)}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="confirmDeleteReview('${r._id}','${(r.userName||r.nickName||'匿名').replace(/'/g,'')}')">删除</button></td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
+function confirmDeleteReview(id, userName) {
+  showConfirm('删除评价', '确定要删除「' + userName + '」的评价吗？\n此操作不可恢复。', async () => {
+    try {
+      const res = await callAPI('deleteReview', { id });
+      if (res.code === 0) { toast('已删除，已同步到小程序', 'success'); renderReviews(); }
+      else { toast(res.msg || '删除失败', 'error'); }
+    } catch (err) { toast('删除失败: ' + err.message, 'error'); }
+  }, '🗑️', '确定删除');
+}
+
+// ==================== Feedback ====================
+async function renderFeedback() {
+  const area = document.getElementById('contentArea');
+  try {
+    const res = await callAPI('feedback', { limit: 200 });
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const list = res.data || [];
+    cachedData.feedback = list;
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3>用户反馈（共 ${list.length} 条）</h3></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>用户</th><th>反馈内容</th><th>状态</th><th>回复</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody>
+              ${list.length === 0 ? '<tr><td colspan="6" class="table-empty">暂无反馈</td></tr>' :
+                list.map(f => `
+                  <tr>
+                    <td>${f.userName||'匿名'}</td>
+                    <td style="max-width:280px">${(f.content||'').substring(0,100)}</td>
+                    <td><span class="badge ${f.status==='已回复'?'badge-success':f.status==='未处理'?'badge-warning':'badge-default'}">${f.status||'未处理'}</span></td>
+                    <td class="text-muted" style="max-width:200px">${(f.reply||'').substring(0,50)||'-'}</td>
+                    <td class="text-muted">${formatTime(f.createTime)}</td>
+                    <td>
+                      <button class="btn btn-outline btn-sm" onclick="openFeedbackModal('${f._id}')">回复/处理</button>
+                    </td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
+function openFeedbackModal(id) {
+  const item = (cachedData.feedback || []).find(f => f._id === id) || {};
+  showModal('处理反馈', `
+    <div style="background:var(--bg);padding:12px;border-radius:6px;margin-bottom:14px">
+      <div style="font-size:13px;color:var(--text-light);margin-bottom:4px">用户反馈内容：</div>
+      <div>${item.content||''}</div>
+      <div style="font-size:12px;color:var(--text-light);margin-top:8px">提交时间：${formatTime(item.createTime)}</div>
+    </div>
+    <div class="form-group">
+      <label>处理状态</label>
+      <select id="fb_status">
+        <option value="未处理" ${item.status==='未处理'||!item.status?'selected':''}>未处理</option>
+        <option value="处理中" ${item.status==='处理中'?'selected':''}>处理中</option>
+        <option value="已回复" ${item.status==='已回复'?'selected':''}>已回复</option>
+        <option value="已关闭" ${item.status==='已关闭'?'selected':''}>已关闭</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>回复内容（将同步到小程序）</label>
+      <textarea id="fb_reply" placeholder="输入给用户的回复内容" style="min-height:80px">${item.reply||''}</textarea>
+    </div>
+  `, [
+    { text:'取消', class:'btn-outline', action:'closeModal()' },
+    { text:'保存', class:'btn-primary', action:`saveFeedback('${id}')` }
+  ]);
+}
+
+async function saveFeedback(id) {
+  const status = document.getElementById('fb_status').value;
+  const reply = document.getElementById('fb_reply').value.trim();
+  try {
+    const res = await callAPI('updateFeedback', { id, status, reply });
+    if (res.code === 0) { toast('回复已保存，已同步到小程序', 'success'); closeModal(); renderFeedback(); }
+    else { toast(res.msg || '保存失败', 'error'); }
+  } catch (err) { toast('保存失败: ' + err.message, 'error'); }
+}
+
+// ==================== Buy List ====================
+async function renderBuyList() {
+  const area = document.getElementById('contentArea');
+  try {
+    const res = await callAPI('buyList', { limit: 200 });
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const list = res.data || [];
+    area.innerHTML = `
+      <div class="card">
+        <div class="card-header"><h3>购买记录（共 ${list.length} 条）</h3></div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>用户</th><th>商品</th><th>数量</th><th>单价</th><th>总价</th><th>状态</th><th>时间</th></tr></thead>
+            <tbody>
+              ${list.length === 0 ? '<tr><td colspan="7" class="table-empty">暂无记录</td></tr>' :
+                list.map(b => `
+                  <tr>
+                    <td>${b.userName||b.nickName||'-'}</td>
+                    <td>${b.productName||b.product||b.name||'-'}</td>
+                    <td>${b.quantity||1}</td>
+                    <td>¥${b.price||0}</td>
+                    <td>¥${b.total||(b.price||0)*(b.quantity||1)}</td>
+                    <td><span class="badge ${b.status==='已完成'?'badge-success':'badge-info'}">${b.status||'-'}</span></td>
+                    <td class="text-muted">${formatTime(b.createTime)}</td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
+// ==================== Settings ====================
+function renderSettings() {
+  document.getElementById('contentArea').innerHTML = `
+    <div class="card">
+      <div class="card-header"><h3>连接信息</h3></div>
+      <div style="font-size:14px;line-height:2">
+        <div><strong>API 地址：</strong>${API_URL}</div>
+        <div><strong>云环境 ID：</strong>cloud1-d7gpvtcoj86d9ea28</div>
+        <div><strong>管理密码：</strong>admin888</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>数据初始化</h3></div>
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:12px">如果云数据库中没有内容数据，点击下方按钮初始化默认内容（美食探店、农产品、路线、设施、活动）。</p>
+      <button class="btn btn-primary" onclick="initContentData()">初始化默认内容数据</button>
+      <div id="initResult" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>功能说明</h3></div>
+      <div style="font-size:14px;line-height:2;color:var(--text-light)">
+        <p>✅ <strong>统计概览</strong>：实时显示所有内容与用户数据统计</p>
+        <p>✅ <strong>内容管理</strong>：增删改查美食探店、农产品、文旅路线、便民设施、亲子研学/墙绘</p>
+        <p>✅ <strong>预约管理</strong>：查看用户预约，修改预约状态（待确认/已确认/已取消/已完成）</p>
+        <p>✅ <strong>评价管理</strong>：查看用户评价，可删除不当评价</p>
+        <p>✅ <strong>反馈管理</strong>：查看用户反馈，回复并更新处理状态</p>
+        <p>✅ <strong>购买记录</strong>：查看用户购买意愿清单</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>同步机制</h3></div>
+      <p style="font-size:14px;line-height:1.8;color:var(--text-light)">
+        所有在 Web 管理后台的修改操作（添加、编辑、删除、状态变更）会立即写入云数据库。<br>
+        小程序端读取同一个云数据库，因此修改后<strong>自动同步</strong>，无需重新发布小程序。
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>重新登录</h3></div>
+      <p style="font-size:14px;color:var(--text-light);margin-bottom:12px">清除密码并重新登录。</p>
+      <button class="btn btn-danger" onclick="doLogout()">清除配置并退出</button>
+    </div>
+  `;
+}
+
+async function initContentData() {
+  const resultEl = document.getElementById('initResult');
+  if (!resultEl) return;
+  resultEl.innerHTML = '<span class="text-muted">正在初始化数据...</span>';
+  try {
+    const res = await callAPI('initData');
+    if (res.code === 0) {
+      const d = res.data || {};
+      let html = '<div style="background:var(--success-light);padding:12px;border-radius:6px;font-size:14px">';
+      html += '<strong>✅ 初始化完成！</strong><br>';
+      if (d.shops) html += `美食探店: 新增 ${d.shops.inserted} 条，更新 ${d.shops.skipped} 条<br>`;
+      if (d.products) html += `农产品: 新增 ${d.products.inserted} 条，更新 ${d.products.skipped} 条<br>`;
+      if (d.routes) html += `文旅路线: 新增 ${d.routes.inserted} 条，更新 ${d.routes.skipped} 条<br>`;
+      if (d.facilities) html += `便民设施: 新增 ${d.facilities.inserted} 条，更新 ${d.facilities.skipped} 条<br>`;
+      if (d.activities) html += `亲子研学/墙绘: 新增 ${d.activities.inserted} 条，更新 ${d.activities.skipped} 条<br>`;
+      html += '</div>';
+      resultEl.innerHTML = html;
+      toast('数据初始化成功，已同步到小程序', 'success');
+    } else {
+      resultEl.innerHTML = '<div style="color:var(--danger)">初始化失败: ' + (res.msg || '未知错误') + '</div>';
+      toast('初始化失败', 'error');
+    }
+  } catch (err) {
+    resultEl.innerHTML = '<div style="color:var(--danger)">请求失败: ' + err.message + '</div>';
+    toast('请求失败: ' + err.message, 'error');
+  }
+}
+
+// ==================== Modal ====================
+function showModal(title, body, footerButtons) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('modalFooter').innerHTML = (footerButtons || []).map((b) =>
+    `<button class="btn ${b.class}" onclick="${b.action}">${b.text}</button>`
+  ).join('');
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// ==================== Utils ====================
+function formatTime(ts) {
+  if (!ts) return '-';
+  const d = new Date(typeof ts === 'number' ? ts : Date.parse(ts));
+  if (isNaN(d)) return '-';
+  const now = Date.now();
+  const diff = now - d.getTime();
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+  if (diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+  if (diff < 604800000) return Math.floor(diff/86400000) + '天前';
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function updateTime() {
+  const d = new Date();
+  const el = document.getElementById('currentTime');
+  if (el) el.textContent = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+setInterval(updateTime, 60000);
+
+// ==================== Init ====================
+(function init() {
+  // 如果已有保存的密码，自动填充
+  if (ADMIN_PWD) {
+    document.getElementById('loginPassword').value = ADMIN_PWD;
+    // 自动尝试登录
+    doLogin();
+  }
+
+  updateTime();
+})();
+</script>
+</body>
+</html>
