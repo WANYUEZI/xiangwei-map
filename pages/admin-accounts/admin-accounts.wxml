@@ -1,0 +1,113 @@
+<view class="page">
+  <!-- 顶栏 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="header-icon">🔐</text>
+      <view>
+        <view class="header-title">管理员账号</view>
+        <view class="header-sub">共 {{list.length}} 个账号</view>
+      </view>
+    </view>
+    <view class="btn-add" bindtap="onAddTap">+ 新增</view>
+  </view>
+
+  <!-- 账号列表 -->
+  <view class="list" wx:if="{{!loading && list.length > 0}}">
+    <view class="item" wx:for="{{list}}" wx:key="_id">
+      <view class="item-main">
+        <view class="item-avatar">{{item.isSuper ? '👑' : '👤'}}</view>
+        <view class="item-info">
+          <view class="item-name">
+            {{item.nickName}}
+            <text class="item-role">{{item.roleLabel}}</text>
+          </view>
+          <view class="item-username">账号: {{item.username}}</view>
+          <view class="item-time">创建: {{item.createTimeStr}}</view>
+        </view>
+      </view>
+      <view class="item-actions" wx:if="{{!item.isSuper}}">
+        <text class="item-status {{item.status === 'active' ? 'status-active' : 'status-inactive'}}" data-id="{{item._id}}" bindtap="onToggleStatus">
+          {{item.status === 'active' ? '启用中' : '已禁用'}}
+        </text>
+        <text class="item-edit" data-id="{{item._id}}" bindtap="onEditTap">编辑</text>
+        <text class="item-delete" data-id="{{item._id}}" data-username="{{item.username}}" bindtap="onDeleteTap">删除</text>
+      </view>
+      <view class="item-actions" wx:else>
+        <text class="item-super-tag">系统保留</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{!loading && list.length === 0}}">
+    <text class="empty-icon">🔐</text>
+    <text class="empty-text">暂无管理员账号</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <!-- 提示 -->
+  <view class="tips">
+    <view class="tips-title">使用说明</view>
+    <view class="tips-item">• 超级管理员（admin）不可删除或禁用</view>
+    <view class="tips-item">• 新增管理员登录后可管理所有内容</view>
+    <view class="tips-item">• 禁用账号后该管理员将无法登录</view>
+    <view class="tips-item">• 请妥善保管密码，建议定期更换</view>
+  </view>
+
+  <!-- ========== 新增/编辑弹窗 ========== -->
+  <view class="modal-overlay" wx:if="{{showModal}}" catchtouchmove="noop">
+    <view class="modal-container">
+      <view class="modal-header">
+        <text class="modal-title">{{modalTitle}}</text>
+        <text class="modal-close" bindtap="onCloseModal">×</text>
+      </view>
+
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">用户名 {{editingId ? '（不可修改）' : '*'}}</text>
+          <input
+            class="form-input {{editingId ? 'form-input-disabled' : ''}}"
+            placeholder="请输入用户名"
+            value="{{form.username}}"
+            data-key="username"
+            bindinput="onInputChange"
+            disabled="{{editingId ? true : false}}"
+          />
+        </view>
+        <view class="form-item">
+          <text class="form-label">密码 {{editingId ? '（留空不修改）' : '*'}}</text>
+          <input
+            class="form-input"
+            placeholder="{{editingId ? '输入新密码可修改' : '请输入密码'}}"
+            value="{{form.password}}"
+            data-key="password"
+            bindinput="onInputChange"
+            password
+          />
+        </view>
+        <view class="form-item">
+          <text class="form-label">昵称</text>
+          <input
+            class="form-input"
+            placeholder="显示名称，默认同用户名"
+            value="{{form.nickName}}"
+            data-key="nickName"
+            bindinput="onInputChange"
+          />
+        </view>
+        <view class="form-item">
+          <text class="form-label">状态</text>
+          <picker mode="selector" range="{{['启用', '禁用']}}" bindchange="onStatusChange">
+            <view class="form-picker">{{form.status === 'active' ? '启用' : '禁用'}}</view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="modal-footer">
+        <view class="modal-btn modal-btn-cancel" bindtap="onCloseModal">取消</view>
+        <view class="modal-btn modal-btn-save" bindtap="onSaveTap">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

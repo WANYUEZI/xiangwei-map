@@ -26,11 +26,12 @@ const COLLECTION_MAP = {
   product: 'content_products',
   route: 'content_routes',
   facility: 'content_facilities',
-  activity: 'content_activities'
+  activity: 'content_activities',
+  mural: 'content_murals'
 };
 
 // 允许的内容类型
-const VALID_TYPES = ['shop', 'product', 'route', 'facility', 'activity'];
+const VALID_TYPES = ['shop', 'product', 'route', 'facility', 'activity', 'mural'];
 
 exports.main = async (event, context) => {
   // ====== HTTP 触发模式 ======
@@ -98,9 +99,9 @@ exports.main = async (event, context) => {
 async function handleRequest(event) {
   const { action, adminPassword, data } = event;
 
-  // 除了 ping 之外都需要管理员密码
-  if (action !== 'ping') {
-    if (!adminPassword || adminPassword !== ADMIN_PASSWORD) {
+  // 除了 ping 和 adminLogin 之外都需要管理员密码
+  if (action !== 'ping' && action !== 'adminLogin') {
+    if (!await isValidAdmin(adminPassword)) {
       return { code: -1, msg: '无管理员权限，密码错误' };
     }
   }
@@ -110,6 +111,20 @@ async function handleRequest(event) {
       // ========== 连通性测试 ==========
       case 'ping':
         return { code: 0, msg: 'pong', time: Date.now() };
+
+      // ========== 管理员登录 ==========
+      case 'adminLogin':
+        return await adminLogin(event.username, event.password);
+
+      // ========== 管理员账号管理 ==========
+      case 'adminList':
+        return await adminList();
+      case 'adminCreate':
+        return await adminCreate(data);
+      case 'adminUpdate':
+        return await adminUpdate(event.id, data);
+      case 'adminDelete':
+        return await adminDelete(event.id);
 
       // ========== 内容 CRUD ==========
       case 'list':
@@ -178,6 +193,171 @@ async function handleRequest(event) {
   } catch (err) {
     console.error('[adminWeb] 操作失败:', action, err);
     return { code: -1, msg: '操作失败: ' + (err.message || '未知错误') };
+  }
+}
+
+// ========== 管理员鉴权 ==========
+
+async function isValidAdmin(password) {
+  if (!password) return false;
+  // 超级管理员密码始终有效
+  if (password === ADMIN_PASSWORD) return true;
+  // 检查数据库中的管理员账号
+  try {
+    const res = await db.collection('admins').where({
+      password: password,
+      status: 'active'
+    }).count();
+    return res.total > 0;
+  } catch (e) {
+    // admins 集合可能不存在，降级为仅超级管理员
+    return false;
+  }
+}
+
+// ========== 管理员账号管理 ==========
+
+async function adminLogin(username, password) {
+  if (!username || !password) {
+    return { code: -1, msg: '请输入账号和密码' };
+  }
+  // 超级管理员
+  if (username === 'admin' && password === ADMIN_PASSWORD) {
+    return {
+      code: 0,
+      data: {
+        username: 'admin',
+        nickName: '超级管理员',
+        password: password,
+        role: 'super',
+        status: 'active'
+      },
+      msg: '登录成功'
+    };
+  }
+  // 数据库查询
+  try {
+    const res = await db.collection('admins').where({
+      username: username,
+      password: password,
+      status: 'active'
+    }).get();
+    if (res.data.length > 0) {
+      const admin = res.data[0];
+      return {
+        code: 0,
+        data: {
+          _id: admin._id,
+          username: admin.username,
+          nickName: admin.nickName || admin.username,
+          password: admin.password,
+          role: admin.role || 'admin',
+          status: admin.status
+        },
+        msg: '登录成功'
+      };
+    }
+    return { code: -1, msg: '账号或密码错误' };
+  } catch (e) {
+    return { code: -1, msg: '登录失败: ' + e.message };
+  }
+}
+
+async function adminList() {
+  try {
+    const res = await db.collection('admins')
+      .orderBy('createTime', 'desc')
+      .get();
+    const list = (res.data || []).map(item => ({
+      _id: item._id,
+      username: item.username,
+      nickName: item.nickName || item.username,
+      role: item.role || 'admin',
+      status: item.status || 'active',
+      createTime: item.createTime
+    }));
+    // 在列表头部加入超级管理员
+    list.unshift({
+      _id: 'super',
+      username: 'admin',
+      nickName: '超级管理员',
+      role: 'super',
+      status: 'active',
+      createTime: null,
+      isSuper: true
+    });
+    return { code: 0, data: list };
+  } catch (e) {
+    // 集合不存在时仅返回超级管理员
+    return {
+      code: 0,
+      data: [{
+        _id: 'super',
+        username: 'admin',
+        nickName: '超级管理员',
+        role: 'super',
+        status: 'active',
+        createTime: null,
+        isSuper: true
+      }]
+    };
+  }
+}
+
+async function adminCreate(data) {
+  if (!data || !data.username || !data.password) {
+    return { code: -1, msg: '用户名和密码不能为空' };
+  }
+  // 检查用户名是否已存在
+  try {
+    const existing = await db.collection('admins').where({ username: data.username }).get();
+    if (existing.data.length > 0) {
+      return { code: -1, msg: '用户名已存在' };
+    }
+  } catch (e) { /* 集合可能不存在，忽略 */ }
+  if (data.username === 'admin') {
+    return { code: -1, msg: '该用户名已被保留' };
+  }
+  const now = Date.now();
+  const doc = {
+    username: data.username,
+    password: data.password,
+    nickName: data.nickName || data.username,
+    role: data.role || 'admin',
+    status: 'active',
+    createTime: now,
+    updateTime: now
+  };
+  const res = await db.collection('admins').add({ data: doc });
+  return { code: 0, data: { _id: res._id }, msg: '创建成功' };
+}
+
+async function adminUpdate(id, data) {
+  if (!id || id === 'super') {
+    return { code: -1, msg: '超级管理员不可修改' };
+  }
+  const updateData = { updateTime: Date.now() };
+  if (data.password) updateData.password = data.password;
+  if (data.nickName) updateData.nickName = data.nickName;
+  if (data.status) updateData.status = data.status;
+  if (data.role) updateData.role = data.role;
+  try {
+    await db.collection('admins').doc(id).update({ data: updateData });
+    return { code: 0, msg: '更新成功' };
+  } catch (e) {
+    return { code: -1, msg: '更新失败: ' + e.message };
+  }
+}
+
+async function adminDelete(id) {
+  if (!id || id === 'super') {
+    return { code: -1, msg: '超级管理员不可删除' };
+  }
+  try {
+    await db.collection('admins').doc(id).remove();
+    return { code: 0, msg: '删除成功' };
+  } catch (e) {
+    return { code: -1, msg: '删除失败: ' + e.message };
   }
 }
 
@@ -414,7 +594,7 @@ async function deleteDoc(collection, id) {
 
 async function getStats() {
   const collections = ['content_shops', 'content_products', 'content_routes',
-    'content_facilities', 'content_activities', 'bookings', 'reviews', 'feedback', 'buy_list',
+    'content_facilities', 'content_activities', 'content_murals', 'bookings', 'reviews', 'feedback', 'buy_list',
     'surveys', 'survey_responses'];
 
   const results = {};
@@ -456,7 +636,8 @@ async function getStats() {
         products: results.content_products || 0,
         routes: results.content_routes || 0,
         facilities: results.content_facilities || 0,
-        activities: results.content_activities || 0
+        activities: results.content_activities || 0,
+        murals: results.content_murals || 0
       },
       dataStats: {
         bookings: results.bookings || 0,
@@ -471,7 +652,7 @@ async function getStats() {
       },
       totalContent: (results.content_shops || 0) + (results.content_products || 0) +
         (results.content_routes || 0) + (results.content_facilities || 0) +
-        (results.content_activities || 0)
+        (results.content_activities || 0) + (results.content_murals || 0)
     }
   };
 }
@@ -518,12 +699,20 @@ async function initContentData() {
     { id: "mural-family", title: "亲子上色墙", name: "亲子上色墙", time: "周末 9:00-17:00", remain: "剩余 20 位", intro: "亲子互动墙绘体验区，提供颜料工具，可自由创作。", sort: 5, status: "active" }
   ];
 
+  const murals = [
+    { id: "mural-rice-field", title: "稻田墙绘", name: "稻田墙绘", location: "英花村稻田旁", desc: "大型稻田主题墙绘，金色稻浪与墙画融为一体，适合拍照打卡。", time: "全天开放", sort: 1, status: "active" },
+    { id: "mural-old-lane", title: "古厝彩绘巷", name: "古厝彩绘巷", location: "硕和村古巷", desc: "潮汕传统老厝墙绘艺术街区，漫步其中感受传统与现代的碰撞。", time: "全天开放", sort: 2, status: "active" },
+    { id: "mural-family", title: "亲子上色墙", name: "亲子上色墙", location: "墙绘广场", desc: "亲子互动墙绘体验区，提供颜料工具，可自由创作上色。", time: "周末 9:00-17:00", sort: 3, status: "active" },
+    { id: "mural-folk", title: "英歌舞墙绘", name: "英歌舞墙绘", location: "凤社村路口", desc: "以潮汕英歌舞为主题的大型墙绘，展现非遗文化魅力。", time: "全天开放", sort: 4, status: "active" }
+  ];
+
   const dataMap = {
     shop: { collection: 'content_shops', data: shops },
     product: { collection: 'content_products', data: products },
     route: { collection: 'content_routes', data: routes },
     facility: { collection: 'content_facilities', data: facilities },
-    activity: { collection: 'content_activities', data: activities }
+    activity: { collection: 'content_activities', data: activities },
+    mural: { collection: 'content_murals', data: murals }
   };
 
   const results = {};

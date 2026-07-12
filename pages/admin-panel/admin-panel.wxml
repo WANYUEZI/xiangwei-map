@@ -5,9 +5,51 @@
     <view class="header-sub">数据概览 · 上次刷新 {{refreshTime}}</view>
   </view>
 
-  <!-- 三大入口 -->
-  <view class="entry-list">
-    <!-- 预约管理 -->
+  <!-- ====== 内容管理 ====== -->
+  <view class="section">
+    <view class="section-title">内容管理</view>
+
+    <view class="entry" data-type="shop" bindtap="goContent">
+      <view class="entry-icon entry-icon--orange">🍜</view>
+      <view class="entry-body">
+        <view class="entry-title">美食探店</view>
+        <view class="entry-desc">{{stats.shops}} 家店铺</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <view class="entry" data-type="product" bindtap="goContent">
+      <view class="entry-icon entry-icon--green">🥬</view>
+      <view class="entry-body">
+        <view class="entry-title">农产品展示</view>
+        <view class="entry-desc">{{stats.products}} 个产品</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <view class="entry" data-type="facility" bindtap="goContent">
+      <view class="entry-icon entry-icon--blue">🅿️</view>
+      <view class="entry-body">
+        <view class="entry-title">便民服务</view>
+        <view class="entry-desc">{{stats.facilities}} 个设施</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <view class="entry" data-type="mural" bindtap="goContent">
+      <view class="entry-icon entry-icon--purple">🎨</view>
+      <view class="entry-body">
+        <view class="entry-title">墙绘管理</view>
+        <view class="entry-desc">{{stats.murals}} 个墙绘</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- ====== 运营管理 ====== -->
+  <view class="section">
+    <view class="section-title">运营管理</view>
+
     <view class="entry" bindtap="goBookings">
       <view class="entry-icon entry-icon--blue">📅</view>
       <view class="entry-body">
@@ -18,7 +60,6 @@
       <view class="entry-arrow">›</view>
     </view>
 
-    <!-- 评价审核 -->
     <view class="entry" bindtap="goReviews">
       <view class="entry-icon entry-icon--orange">💬</view>
       <view class="entry-body">
@@ -29,7 +70,6 @@
       <view class="entry-arrow">›</view>
     </view>
 
-    <!-- 反馈处理 -->
     <view class="entry" bindtap="goFeedback">
       <view class="entry-icon entry-icon--green">📋</view>
       <view class="entry-body">
@@ -39,10 +79,32 @@
       <view class="entry-badge" wx:if="{{newCounts.feedback > 0}}">{{newCounts.feedback}}</view>
       <view class="entry-arrow">›</view>
     </view>
+
+    <view class="entry" bindtap="goSurveys">
+      <view class="entry-icon entry-icon--purple">📋</view>
+      <view class="entry-body">
+        <view class="entry-title">问卷管理</view>
+        <view class="entry-desc">{{stats.surveys}} 份问卷 · {{stats.surveyResponses}} 份回答</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- ====== 系统管理 ====== -->
+  <view class="section">
+    <view class="section-title">系统管理</view>
+
+    <view class="entry" bindtap="goAccounts">
+      <view class="entry-icon entry-icon--blue">🔐</view>
+      <view class="entry-body">
+        <view class="entry-title">管理员账号</view>
+        <view class="entry-desc">添加/管理管理员账号</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
   </view>
 
   <!-- 刷新 -->
   <view class="refresh" bindtap="onRefresh">⟳ 刷新数据</view>
-
   <view class="loading" wx:if="{{loading}}">加载中…</view>
 </view>

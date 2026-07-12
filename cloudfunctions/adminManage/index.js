@@ -7,11 +7,78 @@ const _ = db.command;
 
 const ADMIN_PASSWORD = 'admin888';
 
+// 检查管理员密码（支持超级管理员 + 数据库管理员）
+async function isValidAdmin(password) {
+  if (!password) return false;
+  if (password === ADMIN_PASSWORD) return true;
+  try {
+    const res = await db.collection('admins').where({
+      password: password,
+      status: 'active'
+    }).count();
+    return res.total > 0;
+  } catch (e) {
+    return false;
+  }
+}
+
+// 管理员登录（数据库验证）
+async function adminLogin(username, password) {
+  if (!username || !password) {
+    return { code: -1, msg: '请输入账号和密码' };
+  }
+  // 超级管理员
+  if (username === 'admin' && password === ADMIN_PASSWORD) {
+    return {
+      code: 0,
+      data: {
+        username: 'admin',
+        nickName: '超级管理员',
+        password: password,
+        role: 'super',
+        isAdmin: true
+      },
+      msg: '登录成功'
+    };
+  }
+  // 数据库查询
+  try {
+    const res = await db.collection('admins').where({
+      username: username,
+      password: password,
+      status: 'active'
+    }).get();
+    if (res.data.length > 0) {
+      const admin = res.data[0];
+      return {
+        code: 0,
+        data: {
+          _id: admin._id,
+          username: admin.username,
+          nickName: admin.nickName || admin.username,
+          password: admin.password,
+          role: admin.role || 'admin',
+          isAdmin: true
+        },
+        msg: '登录成功'
+      };
+    }
+    return { code: -1, msg: '账号或密码错误' };
+  } catch (e) {
+    return { code: -1, msg: '登录失败: ' + e.message };
+  }
+}
+
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
   const openid = wxContext.OPENID;
 
-  if (!event.adminPassword || event.adminPassword !== ADMIN_PASSWORD) {
+  // adminLogin 不需要预先鉴权
+  if (event.action === 'adminLogin') {
+    return await adminLogin(event.username, event.password);
+  }
+
+  if (!await isValidAdmin(event.adminPassword)) {
     return { code: -1, data: null, msg: '无管理员权限' };
   }
 

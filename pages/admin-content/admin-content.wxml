@@ -1,0 +1,136 @@
+<view class="page">
+  <!-- 顶栏 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="header-icon">{{config.icon}}</text>
+      <view>
+        <view class="header-title">{{config.title}}管理</view>
+        <view class="header-sub">共 {{list.length}} 条</view>
+      </view>
+    </view>
+    <view class="btn-add" bindtap="onAddTap">+ 新增</view>
+  </view>
+
+  <!-- 内容列表 -->
+  <view class="list" wx:if="{{!loading && list.length > 0}}">
+    <view class="item" wx:for="{{list}}" wx:key="_id">
+      <view class="item-body" bindtap="onEditTap" data-id="{{item._id}}">
+        <view class="item-title">
+          {{item.title || item.name}}
+          <text class="item-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+          <text class="item-tag" wx:if="{{item.label}}">{{item.label}}</text>
+          <text class="item-tag" wx:if="{{item.type && contentType === 'facility'}}">{{item.type}}</text>
+          <text class="item-tag" wx:if="{{item.location && contentType === 'mural'}}">{{item.location}}</text>
+        </view>
+        <view class="item-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+        <view class="item-meta">
+          <text wx:if="{{item.distance}}">📍 {{item.distance}}</text>
+          <text wx:if="{{item.score}}">⭐ {{item.score}}</text>
+          <text wx:if="{{item.count}}">🔢 {{item.count}}</text>
+          <text wx:if="{{item.time}}">🕐 {{item.time}}</text>
+          <text>排序: {{item.sort || 999}}</text>
+        </view>
+      </view>
+      <view class="item-actions">
+        <text class="item-status {{item.status === 'active' ? 'status-active' : 'status-inactive'}}" data-id="{{item._id}}" catchtap="onToggleStatus">
+          {{item.status === 'active' ? '上架中' : '已下架'}}
+        </text>
+        <text class="item-edit" data-id="{{item._id}}" catchtap="onEditTap">编辑</text>
+        <text class="item-delete" data-id="{{item._id}}" data-title="{{item.title || item.name}}" catchtap="onDeleteTap">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{!loading && list.length === 0}}">
+    <text class="empty-icon">{{config.icon}}</text>
+    <text class="empty-text">暂无{{config.title}}内容</text>
+    <text class="empty-sub">点击右上角「+ 新增」添加</text>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <!-- ========== 新增/编辑弹窗 ========== -->
+  <view class="modal-overlay" wx:if="{{showModal}}" catchtouchmove="noop">
+    <view class="modal-container">
+      <view class="modal-header">
+        <text class="modal-title">{{modalTitle}}</text>
+        <text class="modal-close" bindtap="onCloseModal">×</text>
+      </view>
+
+      <scroll-view scroll-y class="modal-body">
+        <!-- 动态表单字段 -->
+        <block wx:for="{{config.fields}}" wx:key="key" wx:for-item="field">
+          <!-- 文本输入 -->
+          <view class="form-item" wx:if="{{field.type === 'text'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <input
+              class="form-input"
+              placeholder="{{field.placeholder}}"
+              value="{{form[field.key]}}"
+              data-key="{{field.key}}"
+              bindinput="onInputChange"
+            />
+          </view>
+
+          <!-- 文本域 -->
+          <view class="form-item" wx:if="{{field.type === 'textarea'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <textarea
+              class="form-textarea"
+              placeholder="{{field.placeholder}}"
+              value="{{form[field.key]}}"
+              data-key="{{field.key}}"
+              bindinput="onInputChange"
+              auto-height
+            />
+          </view>
+
+          <!-- 数字输入 -->
+          <view class="form-item" wx:if="{{field.type === 'number'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <input
+              class="form-input"
+              type="number"
+              placeholder="{{field.placeholder}}"
+              value="{{form[field.key]}}"
+              data-key="{{field.key}}"
+              bindinput="onInputChange"
+            />
+          </view>
+
+          <!-- 选择器 -->
+          <view class="form-item" wx:if="{{field.type === 'select'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <picker
+              mode="selector"
+              range="{{field.options}}"
+              data-key="{{field.key}}"
+              bindchange="onPickerChange"
+            >
+              <view class="form-picker">{{form[field.key] || '请选择'}}</view>
+            </picker>
+          </view>
+        </block>
+
+        <!-- 状态选择 -->
+        <view class="form-item">
+          <text class="form-label">状态</text>
+          <picker
+            mode="selector"
+            range="{{['上架', '下架']}}"
+            bindchange="onStatusChange"
+          >
+            <view class="form-picker">{{form.status === 'active' ? '上架' : '下架'}}</view>
+          </picker>
+        </view>
+      </scroll-view>
+
+      <view class="modal-footer">
+        <view class="modal-btn modal-btn-cancel" bindtap="onCloseModal">取消</view>
+        <view class="modal-btn modal-btn-save" bindtap="onSaveTap">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

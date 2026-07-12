@@ -26,7 +26,9 @@
     "pages/survey-edit/survey-edit",
     "pages/survey-stats/survey-stats",
     "pages/survey-list/survey-list",
-    "pages/survey-answer/survey-answer"
+    "pages/survey-answer/survey-answer",
+    "pages/admin-content/admin-content",
+    "pages/admin-accounts/admin-accounts"
   ],
   "window": {
     "navigationBarTitleText": "乡味地图",

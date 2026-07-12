@@ -46,8 +46,7 @@ Page({
       { title: "联系客服", url: "/pages/user-support/user-support" },
       { title: "意见反馈", url: "/pages/user-feedback/user-feedback" },
       { title: "关于乡味地图", url: "/pages/user-about/user-about" },
-      { title: "直播管理", url: "/pages/live-manage/live-manage", adminOnly: true },
-      { title: "问卷管理", url: "/pages/survey-manage/survey-manage", adminOnly: true }
+      { title: "直播管理", url: "/pages/live-manage/live-manage", adminOnly: true }
     ];
     const filteredTools = allTools.filter(t => !t.adminOnly || this.data.isAdmin);
     this.setData({ tools: filteredTools });
@@ -318,19 +317,47 @@ Page({
       return;
     }
 
-    // 简易管理员验证（生产环境请对接后端 API）
-    const ADMIN_ACCOUNT = 'admin';
-    const ADMIN_PASSWORD = 'admin888';
+    wx.showLoading({ title: '登录中...' });
 
-    if (adminAccount === ADMIN_ACCOUNT && adminPassword === ADMIN_PASSWORD) {
-      this.doLogin({
-        nickName: '管理员',
-        avatarUrl: '',
-        isAdmin: true
-      });
-    } else {
-      wx.showToast({ title: '账号或密码错误', icon: 'none' });
-    }
+    // 调用云函数验证管理员账号（支持数据库管理员 + 超级管理员）
+    wx.cloud.callFunction({
+      name: 'adminManage',
+      data: {
+        action: 'adminLogin',
+        username: adminAccount,
+        password: adminPassword
+      },
+      success: (res) => {
+        wx.hideLoading();
+        if (res.result && res.result.code === 0 && res.result.data) {
+          var adminData = res.result.data;
+          this.doLogin({
+            nickName: adminData.nickName || '管理员',
+            avatarUrl: '',
+            isAdmin: true,
+            adminPassword: adminData.password || adminPassword
+          });
+        } else {
+          wx.showToast({ title: res.result.msg || '账号或密码错误', icon: 'none' });
+        }
+      },
+      fail: () => {
+        wx.hideLoading();
+        // 降级：云函数不可用时使用硬编码验证
+        const ADMIN_ACCOUNT = 'admin';
+        const ADMIN_PASSWORD = 'admin888';
+        if (adminAccount === ADMIN_ACCOUNT && adminPassword === ADMIN_PASSWORD) {
+          this.doLogin({
+            nickName: '管理员',
+            avatarUrl: '',
+            isAdmin: true,
+            adminPassword: adminPassword
+          });
+        } else {
+          wx.showToast({ title: '账号或密码错误', icon: 'none' });
+        }
+      }
+    });
   },
 
   // ========== 退出登录 ==========
