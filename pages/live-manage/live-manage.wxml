@@ -51,6 +51,21 @@
       <view class="ad-form-tip">使用默认海报图片，配合直播预告标签展示</view>
     </block>
 
+    <!-- 直播预告模式 -->
+    <block wx:if="{{adMode === 'live'}}">
+      <view class="ad-form-row">
+        <text class="ad-form-label">选择直播事件</text>
+        <picker mode="selector" range="{{list}}" range-key="title" bindchange="onLiveEventChange">
+          <view class="ad-form-picker">{{list.length > 0 ? list[liveEventIndex].title : '暂无直播事件，请先添加'}}</view>
+        </picker>
+      </view>
+      <view class="ad-form-row">
+        <text class="ad-form-label">卡片文案</text>
+        <input class="ad-form-input" value="{{livePrompt}}" bindinput="onLivePromptInput" placeholder="如：点击观看直播" />
+      </view>
+      <view class="ad-form-tip">用户点击开屏的直播卡片后直接跳转到视频号观看</view>
+    </block>
+
     <!-- 动画效果（所有模式通用） -->
     <view class="ad-form-row">
       <text class="ad-form-label">动画效果</text>
@@ -69,6 +84,7 @@
       <text style="color: {{adTextColor}}; font-size: {{adTextSize}}rpx;" wx:if="{{adMode === 'text'}}">{{adText}}</text>
       <text style="color: rgba(255,255,255,0.8); font-size: 28rpx;" wx:if="{{adMode === 'survey'}}">📋 {{surveyPrompt}}</text>
       <text style="color: rgba(255,255,255,0.8); font-size: 28rpx;" wx:if="{{adMode === 'poster'}}">🖼️ 海报模式</text>
+      <text style="color: rgba(255,255,255,0.8); font-size: 28rpx;" wx:if="{{adMode === 'live'}}">📺 {{livePrompt}}</text>
     </view>
   </view>
 
