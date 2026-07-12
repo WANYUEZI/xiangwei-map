@@ -67,7 +67,7 @@ Page({
     var collection = TYPE_TO_COLLECTION[type];
     if (collection) {
       var that = this;
-      db.query(collection, { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(function(data) {
+      db.query(collection, { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(data) {
         if (data && data.length > 0) {
           var cards = data.map(function(item) {
             return {

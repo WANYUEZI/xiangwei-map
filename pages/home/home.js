@@ -260,7 +260,7 @@ Page({
   fetchCloudContent() {
     var that = this;
     // 加载轮播图
-    db.query('content_banners', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_banners', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var banners = data.map(function(item) {
           return {
@@ -275,7 +275,7 @@ Page({
       }
     }).catch(function() {});
     // 加载美食探店
-    db.query('content_shops', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_shops', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var shops = data.map(function(item) {
           return {
@@ -295,7 +295,7 @@ Page({
     }).catch(function() {});
 
     // 加载农产品
-    db.query('content_products', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_products', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var farmProducts = data.map(function(item) {
           return {
@@ -325,7 +325,7 @@ Page({
     }).catch(function() {});
 
     // 加载文旅路线
-    db.query('content_routes', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_routes', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var routes = data.map(function(item) {
           return {
@@ -340,7 +340,7 @@ Page({
     }).catch(function() {});
 
     // 加载便民设施
-    db.query('content_facilities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_facilities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var services = data.map(function(item) {
           return {
@@ -353,7 +353,7 @@ Page({
     }).catch(function() {});
 
     // 加载研学活动/墙绘
-    db.query('content_activities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+    db.query('content_activities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var myBookings = wx.getStorageSync("myBookings") || [];
         var activities = data.map(function(item) {

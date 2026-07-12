@@ -44,7 +44,7 @@ Page({
   onShow() {
     var that = this;
     // 从云数据库加载路线
-    db.query('content_routes', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(function(cloudData) {
+    db.query('content_routes', { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(cloudData) {
       if (cloudData && cloudData.length > 0) {
         var routes = cloudData.map(function(item) {
           return {

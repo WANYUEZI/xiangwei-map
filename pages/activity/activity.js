@@ -25,7 +25,7 @@ Page({
     var that = this;
 
     // 从云数据库加载活动
-    db.query('content_activities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(function(data) {
+    db.query('content_activities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(data) {
       if (data && data.length > 0) {
         var myBookings = wx.getStorageSync("myBookings") || [];
         var activities = data.map(function(item) {

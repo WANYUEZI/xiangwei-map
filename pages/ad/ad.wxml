@@ -2,7 +2,11 @@
 
   <!-- ====== 海报模式（默认） ====== -->
   <block wx:if="{{adMode === 'poster'}}">
-    <image class="poster" src="/assets/poster.png" mode="aspectFill" bindtap="onPosterTap" />
+    <view class="poster-fallback" style="background: {{bgColor}};" bindtap="onPosterTap">
+      <text class="poster-fallback-title">乡味地图</text>
+      <text class="poster-fallback-sub">本地游 · 农产品 · 文旅路线</text>
+    </view>
+    <image wx:if="{{!posterError}}" class="poster" src="/assets/poster.png" mode="aspectFill" bindtap="onPosterTap" binderror="onPosterError" />
 
     <!-- 直播预告标签 -->
     <view class="live-tag {{animClass}}" wx:if="{{liveEvent}}" bindtap="onLiveTagTap">

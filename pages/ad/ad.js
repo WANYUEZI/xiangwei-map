@@ -25,7 +25,8 @@ Page({
     surveyPrompt: '点击参与问卷调查',
     animation: 'fade',          // fade | slide | zoom | none
     bgColor: '#2f6b4f',
-    animClass: ''               // 动画 CSS class
+    animClass: '',              // 动画 CSS class
+    posterError: false          // 海报图片加载失败
   },
 
   onLoad() {
@@ -254,6 +255,10 @@ Page({
   onPosterTap() {
     this.clearAutoSkip();
     wx.switchTab({ url: '/pages/home/home' });
+  },
+
+  onPosterError() {
+    this.setData({ posterError: true });
   },
 
   onSkipTap() {

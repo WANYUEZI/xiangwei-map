@@ -27,7 +27,7 @@ Page({
   onLoad() {
     var that = this;
     // 从云数据库加载设施数据
-    db.query('content_facilities', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(function(data) {
+    db.query('content_facilities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(data) {
       if (data && data.length > 0) {
         var points = data.map(function(item) {
           return {
