@@ -13,10 +13,10 @@ Page({
     savingSetting: false,
 
     // 开屏模式
-    adMode: 'poster',          // poster | survey | text
+    adMode: 'poster',          // poster | survey | text | live
     adModeIndex: 0,            // picker index
-    adModeOptions: ['海报模式', '问卷弹窗', '文字开屏'],
-    adModeValues: ['poster', 'survey', 'text'],
+    adModeOptions: ['海报模式', '问卷弹窗', '文字开屏', '直播预告'],
+    adModeValues: ['poster', 'survey', 'text', 'live'],
 
     // 问卷模式
     surveyList: [],            // 问卷列表 [{_id, title}]
@@ -28,6 +28,11 @@ Page({
     adText: '欢迎来到乡味地图',
     adTextColor: '#ffffff',
     adTextSize: 48,
+
+    // 直播预告模式
+    liveEventId: '',           // 选中的直播事件 _id
+    liveEventIndex: 0,
+    livePrompt: '点击观看直播',
 
     // 动画效果
     animationIndex: 0,
@@ -65,10 +70,14 @@ Page({
           adTextSize: cfg.adTextSize || 48,
           animation: animation,
           animationIndex: this.data.animationValues.indexOf(animation),
-          bgColor: cfg.bgColor || '#2f6b4f'
+          bgColor: cfg.bgColor || '#2f6b4f',
+          liveEventId: cfg.liveEventId || '',
+          livePrompt: cfg.livePrompt || '点击观看直播'
         });
         // 同步问卷选择
         this.syncSurveyIndex();
+        // 同步直播事件选择
+        this.syncLiveEventIndex();
       }
     }).catch(err => {
       console.error('[live-manage] 读取开屏设置失败:', err);
@@ -89,6 +98,26 @@ Page({
       var idx = this.data.surveyList.findIndex(s => s._id === this.data.surveyId);
       if (idx >= 0) this.setData({ surveyIndex: idx });
     }
+  },
+
+  syncLiveEventIndex() {
+    if (this.data.list.length > 0 && this.data.liveEventId) {
+      var idx = this.data.list.findIndex(function(item) { return item._id === this.data.liveEventId; }.bind(this));
+      if (idx >= 0) this.setData({ liveEventIndex: idx });
+    }
+  },
+
+  onLiveEventChange(e) {
+    var idx = e.detail.value;
+    var item = this.data.list[idx];
+    this.setData({
+      liveEventIndex: idx,
+      liveEventId: item ? item._id : ''
+    });
+  },
+
+  onLivePromptInput(e) {
+    this.setData({ livePrompt: e.detail.value });
   },
 
   onSkipDurationChange(e) {
@@ -152,6 +181,8 @@ Page({
       adTextSize: this.data.adTextSize,
       animation: this.data.animation,
       bgColor: this.data.bgColor,
+      liveEventId: this.data.adMode === 'live' ? this.data.liveEventId : '',
+      livePrompt: this.data.livePrompt,
       updateTime: new Date()
     };
 
@@ -190,6 +221,7 @@ Page({
         endTimeStr: this.formatDate(item.endTime),
       }));
       this.setData({ list: formatted, loading: false });
+      this.syncLiveEventIndex();
     }).catch(err => {
       console.error('[live-manage] 加载失败:', err);
       this.setData({ loading: false });

@@ -58,6 +58,24 @@
     </view>
   </block>
 
+  <!-- ====== 直播预告模式 ====== -->
+  <block wx:elif="{{adMode === 'live'}}">
+    <view class="ad-bg" style="background: {{bgColor}};" bindtap="onPosterTap">
+      <view class="live-card {{animClass}}" catchtap="onLiveCardTap" wx:if="{{liveModeData}}">
+        <view class="live-card-header">
+          <view class="live-card-dot"></view>
+          <text class="live-card-tag">直播预告</text>
+        </view>
+        <view class="live-card-title">{{liveModeData.posterTitle || liveModeData.title || '直播预告'}}</view>
+        <view class="live-card-meta" wx:if="{{liveModeData.posterMeta}}">{{liveModeData.posterMeta}}</view>
+        <view class="live-card-btn">{{livePrompt}}</view>
+      </view>
+      <view class="live-card {{animClass}}" catchtap="onLiveCardTap" wx:else>
+        <view class="live-card-title">直播信息加载中...</view>
+      </view>
+    </view>
+  </block>
+
   <!-- ====== 跳过按钮（所有模式通用） ====== -->
   <view class="skip" bindtap="onSkipTap">
     <text class="skip-text">跳过 ({{autoSkipCount}})</text>
