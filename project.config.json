@@ -20,6 +20,10 @@
         "type": "folder"
       },
       {
+        "value": "local-tour-miniapp-reference",
+        "type": "folder"
+      },
+      {
         "value": ".gitignore",
         "type": "file"
       }
