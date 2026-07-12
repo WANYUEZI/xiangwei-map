@@ -48,7 +48,7 @@ const TYPE_TO_COLLECTION = {
   food: 'content_shops',
   farm: 'content_products',
   service: 'content_facilities',
-  mural: 'content_activities'
+  mural: 'content_murals'
 };
 
 Page({
@@ -72,7 +72,8 @@ Page({
           var cards = data.map(function(item) {
             return {
               id: item.id || item._id,
-              title: item.title || item.name
+              title: item.title || item.name,
+              images: item.images || []
             };
           });
           that.setData({

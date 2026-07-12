@@ -1,6 +1,11 @@
 <view class="page">
   <view wx:if="{{content.mode === 'farm'}}">
     <view class="farm-hero">
+      <swiper wx:if="{{content.images && content.images.length}}" class="farm-hero__swiper" indicator-dots="{{true}}" autoplay="{{false}}" duration="300">
+        <swiper-item wx:for="{{content.images}}" wx:key="*this">
+          <image src="{{item}}" mode="aspectFill" class="farm-hero__swiper-img"></image>
+        </swiper-item>
+      </swiper>
       <text class="farm-hero__eyebrow">{{content.eyebrow}}</text>
       <view class="farm-hero__title">{{content.title}}</view>
       <view class="farm-hero__summary">{{content.coverSummary}}</view>
@@ -46,9 +51,15 @@
   </view>
 
   <view wx:else>
-    <view class="cover">
+    <swiper wx:if="{{content.images && content.images.length}}" class="cover-swiper" indicator-dots="{{true}}" autoplay="{{false}}" duration="300">
+      <swiper-item wx:for="{{content.images}}" wx:key="*this">
+        <image src="{{item}}" mode="aspectFill" class="cover-swiper__img"></image>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="cover">
       <text>{{content.title}}</text>
     </view>
+    <view class="cover-title" wx:if="{{content.images && content.images.length}}">{{content.title}}</view>
 
     <view class="panel">
       <view class="title">{{content.title}}</view>

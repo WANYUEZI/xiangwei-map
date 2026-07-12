@@ -62,7 +62,7 @@ const stats = ref([
   { label: '农产品', count: '-', icon: '🌾', bg: '#e6f7ee' },
   { label: '文旅路线', count: '-', icon: '🗺️', bg: '#e6f0ff' },
   { label: '便民设施', count: '-', icon: '🏪', bg: '#f0e6ff' },
-  { label: '研学活动', count: '-', icon: '🎨', bg: '#ffe6e6' },
+  { label: '墙绘活动', count: '-', icon: '🎨', bg: '#ffe6e6' },
   { label: '预约记录', count: '-', icon: '📋', bg: '#e6f7ee' },
   { label: '用户评价', count: '-', icon: '⭐', bg: '#fff8e6' },
   { label: '反馈信息', count: '-', icon: '💬', bg: '#e6f0ff' }
@@ -70,14 +70,14 @@ const stats = ref([
 
 const collections = [
   'content_shops', 'content_products', 'content_routes',
-  'content_facilities', 'content_activities'
+  'content_facilities', 'content_murals'
 ]
 
 const shortcuts = [
   { icon: '🍜', label: '添加美食店铺' },
   { icon: '🌾', label: '添加农产品' },
   { icon: '🗺️', label: '添加文旅路线' },
-  { icon: '🎨', label: '添加研学活动' }
+  { icon: '🎨', label: '添加墙绘活动' }
 ]
 
 onMounted(async () => {
@@ -91,7 +91,7 @@ onMounted(async () => {
       stats.value[1].count = cs.products ?? 0
       stats.value[2].count = cs.routes ?? 0
       stats.value[3].count = cs.facilities ?? 0
-      stats.value[4].count = cs.activities ?? 0
+      stats.value[4].count = cs.murals ?? 0
       stats.value[5].count = ds.bookings ?? 0
       stats.value[6].count = ds.reviews ?? 0
       stats.value[7].count = ds.feedback ?? 0

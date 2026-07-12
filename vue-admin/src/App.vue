@@ -57,8 +57,8 @@
         <div class="nav-item" :class="{active: tab==='facility'}" @click="switchTab('facility')">
           <span class="icon">🏪</span> <span>便民设施</span>
         </div>
-        <div class="nav-item" :class="{active: tab==='activity'}" @click="switchTab('activity')">
-          <span class="icon">🎨</span> <span>研学/墙绘</span>
+        <div class="nav-item" :class="{active: tab==='mural'}" @click="switchTab('mural')">
+          <span class="icon">🎨</span> <span>墙绘活动</span>
         </div>
         <div class="nav-section">用户数据</div>
         <div class="nav-item" :class="{active: tab==='bookings'}" @click="switchTab('bookings')">
@@ -123,7 +123,7 @@ const envId = ref(getEnvId())
 // provide tab 给子组件
 provide('tab', tab)
 
-const contentTabs = ['shop', 'product', 'route', 'facility', 'activity']
+const contentTabs = ['shop', 'product', 'route', 'facility', 'mural']
 const userTabs = ['bookings', 'reviews', 'feedback', 'buyList']
 
 const pageTitle = computed(() => {
@@ -133,7 +133,7 @@ const pageTitle = computed(() => {
     product: '🌾 农产品管理',
     route: '🗺️ 文旅路线管理',
     facility: '🏪 便民设施管理',
-    activity: '🎨 亲子研学/墙绘管理',
+    activity: '🎨 墙绘活动管理',
     bookings: '📋 预约管理',
     reviews: '⭐ 评价管理',
     feedback: '💬 反馈管理',

@@ -15,24 +15,29 @@
   <view class="list" wx:if="{{!loading && list.length > 0}}">
     <view class="item" wx:for="{{list}}" wx:key="_id">
       <view class="item-body" bindtap="onEditTap" data-id="{{item._id}}">
-        <view class="item-title">
-          {{item.title || item.name}}
-          <text class="item-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
-          <text class="item-tag" wx:if="{{item.label}}">{{item.label}}</text>
-          <text class="item-tag" wx:if="{{item.type && contentType === 'facility'}}">{{item.type}}</text>
-          <text class="item-tag" wx:if="{{item.location && contentType === 'mural'}}">{{item.location}}</text>
-          <text class="item-tag" wx:if="{{item.linkType && contentType === 'banner'}}">{{item.linkType}}</text>
-        </view>
-        <image wx:if="{{item.image && contentType === 'banner'}}" src="{{item.image}}" mode="aspectFill" class="item-banner-img"></image>
-        <view class="item-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
-        <view class="item-desc" wx:if="{{item.intro && contentType === 'activity'}}">{{item.intro}}</view>
-        <view class="item-meta">
-          <text wx:if="{{item.distance}}">📍 {{item.distance}}</text>
-          <text wx:if="{{item.score}}">⭐ {{item.score}}</text>
-          <text wx:if="{{item.count}}">🔢 {{item.count}}</text>
-          <text wx:if="{{item.time}}">🕐 {{item.time}}</text>
-          <text wx:if="{{item.remain && contentType === 'activity'}}">👥 {{item.remain}}</text>
-          <text>排序: {{item.sort || 999}}</text>
+        <view class="item-title-row">
+          <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="item-cover"></image>
+          <view class="item-cover item-cover--fallback" wx:else>{{item.title ? item.title[0] : '图'}}</view>
+          <view class="item-title-wrap">
+            <view class="item-title">
+              {{item.title || item.name}}
+              <text class="item-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+              <text class="item-tag" wx:if="{{item.label}}">{{item.label}}</text>
+              <text class="item-tag" wx:if="{{item.type && contentType === 'facility'}}">{{item.type}}</text>
+              <text class="item-tag" wx:if="{{item.location && contentType === 'mural'}}">{{item.location}}</text>
+              <text class="item-tag" wx:if="{{item.linkType && contentType === 'banner'}}">{{item.linkType}}</text>
+            </view>
+            <view class="item-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+            <view class="item-desc" wx:if="{{item.intro && contentType === 'mural'}}">{{item.intro}}</view>
+            <view class="item-meta">
+              <text wx:if="{{item.score}}">⭐ {{item.score}}</text>
+              <text wx:if="{{item.count}}">🔢 {{item.count}}</text>
+              <text wx:if="{{item.time}}">🕐 {{item.time}}</text>
+              <text wx:if="{{item.remain}}">👥 {{item.remain}}</text>
+              <text wx:if="{{item.duration && contentType === 'route'}}">⏱ {{item.duration}}</text>
+              <text>排序: {{item.sort || 999}}</text>
+            </view>
+          </view>
         </view>
       </view>
       <view class="item-actions">
@@ -117,7 +122,7 @@
             </picker>
           </view>
 
-          <!-- 图片上传 -->
+          <!-- 图片上传（单张） -->
           <view class="form-item" wx:if="{{field.type === 'image'}}">
             <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
             <view class="form-image-picker" data-key="{{field.key}}" bindtap="onChooseImage">
@@ -125,6 +130,23 @@
               <view wx:else class="form-image-placeholder">
                 <text class="form-image-placeholder-text">+ 选择图片</text>
                 <text class="form-image-placeholder-sub">{{field.placeholder}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 图片上传（多张） -->
+          <view class="form-item" wx:if="{{field.type === 'images'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <text class="form-image-tip">{{field.placeholder}}（最多 9 张）</text>
+            <view class="form-image-grid">
+              <view class="form-image-cell" wx:for="{{form[field.key]}}" wx:for-index="idx" wx:key="*this">
+                <image src="{{item}}" mode="aspectFill" class="form-image-cell__img"></image>
+                <text class="form-image-cell__del" data-key="{{field.key}}" data-index="{{idx}}" catchtap="onRemoveImage">×</text>
+                <text class="form-image-cell__badge" wx:if="{{idx === 0}}">封面</text>
+              </view>
+              <view class="form-image-cell form-image-cell--add" data-key="{{field.key}}" bindtap="onChooseImages">
+                <text class="form-image-cell__plus">+</text>
+                <text class="form-image-cell__text">添加图片</text>
               </view>
             </view>
           </view>

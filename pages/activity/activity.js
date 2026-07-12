@@ -24,8 +24,8 @@ Page({
     var activityId = options.id || 'paint';
     var that = this;
 
-    // 从云数据库加载活动
-    db.query('content_activities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(data) {
+    // 从云数据库加载活动（从 content_murals 集合）
+    db.query('content_murals', { where: { status: 'active' }, orderBy: 'sort asc' }).then(function(data) {
       if (data && data.length > 0) {
         var myBookings = wx.getStorageSync("myBookings") || [];
         var activities = data.map(function(item) {
@@ -34,7 +34,7 @@ Page({
             title: item.title || item.name,
             time: item.time || '',
             remain: item.remain || '',
-            intro: item.intro || item.desc || '',
+            intro: item.desc || item.intro || '',
             used: myBookings.some(function(b) { return b.id === (item.id || item._id); })
           };
         });

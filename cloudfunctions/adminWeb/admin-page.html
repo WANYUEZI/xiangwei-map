@@ -293,7 +293,7 @@ const CONTENT_TYPES = [
   { key: 'product', label: '农产品', icon: '🌾' },
   { key: 'route', label: '文旅路线', icon: '🗺️' },
   { key: 'facility', label: '便民设施', icon: '🏪' },
-  { key: 'activity', label: '亲子研学/墙绘', icon: '🎨' }
+  { key: 'mural', label: '墙绘活动', icon: '🎨' }
 ];
 
 // ==================== API 核心 ====================
@@ -432,7 +432,7 @@ async function renderDashboard() {
       { icon:'🌾', bg:'#fff3e0', val:d.contentStats.products, label:'农产品' },
       { icon:'🗺️', bg:'#e3f2fd', val:d.contentStats.routes, label:'文旅路线' },
       { icon:'🏪', bg:'#f3e5f5', val:d.contentStats.facilities, label:'便民设施' },
-      { icon:'🎨', bg:'#fce4ec', val:d.contentStats.activities, label:'亲子研学/墙绘' },
+      { icon:'🎨', bg:'#fce4ec', val:d.contentStats.murals, label:'墙绘活动' },
       { icon:'📅', bg:'#e8f5e9', val:d.dataStats.bookings, label:'总预约' },
       { icon:'⏳', bg:'#fff8e1', val:d.dataStats.pendingBookings, label:'待确认预约' },
       { icon:'💬', bg:'#fff3e0', val:d.dataStats.reviews, label:'用户评价' },
@@ -537,7 +537,7 @@ function renderContentTable(list) {
         <tbody>
           ${list.map(item => `
             <tr>
-              <td><div class="content-title-cell">${item.coverImage ? `<img src="${item.coverImage}" onerror="this.style.display='none'">` : ''}<span>${item.title || item.name || ''}</span></div></td>
+              <td><div class="content-title-cell">${(item.coverImage || (item.images && item.images[0])) ? `<img src="${item.coverImage || item.images[0]}" onerror="this.style.display='none'">` : ''}<span>${item.title || item.name || ''}</span></div></td>
               <td class="text-muted">${item.subtitle || item.desc || item.summary || '-'}</td>
               <td>${item.sort ?? '-'}</td>
               <td><span class="badge ${item.status==='active'?'badge-success':'badge-default'}">${item.status==='active'?'已上架':'未上架'}</span></td>
@@ -575,7 +575,7 @@ function openContentModal(id) {
   const isProduct = currentContentType === 'product';
   const isRoute = currentContentType === 'route';
   const isFacility = currentContentType === 'facility';
-  const isActivity = currentContentType === 'activity';
+  const isMural = currentContentType === 'mural';
 
   let extraFields = '';
   if (isProduct) {
@@ -589,7 +589,6 @@ function openContentModal(id) {
     extraFields += `
       <div class="form-group"><label>评分</label><input id="ct_score" type="number" step="0.1" max="5" value="${item.score || ''}" placeholder="如：4.5"></div>
       <div class="form-group"><label>标签</label><input id="ct_tag" value="${item.tag || ''}" placeholder="如：本地特色老店"></div>
-      <div class="form-group"><label>距离</label><input id="ct_distance" value="${item.distance || ''}" placeholder="如：1.2km"></div>
     `;
   }
   if (isShop || isFacility) {
@@ -601,10 +600,11 @@ function openContentModal(id) {
       <div class="form-group"><label>途经点（每行一个）</label><textarea id="ct_stops" placeholder="站点1&#10;站点2&#10;站点3">${(item.stops||[]).join('\n')}</textarea></div>
     `;
   }
-  if (isActivity) {
+  if (isMural) {
     extraFields += `
-      <div class="form-group"><label>活动时间</label><input id="ct_time" value="${item.time || ''}" placeholder="如：2026-07-15 09:00"></div>
-      <div class="form-group"><label>剩余名额</label><input id="ct_remain" value="${item.remain || ''}" placeholder="如：30"></div>
+      <div class="form-group"><label>位置</label><input id="ct_location" value="${item.location || ''}" placeholder="如：英花村稻田旁"></div>
+      <div class="form-group"><label>活动/开放时间</label><input id="ct_time" value="${item.time || ''}" placeholder="如：周六 10:00 / 全天开放"></div>
+      <div class="form-group"><label>剩余名额</label><input id="ct_remain" value="${item.remain || ''}" placeholder="如：剩余 8 位（不限留空）"></div>
     `;
   }
 
@@ -638,6 +638,10 @@ function openContentModal(id) {
         <input id="ct_coverImage" value="${item.coverImage || ''}" placeholder="图片链接地址">
       </div>
       <div class="form-group">
+        <label>多图（每行一个图片URL，第一张为封面）</label>
+        <textarea id="ct_images" placeholder="图片1的URL&#10;图片2的URL&#10;图片3的URL" style="min-height:80px">${(item.images||[]).join('\n')}</textarea>
+      </div>
+      <div class="form-group">
         <label>详细描述 / 介绍</label>
         <textarea id="ct_description" placeholder="详细描述内容" style="min-height:100px">${item.description || item.intro || ''}</textarea>
       </div>
@@ -667,8 +671,6 @@ async function saveContent(id) {
   if (tagEl) data.tag = tagEl.value.trim();
   const scoreEl = document.getElementById('ct_score');
   if (scoreEl) data.score = scoreEl.value.trim();
-  const distEl = document.getElementById('ct_distance');
-  if (distEl) data.distance = distEl.value.trim();
   const locEl = document.getElementById('ct_location');
   if (locEl) data.location = locEl.value.trim();
   const durEl = document.getElementById('ct_duration');
@@ -683,6 +685,10 @@ async function saveContent(id) {
   if (summaryEl) { data.summary = summaryEl.value.trim(); data.coverSummary = data.summary; }
   const coverEl = document.getElementById('ct_coverImage');
   if (coverEl) data.coverImage = coverEl.value.trim();
+  const imagesEl = document.getElementById('ct_images');
+  if (imagesEl) {
+    data.images = imagesEl.value.split('\n').map(s => s.trim()).filter(s => s);
+  }
   const descEl = document.getElementById('ct_description');
   if (descEl) { data.description = descEl.value.trim(); data.intro = data.description; }
 
@@ -1257,7 +1263,7 @@ function renderSettings() {
       <div class="card-header"><h3>功能说明</h3></div>
       <div style="font-size:14px;line-height:2;color:var(--text-light)">
         <p>✅ <strong>统计概览</strong>：实时显示所有内容与用户数据统计</p>
-        <p>✅ <strong>内容管理</strong>：增删改查美食探店、农产品、文旅路线、便民设施、亲子研学/墙绘</p>
+        <p>✅ <strong>内容管理</strong>：增删改查美食探店、农产品、文旅路线、便民设施、墙绘活动</p>
         <p>✅ <strong>预约管理</strong>：查看用户预约，修改预约状态（待确认/已确认/已取消/已完成）</p>
         <p>✅ <strong>评价管理</strong>：查看用户评价，可删除不当评价</p>
         <p>✅ <strong>反馈管理</strong>：查看用户反馈，回复并更新处理状态</p>
@@ -1294,7 +1300,7 @@ async function initContentData() {
       if (d.products) html += `农产品: 新增 ${d.products.inserted} 条，更新 ${d.products.skipped} 条<br>`;
       if (d.routes) html += `文旅路线: 新增 ${d.routes.inserted} 条，更新 ${d.routes.skipped} 条<br>`;
       if (d.facilities) html += `便民设施: 新增 ${d.facilities.inserted} 条，更新 ${d.facilities.skipped} 条<br>`;
-      if (d.activities) html += `亲子研学/墙绘: 新增 ${d.activities.inserted} 条，更新 ${d.activities.skipped} 条<br>`;
+      if (d.murals) html += `墙绘活动: 新增 ${d.murals.inserted} 条，更新 ${d.murals.skipped} 条<br>`;
       html += '</div>';
       resultEl.innerHTML = html;
       toast('数据初始化成功，已同步到小程序', 'success');

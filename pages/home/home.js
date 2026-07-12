@@ -36,22 +36,22 @@ Page({
         name: "阿婆粿条汤",
         coverText: "粿汤",
         tag: "老店 32 年",
-        distance: "1.2km",
         score: "4.8",
         starFills: ["100%", "100%", "100%", "100%", "80%"],
         desc: "清甜骨汤、现切粿条，适合作为清晨第一站。",
         coverClass: "shop-card__photo--gold",
+        images: [],
         id: "shop-guotiao"
       },
       {
         name: "古巷手工面",
         coverText: "手面",
         tag: "非遗手作",
-        distance: "860m",
         score: "4.7",
         starFills: ["100%", "100%", "100%", "100%", "70%"],
         desc: "开放式揉面窗口，适合拍摄短视频和亲子体验。",
         coverClass: "shop-card__photo--green",
+        images: [],
         id: "shop-noodle"
       }
     ],
@@ -280,13 +280,13 @@ Page({
         var shops = data.map(function(item) {
           return {
             name: item.name || item.title,
-            coverText: item.coverText || '',
+            coverText: item.coverText || (item.name || item.title || '').slice(0, 2),
             tag: item.tag || '',
-            distance: item.distance || '',
             score: item.score || '',
             starFills: item.starFills || that.generateStars(item.score),
             desc: item.desc || '',
             coverClass: item.coverClass || 'shop-card__photo--gold',
+            images: item.images || [],
             id: item.id || item._id
           };
         });
@@ -302,6 +302,7 @@ Page({
             name: item.name || item.title,
             label: item.label || item.coverTag || '淘宝在售',
             colorClass: item.colorClass || 'product-card--green',
+            images: item.images || [],
             id: item.id || item._id
           };
         });
@@ -317,6 +318,7 @@ Page({
             desc: item.coverSummary || item.summary || '',
             emoji: emojis[i] || '🌾',
             gradient: gradients[i] || gradients[0],
+            images: item.images || [],
             id: item.id || item._id
           };
         });
@@ -345,15 +347,17 @@ Page({
         var services = data.map(function(item) {
           return {
             name: item.name || item.title,
-            count: item.count || item.distance || ''
+            count: item.count || '',
+            images: item.images || [],
+            id: item.id || item._id
           };
         });
         that.setData({ services: services });
       }
     }).catch(function() {});
 
-    // 加载研学活动/墙绘
-    db.query('content_activities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
+    // 加载研学活动/墙绘（从 content_murals 集合加载）
+    db.query('content_murals', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {
         var myBookings = wx.getStorageSync("myBookings") || [];
         var activities = data.map(function(item) {
@@ -361,6 +365,7 @@ Page({
             title: item.title || item.name,
             time: item.time || '',
             remain: item.remain || '',
+            images: item.images || [],
             id: item.id || item._id,
             used: myBookings.some(function(b) { return b.id === (item.id || item._id); })
           };

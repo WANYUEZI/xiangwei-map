@@ -405,8 +405,10 @@ async function addContent(type, data) {
 
   const col = COLLECTION_MAP[type];
   const now = Date.now();
+  const customId = data.id || (type + '-' + now + '-' + Math.random().toString(36).slice(2, 7));
   const doc = {
     ...data,
+    id: customId,
     type: type,
     status: data.status || 'active',
     sort: typeof data.sort === 'number' ? data.sort : 999,
@@ -595,7 +597,7 @@ async function deleteDoc(collection, id) {
 
 async function getStats() {
   const collections = ['content_shops', 'content_products', 'content_routes',
-    'content_facilities', 'content_activities', 'content_murals', 'bookings', 'reviews', 'feedback', 'buy_list',
+    'content_facilities', 'content_murals', 'bookings', 'reviews', 'feedback', 'buy_list',
     'surveys', 'survey_responses'];
 
   const results = {};
@@ -637,7 +639,6 @@ async function getStats() {
         products: results.content_products || 0,
         routes: results.content_routes || 0,
         facilities: results.content_facilities || 0,
-        activities: results.content_activities || 0,
         murals: results.content_murals || 0
       },
       dataStats: {
@@ -653,7 +654,7 @@ async function getStats() {
       },
       totalContent: (results.content_shops || 0) + (results.content_products || 0) +
         (results.content_routes || 0) + (results.content_facilities || 0) +
-        (results.content_activities || 0) + (results.content_murals || 0)
+        (results.content_murals || 0)
     }
   };
 }
@@ -662,49 +663,44 @@ async function getStats() {
 
 async function initContentData() {
   // 内联内容数据（从 initContentData 云函数复制）
+
   const shops = [
-    { id: "shop-guotiao", name: "阿婆粿条汤", title: "阿婆粿条汤", coverText: "粿汤", tag: "老店 32 年", distance: "1.2km", score: "4.8", starFills: ["100%","100%","100%","100%","80%"], desc: "清甜骨汤、现切粿条，适合作为清晨第一站。", coverClass: "shop-card__photo--gold", sort: 1, status: "active" },
-    { id: "shop-noodle", name: "古巷手工面", title: "古巷手工面", coverText: "手面", tag: "非遗手作", distance: "860m", score: "4.7", starFills: ["100%","100%","100%","100%","70%"], desc: "开放式揉面窗口，适合拍摄短视频和亲子体验。", coverClass: "shop-card__photo--green", sort: 2, status: "active" },
-    { id: "shop-dingleguo", name: "鼎了粿老铺", title: "鼎了粿老铺", coverText: "鼎粿", tag: "非遗手作", distance: "1.5km", score: "4.6", starFills: ["100%","100%","100%","100%","60%"], desc: "传统鼎了粿制作，潮汕特色小吃。", coverClass: "shop-card__photo--red", sort: 3, status: "active" }
+    { id: "shop-guotiao", name: "阿婆粿条汤", title: "阿婆粿条汤", coverText: "粿汤", tag: "老店 32 年", score: "4.8", starFills: ["100%","100%","100%","100%","80%"], desc: "清甜骨汤、现切粿条，适合作为清晨第一站。", coverClass: "shop-card__photo--gold", images: [], sort: 1, status: "active" },
+    { id: "shop-noodle", name: "古巷手工面", title: "古巷手工面", coverText: "手面", tag: "非遗手作", score: "4.7", starFills: ["100%","100%","100%","100%","70%"], desc: "开放式揉面窗口，适合拍摄短视频和亲子体验。", coverClass: "shop-card__photo--green", images: [], sort: 2, status: "active" },
+    { id: "shop-dingleguo", name: "鼎了粿老铺", title: "鼎了粿老铺", coverText: "鼎粿", tag: "非遗手作", score: "4.6", starFills: ["100%","100%","100%","100%","60%"], desc: "传统鼎了粿制作，潮汕特色小吃。", coverClass: "shop-card__photo--red", images: [], sort: 3, status: "active" }
   ];
 
   const products = [
-    { id: "farm-bamboo-shoots", name: "坪埔竹笋", title: "坪埔竹笋", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--red", mode: "farm", eyebrow: "农产品展示", coverSummary: "鲜嫩脆爽、清甜无涩，采自高山晨露竹林，是春日限定的自然馈赠。", summary: "产自揭阳坪埔山区，海拔高、温差大，竹笋生长缓慢，肉质紧实、纤维细腻。当日采挖、冷链锁鲜。", compare: [{label:"口感",value:"清甜脆嫩、无渣无涩"},{label:"适合人群",value:"家庭主厨、健康饮食者、粤菜爱好者"},{label:"推荐做法",value:"白灼蘸酱油、煲汤、炒腊味"}], storyPoints: [{title:"产地故事",desc:"坪埔村民世代守护竹林，坚持人工采挖，只取春笋初冒尖时最嫩一节。",imgLabel:"竹林采挖现场",emoji:"🎋",color:"#6b8f5e"},{title:"图文亮点",desc:"可展示带泥鲜笋、剥壳对比、切片透光感及成菜色泽。",imgLabel:"鲜笋/成菜对比图",emoji:"📸",color:"#d79a41"},{title:"现场玩法",desc:"支持「开箱验鲜」直播、限时预售和用户晒单返图。",imgLabel:"直播开箱截图",emoji:"📺",color:"#bd5734"}], comments: ["真的不涩！比超市买的嫩太多了，煮汤清甜到喝三碗。","看到带露水的笋就下单了，果然没失望。"], sort: 1, status: "active" },
-    { id: "farm-vegetable", name: "新亨菜脯", title: "新亨菜脯", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--green", mode: "farm", eyebrow: "农产品展示", coverSummary: "咸香浓郁、口感脆韧，是潮汕家常必备佐餐佳品。", summary: "源自传统晒制工艺，自然风干，保留食材本味。", compare: [{label:"口感",value:"咸香爽脆"},{label:"适合人群",value:"家庭日常、游客伴手礼"},{label:"推荐做法",value:"炒饭、煮汤、配粥"}], storyPoints: [{title:"产地故事",desc:"采用本地优质芥菜，经多道工序手工腌制，日晒夜露，风味独特。",imgLabel:"传统晒制场景",emoji:"☀️",color:"#d79a41"},{title:"图文亮点",desc:"可展示切面纹理、包装细节和搭配菜肴效果。",imgLabel:"菜脯炒饭实拍",emoji:"🍚",color:"#2f6b4f"},{title:"现场玩法",desc:"支持游客试吃、直播间下单和互动留言。",imgLabel:"直播试吃画面",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'妈妈的菜脯炒饭'拍摄30秒短剧情节。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开袋即食、现炒试吃和礼盒组合推荐。"}, comments: ["老味道，小时候的味道，一吃就停不下来。","搭配白粥太香了，家里老人特别喜欢。"], sort: 2, status: "active" },
-    { id: "farm-dongcai", name: "仙美冬菜", title: "仙美冬菜", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--gold", mode: "farm", eyebrow: "农产品展示", coverSummary: "酱香醇厚、回甘明显，适合炖肉、拌面和礼品装。", summary: "精选本地种植芥菜，经古法发酵与日晒，风味层次丰富。", compare: [{label:"口感",value:"酱香浓郁、微咸回甘"},{label:"适合人群",value:"家庭餐桌、送礼长辈"},{label:"推荐做法",value:"炖肉、焖饭、拌面"}], storyPoints: [{title:"产地故事",desc:"传承百年腌制技艺，冬季采收，慢工出细活。",imgLabel:"冬菜腌制工艺",emoji:"🥬",color:"#5a7a96"},{title:"图文亮点",desc:"可展示酱色油润、包装质感和炖菜实拍。",imgLabel:"冬菜焖肉成品",emoji:"🍖",color:"#d79a41"},{title:"现场玩法",desc:"支持游客试吃、直播间拼单和评论互动。",imgLabel:"直播开坛画面",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'爷爷教孙子做冬菜焖猪肉'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开坛香气、现炖试吃和礼盒搭配建议。"}, comments: ["香味扑鼻，炖肉超级提味！","送长辈很体面，收到都说好。"], sort: 3, status: "active" },
-    { id: "farm-oil", name: "仙美金桔", title: "仙美金桔", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--red", mode: "farm", eyebrow: "农产品展示", coverSummary: "果皮金黄、清香怡人，可泡茶、入菜或制作蜜饯。", summary: "生长于阳光充足的丘陵地带，果实饱满，富含维C。", compare: [{label:"口感",value:"酸甜适中、清香回甘"},{label:"适合人群",value:"养生人群、女性、年轻消费者"},{label:"推荐做法",value:"泡水、入菜、蜜饯"}], storyPoints: [{title:"产地故事",desc:"山地种植，天然无添加，采摘后手工清洗、去蒂处理。",imgLabel:"金桔果园实景",emoji:"🍊",color:"#d79a41"},{title:"图文亮点",desc:"可展示金黄果皮、切片状态和泡水效果。",imgLabel:"金桔茶成品图",emoji:"🍵",color:"#6ba3cf"},{title:"现场玩法",desc:"支持游客试饮、直播间下单和留言分享饮用体验。",imgLabel:"直播泡制过程",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'返乡女孩用金桔泡茶给母亲喝'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示切片泡水、现泡试饮和礼盒搭配。"}, comments: ["泡水喝很清爽，嗓子不舒服时特别管用。","包装精致，送朋友很有面子。"], sort: 4, status: "active" },
-    { id: "farm-wulan", name: "仙美乌榄", title: "仙美乌榄", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--green", mode: "farm", eyebrow: "农产品展示", coverSummary: "果肉紧实、咸鲜回甘，是潮汕传统调味佳品。", summary: "选用本地优质乌榄，经传统盐渍与日晒工艺制成，风味独特。", compare: [{label:"口感",value:"咸鲜微涩、回甘明显"},{label:"适合人群",value:"家庭厨房、美食爱好者"},{label:"推荐做法",value:"煲汤、炒菜、蘸碟"}], storyPoints: [{title:"产地故事",desc:"生长于山坡林地，自然成熟后手工采摘，传统工艺腌制。",imgLabel:"乌榄树采摘场景",emoji:"🫒",color:"#4a5d3a"},{title:"图文亮点",desc:"可展示深色果身、切面纹理和使用场景图。",imgLabel:"乌榄炖汤成品",emoji:"🍲",color:"#d79a41"},{title:"现场玩法",desc:"支持游客试吃、直播间演示用途和互动问答。",imgLabel:"直播开罐试味",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'老奶奶用乌榄熬汤给孙子补身体'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开罐香气、现煮试吃和搭配建议。"}, comments: ["煲汤提味神器，一勺就够了。","小时候的味道，现在终于买到了。"], sort: 5, status: "active" },
-    { id: "farm-cookie", name: "硕联糖葱薄饼", title: "硕联糖葱薄饼", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--gold", mode: "farm", eyebrow: "农产品展示", coverSummary: "酥脆香甜、层次分明，传统潮汕小吃代表。", summary: "手工制作，糖葱蓬松，薄饼柔韧。", compare: [{label:"口感",value:"酥脆香甜、层次丰富"},{label:"适合人群",value:"亲子、游客、送礼"},{label:"推荐做法",value:"直接食用、搭配奶茶"}], storyPoints: [{title:"产地故事",desc:"传承百年手工技艺，糖葱由麦芽糖拉丝而成，薄饼现擀现烤。",imgLabel:"糖葱拉丝过程",emoji:"🍬",color:"#d79a41"},{title:"图文亮点",desc:"可展示糖葱拉丝过程、成品切面和礼盒包装。",imgLabel:"薄饼卷制成品",emoji:"🥞",color:"#bd5734"},{title:"现场玩法",desc:"支持游客现场观看制作、试吃和直播间下单。",imgLabel:"现场制作直播",emoji:"📺",color:"#2f6b4f"}], drama: {title:"短剧看点",desc:"围绕'孩子在庙会上第一次吃糖葱薄饼'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示糖葱拉丝、薄饼卷制、现烤试吃和礼盒拼单。"}, comments: ["一口下去全是童年味道，太怀念了！","包装精美，送人很有仪式感。"], sort: 6, status: "active" }
+    { id: "farm-bamboo-shoots", name: "坪埔竹笋", title: "坪埔竹笋", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--red", mode: "farm", eyebrow: "农产品展示", coverSummary: "鲜嫩脆爽、清甜无涩，采自高山晨露竹林，是春日限定的自然馈赠。", summary: "产自揭阳坪埔山区，海拔高、温差大，竹笋生长缓慢，肉质紧实、纤维细腻。当日采挖、冷链锁鲜。", compare: [{label:"口感",value:"清甜脆嫩、无渣无涩"},{label:"适合人群",value:"家庭主厨、健康饮食者、粤菜爱好者"},{label:"推荐做法",value:"白灼蘸酱油、煲汤、炒腊味"}], storyPoints: [{title:"产地故事",desc:"坪埔村民世代守护竹林，坚持人工采挖，只取春笋初冒尖时最嫩一节。",imgLabel:"竹林采挖现场",emoji:"🎋",color:"#6b8f5e"},{title:"图文亮点",desc:"可展示带泥鲜笋、剥壳对比、切片透光感及成菜色泽。",imgLabel:"鲜笋/成菜对比图",emoji:"📸",color:"#d79a41"},{title:"现场玩法",desc:"支持「开箱验鲜」直播、限时预售和用户晒单返图。",imgLabel:"直播开箱截图",emoji:"📺",color:"#bd5734"}], comments: ["真的不涩！比超市买的嫩太多了，煮汤清甜到喝三碗。","看到带露水的笋就下单了，果然没失望。"], images: [], sort: 1, status: "active" },
+    { id: "farm-vegetable", name: "新亨菜脯", title: "新亨菜脯", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--green", mode: "farm", eyebrow: "农产品展示", coverSummary: "咸香浓郁、口感脆韧，是潮汕家常必备佐餐佳品。", summary: "源自传统晒制工艺，自然风干，保留食材本味。", compare: [{label:"口感",value:"咸香爽脆"},{label:"适合人群",value:"家庭日常、游客伴手礼"},{label:"推荐做法",value:"炒饭、煮汤、配粥"}], storyPoints: [{title:"产地故事",desc:"采用本地优质芥菜，经多道工序手工腌制，日晒夜露，风味独特。",imgLabel:"传统晒制场景",emoji:"☀️",color:"#d79a41"},{title:"图文亮点",desc:"可展示切面纹理、包装细节和搭配菜肴效果。",imgLabel:"菜脯炒饭实拍",emoji:"🍚",color:"#2f6b4f"},{title:"现场玩法",desc:"支持游客试吃、直播间下单和互动留言。",imgLabel:"直播试吃画面",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'妈妈的菜脯炒饭'拍摄30秒短剧情节。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开袋即食、现炒试吃和礼盒组合推荐。"}, comments: ["老味道，小时候的味道，一吃就停不下来。","搭配白粥太香了，家里老人特别喜欢。"], images: [], sort: 2, status: "active" },
+    { id: "farm-dongcai", name: "仙美冬菜", title: "仙美冬菜", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--gold", mode: "farm", eyebrow: "农产品展示", coverSummary: "酱香醇厚、回甘明显，适合炖肉、拌面和礼品装。", summary: "精选本地种植芥菜，经古法发酵与日晒，风味层次丰富。", compare: [{label:"口感",value:"酱香浓郁、微咸回甘"},{label:"适合人群",value:"家庭餐桌、送礼长辈"},{label:"推荐做法",value:"炖肉、焖饭、拌面"}], storyPoints: [{title:"产地故事",desc:"传承百年腌制技艺，冬季采收，慢工出细活。",imgLabel:"冬菜腌制工艺",emoji:"🥬",color:"#5a7a96"},{title:"图文亮点",desc:"可展示酱色油润、包装质感和炖菜实拍。",imgLabel:"冬菜焖肉成品",emoji:"🍖",color:"#d79a41"},{title:"现场玩法",desc:"支持游客试吃、直播间拼单和评论互动。",imgLabel:"直播开坛画面",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'爷爷教孙子做冬菜焖猪肉'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开坛香气、现炖试吃和礼盒搭配建议。"}, comments: ["香味扑鼻，炖肉超级提味！","送长辈很体面，收到都说好。"], images: [], sort: 3, status: "active" },
+    { id: "farm-oil", name: "仙美金桔", title: "仙美金桔", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--red", mode: "farm", eyebrow: "农产品展示", coverSummary: "果皮金黄、清香怡人，可泡茶、入菜或制作蜜饯。", summary: "生长于阳光充足的丘陵地带，果实饱满，富含维C。", compare: [{label:"口感",value:"酸甜适中、清香回甘"},{label:"适合人群",value:"养生人群、女性、年轻消费者"},{label:"推荐做法",value:"泡水、入菜、蜜饯"}], storyPoints: [{title:"产地故事",desc:"山地种植，天然无添加，采摘后手工清洗、去蒂处理。",imgLabel:"金桔果园实景",emoji:"🍊",color:"#d79a41"},{title:"图文亮点",desc:"可展示金黄果皮、切片状态和泡水效果。",imgLabel:"金桔茶成品图",emoji:"🍵",color:"#6ba3cf"},{title:"现场玩法",desc:"支持游客试饮、直播间下单和留言分享饮用体验。",imgLabel:"直播泡制过程",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'返乡女孩用金桔泡茶给母亲喝'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示切片泡水、现泡试饮和礼盒搭配。"}, comments: ["泡水喝很清爽，嗓子不舒服时特别管用。","包装精致，送朋友很有面子。"], images: [], sort: 4, status: "active" },
+    { id: "farm-wulan", name: "仙美乌榄", title: "仙美乌榄", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--green", mode: "farm", eyebrow: "农产品展示", coverSummary: "果肉紧实、咸鲜回甘，是潮汕传统调味佳品。", summary: "选用本地优质乌榄，经传统盐渍与日晒工艺制成，风味独特。", compare: [{label:"口感",value:"咸鲜微涩、回甘明显"},{label:"适合人群",value:"家庭厨房、美食爱好者"},{label:"推荐做法",value:"煲汤、炒菜、蘸碟"}], storyPoints: [{title:"产地故事",desc:"生长于山坡林地，自然成熟后手工采摘，传统工艺腌制。",imgLabel:"乌榄树采摘场景",emoji:"🫒",color:"#4a5d3a"},{title:"图文亮点",desc:"可展示深色果身、切面纹理和使用场景图。",imgLabel:"乌榄炖汤成品",emoji:"🍲",color:"#d79a41"},{title:"现场玩法",desc:"支持游客试吃、直播间演示用途和互动问答。",imgLabel:"直播开罐试味",emoji:"📺",color:"#bd5734"}], drama: {title:"短剧看点",desc:"围绕'老奶奶用乌榄熬汤给孙子补身体'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示开罐香气、现煮试吃和搭配建议。"}, comments: ["煲汤提味神器，一勺就够了。","小时候的味道，现在终于买到了。"], images: [], sort: 5, status: "active" },
+    { id: "farm-cookie", name: "硕联糖葱薄饼", title: "硕联糖葱薄饼", label: "淘宝在售", coverTag: "淘宝在售", colorClass: "product-card--gold", mode: "farm", eyebrow: "农产品展示", coverSummary: "酥脆香甜、层次分明，传统潮汕小吃代表。", summary: "手工制作，糖葱蓬松，薄饼柔韧。", compare: [{label:"口感",value:"酥脆香甜、层次丰富"},{label:"适合人群",value:"亲子、游客、送礼"},{label:"推荐做法",value:"直接食用、搭配奶茶"}], storyPoints: [{title:"产地故事",desc:"传承百年手工技艺，糖葱由麦芽糖拉丝而成，薄饼现擀现烤。",imgLabel:"糖葱拉丝过程",emoji:"🍬",color:"#d79a41"},{title:"图文亮点",desc:"可展示糖葱拉丝过程、成品切面和礼盒包装。",imgLabel:"薄饼卷制成品",emoji:"🥞",color:"#bd5734"},{title:"现场玩法",desc:"支持游客现场观看制作、试吃和直播间下单。",imgLabel:"现场制作直播",emoji:"📺",color:"#2f6b4f"}], drama: {title:"短剧看点",desc:"围绕'孩子在庙会上第一次吃糖葱薄饼'拍摄30秒短剧。"}, live: {title:"直播预告",time:"今晚 19:30",desc:"直播展示糖葱拉丝、薄饼卷制、现烤试吃和礼盒拼单。"}, comments: ["一口下去全是童年味道，太怀念了！","包装精美，送人很有仪式感。"], images: [], sort: 6, status: "active" }
   ];
 
   const routes = [
-    { id: "route-half-day", title: "半日人文古迹游", duration: "3.5小时", meta: "蓝田书院 → 凤山寺 → 硕和村古巷", stops: ["蓝田书院（朱熹讲学地）","凤山寺（乾隆年建）","硕和村古巷漫步"], highlight: "适合第一次到访游客", sort: 1, status: "active" },
-    { id: "route-family", title: "亲子研学一日游", duration: "5小时", meta: "五房山竹林 → 英花村墙绘 → 糖葱薄饼手作", stops: ["五房山竹林徒步","英花村创意墙绘打卡","硕联糖葱薄饼手作体验"], highlight: "适合家庭周末体验", sort: 2, status: "active" },
-    { id: "route-food", title: "美食寻味路线", duration: "2.5小时", meta: "粿条汤老店 → 仙美村菜脯 → 山货展销", stops: ["阿婆粿条汤（清甜骨汤）","仙美村菜脯传统工艺","坪埔竹笋/金桔油山货"], highlight: "适合吃货深度探访", sort: 3, status: "active" },
-    { id: "route-folk", title: "民俗深度体验（正月）", duration: "全天", meta: "硕联摆猪羊 → 凤社迎老爷 → 英歌巡游", stops: ["硕联摆猪羊（省级非遗）","凤社迎老爷巡游","英歌舞街头表演"], highlight: "2026年正月限定", sort: 4, status: "active" }
+    { id: "route-half-day", title: "半日人文古迹游", duration: "3.5小时", meta: "蓝田书院 → 凤山寺 → 硕和村古巷", stops: ["蓝田书院（朱熹讲学地）","凤山寺（乾隆年建）","硕和村古巷漫步"], highlight: "适合第一次到访游客", images: [], sort: 1, status: "active" },
+    { id: "route-family", title: "亲子研学一日游", duration: "5小时", meta: "五房山竹林 → 英花村墙绘 → 糖葱薄饼手作", stops: ["五房山竹林徒步","英花村创意墙绘打卡","硕联糖葱薄饼手作体验"], highlight: "适合家庭周末体验", images: [], sort: 2, status: "active" },
+    { id: "route-food", title: "美食寻味路线", duration: "2.5小时", meta: "粿条汤老店 → 仙美村菜脯 → 山货展销", stops: ["阿婆粿条汤（清甜骨汤）","仙美村菜脯传统工艺","坪埔竹笋/金桔油山货"], highlight: "适合吃货深度探访", images: [], sort: 3, status: "active" },
+    { id: "route-folk", title: "民俗深度体验（正月）", duration: "全天", meta: "硕联摆猪羊 → 凤社迎老爷 → 英歌巡游", stops: ["硕联摆猪羊（省级非遗）","凤社迎老爷巡游","英歌舞街头表演"], highlight: "2026年正月限定", images: [], sort: 4, status: "active" }
   ];
 
   const facilities = [
-    { id: "service-center", name: "游客服务中心", title: "游客服务中心", facilityType: "服务", type: "服务", distance: "280m", desc: "咨询、休息、路线领取", sort: 1, status: "active" },
-    { id: "service-parking", name: "古巷停车场", title: "古巷停车场", facilityType: "停车", type: "停车", distance: "430m", desc: "约 48 个车位，靠近美食街入口", count: "48个", sort: 2, status: "active" },
-    { id: "service-charging", name: "东埕充电站", title: "东埕充电站", facilityType: "充电", type: "充电", distance: "620m", desc: "8 个快充桩，支持扫码支付", count: "8个", sort: 3, status: "active" },
-    { id: "service-restroom", name: "墙绘广场洗手间", title: "墙绘广场洗手间", facilityType: "洗手间", type: "洗手间", distance: "760m", desc: "靠近亲子墙绘区", sort: 4, status: "active" },
-    { id: "service-market", name: "村口便民超市", title: "村口便民超市", facilityType: "超市", type: "超市", distance: "520m", desc: "饮用水、雨具和简餐补给", sort: 5, status: "active" }
-  ];
-
-  const activities = [
-    { id: "paint", title: "亲子墙绘上色", name: "亲子墙绘上色", time: "周六 10:00", remain: "剩余 8 位", intro: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。", sort: 1, status: "active" },
-    { id: "study", title: "农田沉浸研学", name: "农田沉浸研学", time: "周日 14:30", remain: "剩余 12 位", intro: "体验农田劳作，了解农耕文化，适合亲子家庭。", sort: 2, status: "active" },
-    { id: "mural-rice-field", title: "稻田墙绘", name: "稻田墙绘", time: "全天开放", remain: "不限", intro: "大型稻田主题墙绘，适合拍照打卡，导航可达。", sort: 3, status: "active" },
-    { id: "mural-old-lane", title: "古厝彩绘巷", name: "古厝彩绘巷", time: "全天开放", remain: "不限", intro: "潮汕传统老厝墙绘艺术街区，适合漫步打卡。", sort: 4, status: "active" },
-    { id: "mural-family", title: "亲子上色墙", name: "亲子上色墙", time: "周末 9:00-17:00", remain: "剩余 20 位", intro: "亲子互动墙绘体验区，提供颜料工具，可自由创作。", sort: 5, status: "active" }
+    { id: "service-center", name: "游客服务中心", title: "游客服务中心", facilityType: "服务", type: "服务", images: [], desc: "咨询、休息、路线领取", sort: 1, status: "active" },
+    { id: "service-parking", name: "古巷停车场", title: "古巷停车场", facilityType: "停车", type: "停车", count: "48个", images: [], desc: "约 48 个车位，靠近美食街入口", sort: 2, status: "active" },
+    { id: "service-charging", name: "东埕充电站", title: "东埕充电站", facilityType: "充电", type: "充电", count: "8个", images: [], desc: "8 个快充桩，支持扫码支付", sort: 3, status: "active" },
+    { id: "service-restroom", name: "墙绘广场洗手间", title: "墙绘广场洗手间", facilityType: "洗手间", type: "洗手间", images: [], desc: "靠近亲子墙绘区", sort: 4, status: "active" },
+    { id: "service-market", name: "村口便民超市", title: "村口便民超市", facilityType: "超市", type: "超市", images: [], desc: "饮用水、雨具和简餐补给", sort: 5, status: "active" }
   ];
 
   const murals = [
-    { id: "mural-rice-field", title: "稻田墙绘", name: "稻田墙绘", location: "英花村稻田旁", desc: "大型稻田主题墙绘，金色稻浪与墙画融为一体，适合拍照打卡。", time: "全天开放", sort: 1, status: "active" },
-    { id: "mural-old-lane", title: "古厝彩绘巷", name: "古厝彩绘巷", location: "硕和村古巷", desc: "潮汕传统老厝墙绘艺术街区，漫步其中感受传统与现代的碰撞。", time: "全天开放", sort: 2, status: "active" },
-    { id: "mural-family", title: "亲子上色墙", name: "亲子上色墙", location: "墙绘广场", desc: "亲子互动墙绘体验区，提供颜料工具，可自由创作上色。", time: "周末 9:00-17:00", sort: 3, status: "active" },
-    { id: "mural-folk", title: "英歌舞墙绘", name: "英歌舞墙绘", location: "凤社村路口", desc: "以潮汕英歌舞为主题的大型墙绘，展现非遗文化魅力。", time: "全天开放", sort: 4, status: "active" }
+    { id: "paint", title: "亲子墙绘上色", name: "亲子墙绘上色", location: "墙绘广场", time: "周六 10:00", remain: "剩余 8 位", desc: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。", images: [], sort: 1, status: "active" },
+    { id: "study", title: "农田沉浸研学", name: "农田沉浸研学", location: "五房山农田区", time: "周日 14:30", remain: "剩余 12 位", desc: "体验农田劳作，了解农耕文化，适合亲子家庭。", images: [], sort: 2, status: "active" },
+    { id: "mural-rice-field", title: "稻田墙绘", name: "稻田墙绘", location: "英花村稻田旁", time: "全天开放", remain: "不限", desc: "大型稻田主题墙绘，金色稻浪与墙画融为一体，适合拍照打卡。", images: [], sort: 3, status: "active" },
+    { id: "mural-old-lane", title: "古厝彩绘巷", name: "古厝彩绘巷", location: "硕和村古巷", time: "全天开放", remain: "不限", desc: "潮汕传统老厝墙绘艺术街区，漫步其中感受传统与现代的碰撞。", images: [], sort: 4, status: "active" },
+    { id: "mural-family", title: "亲子上色墙", name: "亲子上色墙", location: "墙绘广场", time: "周末 9:00-17:00", remain: "剩余 20 位", desc: "亲子互动墙绘体验区，提供颜料工具，可自由创作上色。", images: [], sort: 5, status: "active" },
+    { id: "mural-folk", title: "英歌舞墙绘", name: "英歌舞墙绘", location: "凤社村路口", time: "全天开放", remain: "不限", desc: "以潮汕英歌舞为主题的大型墙绘，展现非遗文化魅力。", images: [], sort: 6, status: "active" }
   ];
 
   const dataMap = {
@@ -712,7 +708,6 @@ async function initContentData() {
     product: { collection: 'content_products', data: products },
     route: { collection: 'content_routes', data: routes },
     facility: { collection: 'content_facilities', data: facilities },
-    activity: { collection: 'content_activities', data: activities },
     mural: { collection: 'content_murals', data: murals }
   };
 

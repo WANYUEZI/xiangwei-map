@@ -39,17 +39,17 @@
     <view class="entry" data-type="mural" bindtap="goContent">
       <view class="entry-icon entry-icon--purple">🎨</view>
       <view class="entry-body">
-        <view class="entry-title">墙绘管理</view>
-        <view class="entry-desc">{{stats.murals}} 个墙绘</view>
+        <view class="entry-title">墙绘活动</view>
+        <view class="entry-desc">{{stats.murals}} 个墙绘/活动</view>
       </view>
       <view class="entry-arrow">›</view>
     </view>
 
-    <view class="entry" data-type="activity" bindtap="goContent">
-      <view class="entry-icon entry-icon--green">🎯</view>
+    <view class="entry" data-type="route" bindtap="goContent">
+      <view class="entry-icon entry-icon--green">🗺️</view>
       <view class="entry-body">
-        <view class="entry-title">游玩活动</view>
-        <view class="entry-desc">{{stats.activities}} 个活动</view>
+        <view class="entry-title">游玩路线</view>
+        <view class="entry-desc">{{stats.routes}} 条路线</view>
       </view>
       <view class="entry-arrow">›</view>
     </view>

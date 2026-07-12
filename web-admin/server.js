@@ -161,29 +161,30 @@ function generateMockData() {
     stats: {
       code: 0,
       data: {
-        contentStats: { shops: 12, products: 28, routes: 5, facilities: 8, activities: 3 },
+        contentStats: { shops: 12, products: 28, routes: 5, facilities: 8, murals: 6 },
         dataStats: { bookings: 45, pendingBookings: 8, confirmedBookings: 30, reviews: 67, feedback: 12, unreadFeedback: 3, buyList: 156 },
         totalContent: 56
       }
     },
     content: {
       shop: [
-        { _id: 'demo_s1', title: '老王牛肉面馆', subtitle: '本地人气面馆', coverImage: '', location: '潮州市湘桥区', sort: 1, status: 'active', type: 'shop', createTime: Date.now() - 86400000, updateTime: Date.now() - 3600000 },
-        { _id: 'demo_s2', title: '阿婆肠粉店', subtitle: '传统石磨肠粉', coverImage: '', location: '潮州市枫溪区', sort: 2, status: 'active', type: 'shop', createTime: Date.now() - 172800000, updateTime: Date.now() - 7200000 },
-        { _id: 'demo_s3', title: '海记砂锅粥', subtitle: '现熬海鲜砂锅粥', coverImage: '', location: '汕头市金平区', sort: 3, status: 'active', type: 'shop', createTime: Date.now() - 259200000, updateTime: Date.now() - 10800000 }
+        { _id: 'demo_s1', title: '老王牛肉面馆', subtitle: '本地人气面馆', coverImage: '', images: [], location: '潮州市湘桥区', sort: 1, status: 'active', type: 'shop', score: '4.5', tag: '本地推荐', createTime: Date.now() - 86400000, updateTime: Date.now() - 3600000 },
+        { _id: 'demo_s2', title: '阿婆肠粉店', subtitle: '传统石磨肠粉', coverImage: '', images: [], location: '潮州市枫溪区', sort: 2, status: 'active', type: 'shop', score: '4.7', tag: '非遗手作', createTime: Date.now() - 172800000, updateTime: Date.now() - 7200000 },
+        { _id: 'demo_s3', title: '海记砂锅粥', subtitle: '现熬海鲜砂锅粥', coverImage: '', images: [], location: '汕头市金平区', sort: 3, status: 'active', type: 'shop', score: '4.6', tag: '现点现做', createTime: Date.now() - 259200000, updateTime: Date.now() - 10800000 }
       ],
       product: [
-        { _id: 'demo_p1', title: '潮州牛肉丸', subtitle: '手工捶打牛肉丸', price: 38, coverImage: '', sort: 1, status: 'active', type: 'product', createTime: Date.now() - 86400000, updateTime: Date.now() },
-        { _id: 'demo_p2', title: '双皮奶', subtitle: '顺德传统甜品', price: 15, coverImage: '', sort: 2, status: 'active', type: 'product', createTime: Date.now() - 172800000, updateTime: Date.now() }
+        { _id: 'demo_p1', title: '潮州牛肉丸', subtitle: '手工捶打牛肉丸', price: 38, coverImage: '', images: [], sort: 1, status: 'active', type: 'product', createTime: Date.now() - 86400000, updateTime: Date.now() },
+        { _id: 'demo_p2', title: '双皮奶', subtitle: '顺德传统甜品', price: 15, coverImage: '', images: [], sort: 2, status: 'active', type: 'product', createTime: Date.now() - 172800000, updateTime: Date.now() }
       ],
       route: [
-        { _id: 'demo_r1', title: '潮州古城美食一日游', subtitle: '古城+美食经典路线', coverImage: '', sort: 1, status: 'active', type: 'route', createTime: Date.now() - 86400000, updateTime: Date.now() }
+        { _id: 'demo_r1', title: '潮州古城美食一日游', subtitle: '古城+美食经典路线', coverImage: '', images: [], sort: 1, status: 'active', type: 'route', createTime: Date.now() - 86400000, updateTime: Date.now() }
       ],
       facility: [
-        { _id: 'demo_f1', title: '潮州古城停车场', subtitle: '免费停车位50个', coverImage: '', sort: 1, status: 'active', type: 'facility', createTime: Date.now() - 86400000, updateTime: Date.now() }
+        { _id: 'demo_f1', title: '潮州古城停车场', subtitle: '免费停车位50个', coverImage: '', images: [], sort: 1, status: 'active', type: 'facility', createTime: Date.now() - 86400000, updateTime: Date.now() }
       ],
-      activity: [
-        { _id: 'demo_a1', title: '潮州美食节', subtitle: '年度美食盛会', coverImage: '', sort: 1, status: 'active', type: 'activity', createTime: Date.now() - 86400000, updateTime: Date.now() }
+      mural: [
+        { _id: 'demo_m1', title: '亲子墙绘上色', subtitle: '亲子互动墙绘体验', location: '墙绘广场', time: '周六 10:00', remain: '剩余 8 位', coverImage: '', images: [], sort: 1, status: 'active', type: 'mural', createTime: Date.now() - 86400000, updateTime: Date.now() },
+        { _id: 'demo_m2', title: '稻田墙绘', subtitle: '大型稻田主题墙绘', location: '英花村稻田旁', time: '全天开放', remain: '不限', coverImage: '', images: [], sort: 2, status: 'active', type: 'mural', createTime: Date.now() - 172800000, updateTime: Date.now() }
       ]
     },
     bookings: [
@@ -253,7 +254,7 @@ async function handleApi(req, res, pathname, method, query, body) {
     if (pathname === '/api/content' && method === 'POST') {
       const type = query.type;
       const result = await callOrMock('add', { action: 'add', type, data: body, adminPassword }, (() => {
-        const newDoc = { _id: 'demo_' + (++mockIdCounter), ...body, type, status: 'active', sort: 999, createTime: Date.now(), updateTime: Date.now() };
+        const newDoc = { _id: 'demo_' + (++mockIdCounter), id: body.id || (type + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)), ...body, type, status: 'active', sort: 999, createTime: Date.now(), updateTime: Date.now() };
         mockData.content[type] = mockData.content[type] || [];
         mockData.content[type].unshift(newDoc);
         return { code: 0, data: newDoc, msg: '添加成功（演示模式）' };

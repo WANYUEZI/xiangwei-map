@@ -67,7 +67,8 @@
       <text class="section__link" bindtap="onCategoryTap" data-type="food">全部</text>
     </view>
     <view class="shop-card" wx:for="{{shops}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
-      <view class="shop-card__photo {{item.coverClass}}">
+      <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="shop-card__photo"></image>
+      <view wx:else class="shop-card__photo {{item.coverClass}}">
         <text>{{item.coverText}}</text>
       </view>
       <view class="shop-card__content">
@@ -83,7 +84,7 @@
             <text class="rating__score">{{item.score}}</text>
           </view>
         </view>
-        <view class="shop-card__meta">{{item.tag}} · {{item.distance}}</view>
+        <view class="shop-card__meta">{{item.tag}}</view>
         <view class="shop-card__desc">{{item.desc}}</view>
         <view class="shop-card__actions">
           <button catchtap="onNavigateTap">导航到店</button>
@@ -105,8 +106,9 @@
     <!-- 精选农产品轮播 -->
     <swiper class="farm-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
       <swiper-item wx:for="{{featuredProducts}}" wx:key="id" bindtap="onDetailTap" data-id="{{item.id}}">
-        <view class="farm-slide" style="background: {{item.gradient}};">
-          <text class="farm-slide__emoji">{{item.emoji}}</text>
+        <view class="farm-slide" style="{{item.images && item.images.length ? '' : 'background:' + item.gradient}};">
+          <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="farm-slide__bg"></image>
+          <text wx:else class="farm-slide__emoji">{{item.emoji}}</text>
           <view class="farm-slide__info">
             <text class="farm-slide__name">{{item.name}}</text>
             <text class="farm-slide__desc">{{item.desc}}</text>
@@ -116,7 +118,8 @@
     </swiper>
 
     <scroll-view class="product-scroll" scroll-x="true" enable-flex="true">
-      <view class="product-card {{item.colorClass}}" wx:for="{{farmProducts}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+      <view class="product-card {{item.images && item.images.length ? '' : item.colorClass}}" wx:for="{{farmProducts}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+        <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="product-card__bg"></image>
         <text class="product-card__label">{{item.label}}</text>
         <view class="product-card__name">{{item.name}}</view>
         <view class="product-card__footer">图文 + 视频介绍</view>
@@ -141,8 +144,12 @@
     </view>
     <view class="service-grid">
       <view class="service-item" wx:for="{{services}}" wx:key="name" bindtap="onNavigateTap">
-        <text>{{item.name}}</text>
-        <text>{{item.count}}</text>
+        <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="service-item__img"></image>
+        <view class="service-item__fallback" wx:else>🅿️</view>
+        <view class="service-item__text">
+          <text>{{item.name}}</text>
+          <text>{{item.count}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -171,7 +178,9 @@
       </view>
     </view>
     <view class="activity-card" wx:for="{{activities}}" wx:key="title" bindtap="onActivityDetailTap" data-id="{{item.id}}">
-      <view>
+      <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="activity-card__img"></image>
+      <view wx:else class="activity-card__icon">🎨</view>
+      <view class="activity-card__info">
         <view class="activity-card__title">{{item.title}}</view>
         <view class="activity-card__meta">{{item.time}} · {{item.remain}}</view>
       </view>

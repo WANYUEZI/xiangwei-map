@@ -6,7 +6,8 @@
   </view>
 
   <view class="feature-card" wx:for="{{cards}}" wx:key="id" bindtap="onOpenDetail" data-id="{{item.id}}">
-    <view class="feature-card__cover">{{index + 1}}</view>
+    <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="feature-card__cover feature-card__cover--img"></image>
+    <view wx:else class="feature-card__cover">{{index + 1}}</view>
     <view>
       <view class="feature-card__title">{{item.title}}</view>
       <view class="feature-card__meta">查看介绍、评价、留言与导航</view>

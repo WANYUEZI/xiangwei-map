@@ -1,0 +1,9 @@
+{
+  "name": "migrateActivitiesToMurals",
+  "version": "1.0.0",
+  "description": "将 content_activities 的旧数据迁移到 content_murals",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

@@ -180,7 +180,7 @@ const DETAIL_CONTENT = {
 function buildGenericContent(id) {
   return {
     mode: "generic",
-    title: decodeURIComponent(id || "本地特色点位"),
+    title: "本地特色点位",
     eyebrow: "特色介绍",
     summary: "这里展示本地特色老店、打卡点或服务点的图文介绍，可继续接入真实图片、视频、位置坐标和用户晒图。",
     comments: [
@@ -192,6 +192,17 @@ function buildGenericContent(id) {
 }
 
 const db = require('../../utils/cloud-db.js');
+
+function isLikelyId(str) {
+  return typeof str === 'string' && /^[0-9a-fA-F]{24,}$/.test(str);
+}
+
+function sanitizeTitle(title, item, fallback) {
+  if (title && !isLikelyId(title)) return title;
+  var t = (item && (item.name || item.subtitle || item.title)) || fallback || '未命名点位';
+  if (isLikelyId(t)) return fallback || '未命名点位';
+  return t;
+}
 
 Page({
   data: {
@@ -231,19 +242,50 @@ Page({
       collection = 'content_facilities';
       idField = 'id';
     } else if (id.startsWith('mural-') || id === 'paint' || id === 'study') {
-      collection = 'content_activities';
+      collection = 'content_murals';
       idField = 'id';
     } else {
-      return; // 未知id，保持兜底数据
+      // id 可能是 _id 或无法识别，尝试按 _id 查询所有相关集合
+      this.fetchCloudDetailById(id);
+      return;
     }
 
-    db.query(collection, { where: JSON.parse('{"' + idField + '":"' + id + '"}') }).then(function(data) {
+    db.query(collection, { where: { [idField]: id } }).then(function(data) {
       if (data && data.length > 0) {
-        var item = data[0];
-        var content = that.buildContentFromCloud(id, item);
+        var content = that.buildContentFromCloud(id, data[0]);
         that.setData({ content: content });
+        } else if (isLikelyId(id)) {
+        // 自定义 id 查不到，再按 _id 查
+        db.getById(collection, id).then(function(item) {
+          if (item) {
+            var realId = item.id || id;
+            var content = that.buildContentFromCloud(realId, item);
+            that.setData({ content: content, currentId: realId });
+          }
+        }).catch(function() {});
       }
     }).catch(function() {});
+  },
+
+  // 按 _id 查询所有内容集合（兜底）
+  fetchCloudDetailById(id) {
+    var that = this;
+    var collections = ['content_shops', 'content_products', 'content_routes', 'content_facilities', 'content_murals'];
+    var i = 0;
+    function tryNext() {
+      if (i >= collections.length) return;
+      var col = collections[i++];
+      db.getById(col, id).then(function(item) {
+        if (item) {
+          var realId = item.id || id;
+          var content = that.buildContentFromCloud(realId, item);
+          that.setData({ content: content, currentId: realId });
+        } else {
+          tryNext();
+        }
+      }).catch(function() { tryNext(); });
+    }
+    tryNext();
   },
 
   // 构建云数据到详情页格式
@@ -254,9 +296,11 @@ Page({
     var isFacility = id.startsWith('service-');
     var isActivity = id.startsWith('mural-') || id === 'paint' || id === 'study';
 
+    var title = sanitizeTitle(item.title, item, id && !isLikelyId(id) ? id : '未命名点位');
+
     var content = {
       mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
-      title: item.title || item.name || '',
+      title: title,
       eyebrow: item.eyebrow || (isFarm ? '农产品展示' : '特色介绍'),
       coverTag: item.coverTag || item.label || '',
       coverSummary: item.coverSummary || item.desc || item.summary || '',
@@ -268,6 +312,9 @@ Page({
       images: item.images || []
     };
 
+    // 云文件 ID 转临时 URL
+    this.resolveCloudImages(content);
+
     // 附加属性
     if (item.drama) content.drama = item.drama;
     if (item.live) content.live = item.live;
@@ -276,6 +323,30 @@ Page({
     if (item.highlight) content.highlight = item.highlight;
 
     return content;
+  },
+
+  // 将 cloud:// 文件 ID 转换为临时 http URL，便于 <image> 渲染
+  resolveCloudImages(content) {
+    var that = this;
+    if (!content.images || !content.images.length) return;
+    var fileIDs = content.images.filter(function(url) {
+      return url && typeof url === 'string' && url.indexOf('cloud://') === 0;
+    });
+    if (!fileIDs.length) return;
+    wx.cloud.getTempFileURL({
+      fileList: fileIDs,
+      success: function(res) {
+        var urlMap = {};
+        (res.fileList || []).forEach(function(file) {
+          if (file.tempFileURL) urlMap[file.fileID] = file.tempFileURL;
+        });
+        var newImages = content.images.map(function(url) {
+          return urlMap[url] || url;
+        });
+        content.images = newImages;
+        that.setData({ content: content });
+      }
+    });
   },
 
   onNavigateTap() {

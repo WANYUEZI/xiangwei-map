@@ -17,11 +17,11 @@ const shops = [
     title: "阿婆粿条汤",
     coverText: "粿汤",
     tag: "老店 32 年",
-    distance: "1.2km",
     score: "4.8",
     starFills: ["100%", "100%", "100%", "100%", "80%"],
     desc: "清甜骨汤、现切粿条，适合作为清晨第一站。",
     coverClass: "shop-card__photo--gold",
+    images: [],
     sort: 1,
     status: "active"
   },
@@ -31,11 +31,11 @@ const shops = [
     title: "古巷手工面",
     coverText: "手面",
     tag: "非遗手作",
-    distance: "860m",
     score: "4.7",
     starFills: ["100%", "100%", "100%", "100%", "70%"],
     desc: "开放式揉面窗口，适合拍摄短视频和亲子体验。",
     coverClass: "shop-card__photo--green",
+    images: [],
     sort: 2,
     status: "active"
   },
@@ -45,11 +45,11 @@ const shops = [
     title: "鼎了粿老铺",
     coverText: "鼎粿",
     tag: "非遗手作",
-    distance: "1.5km",
     score: "4.6",
     starFills: ["100%", "100%", "100%", "100%", "60%"],
     desc: "传统鼎了粿制作，潮汕特色小吃。",
     coverClass: "shop-card__photo--red",
+    images: [],
     sort: 3,
     status: "active"
   }
@@ -79,6 +79,7 @@ const products = [
       { title: "现场玩法", desc: "支持「开箱验鲜」直播、限时预售和用户晒单返图。", imgLabel: "直播开箱截图", emoji: "📺", color: "#bd5734" }
     ],
     comments: ["真的不涩！比超市买的嫩太多了，煮汤清甜到喝三碗。", "看到带露水的笋就下单了，果然没失望。"],
+    images: [],
     sort: 1,
     status: "active"
   },
@@ -106,6 +107,7 @@ const products = [
     drama: { title: "短剧看点", desc: "围绕'妈妈的菜脯炒饭'拍摄30秒短剧情节。" },
     live: { title: "直播预告", time: "今晚 19:30", desc: "直播展示开袋即食、现炒试吃和礼盒组合推荐。" },
     comments: ["老味道，小时候的味道，一吃就停不下来。", "搭配白粥太香了，家里老人特别喜欢。"],
+    images: [],
     sort: 2,
     status: "active"
   },
@@ -133,6 +135,7 @@ const products = [
     drama: { title: "短剧看点", desc: "围绕'爷爷教孙子做冬菜焖猪肉'拍摄30秒短剧。" },
     live: { title: "直播预告", time: "今晚 19:30", desc: "直播展示开坛香气、现炖试吃和礼盒搭配建议。" },
     comments: ["香味扑鼻，炖肉超级提味！", "送长辈很体面，收到都说好。"],
+    images: [],
     sort: 3,
     status: "active"
   },
@@ -160,6 +163,7 @@ const products = [
     drama: { title: "短剧看点", desc: "围绕'返乡女孩用金桔泡茶给母亲喝'拍摄30秒短剧。" },
     live: { title: "直播预告", time: "今晚 19:30", desc: "直播展示切片泡水、现泡试饮和礼盒搭配。" },
     comments: ["泡水喝很清爽，嗓子不舒服时特别管用。", "包装精致，送朋友很有面子。"],
+    images: [],
     sort: 4,
     status: "active"
   },
@@ -187,6 +191,7 @@ const products = [
     drama: { title: "短剧看点", desc: "围绕'老奶奶用乌榄熬汤给孙子补身体'拍摄30秒短剧。" },
     live: { title: "直播预告", time: "今晚 19:30", desc: "直播展示开罐香气、现煮试吃和搭配建议。" },
     comments: ["煲汤提味神器，一勺就够了。", "小时候的味道，现在终于买到了。"],
+    images: [],
     sort: 5,
     status: "active"
   },
@@ -214,6 +219,7 @@ const products = [
     drama: { title: "短剧看点", desc: "围绕'孩子在庙会上第一次吃糖葱薄饼'拍摄30秒短剧。" },
     live: { title: "直播预告", time: "今晚 19:30", desc: "直播展示糖葱拉丝、薄饼卷制、现烤试吃和礼盒拼单。" },
     comments: ["一口下去全是童年味道，太怀念了！", "包装精美，送人很有仪式感。"],
+    images: [],
     sort: 6,
     status: "active"
   }
@@ -228,6 +234,7 @@ const routes = [
     meta: "蓝田书院 → 凤山寺 → 硕和村古巷",
     stops: ["蓝田书院（朱熹讲学地）", "凤山寺（乾隆年建）", "硕和村古巷漫步"],
     highlight: "适合第一次到访游客",
+    images: [],
     sort: 1,
     status: "active"
   },
@@ -238,6 +245,7 @@ const routes = [
     meta: "五房山竹林 → 英花村墙绘 → 糖葱薄饼手作",
     stops: ["五房山竹林徒步", "英花村创意墙绘打卡", "硕联糖葱薄饼手作体验"],
     highlight: "适合家庭周末体验",
+    images: [],
     sort: 2,
     status: "active"
   },
@@ -248,6 +256,7 @@ const routes = [
     meta: "粿条汤老店 → 仙美村菜脯 → 山货展销",
     stops: ["阿婆粿条汤（清甜骨汤）", "仙美村菜脯传统工艺", "坪埔竹笋/金桔油山货"],
     highlight: "适合吃货深度探访",
+    images: [],
     sort: 3,
     status: "active"
   },
@@ -258,6 +267,7 @@ const routes = [
     meta: "硕联摆猪羊 → 凤社迎老爷 → 英歌巡游",
     stops: ["硕联摆猪羊（省级非遗）", "凤社迎老爷巡游", "英歌舞街头表演"],
     highlight: "2026年正月限定",
+    images: [],
     sort: 4,
     status: "active"
   }
@@ -271,8 +281,8 @@ const facilities = [
     title: "游客服务中心",
     facilityType: "服务",
     type: "服务",
-    distance: "280m",
     desc: "咨询、休息、路线领取",
+    images: [],
     sort: 1,
     status: "active"
   },
@@ -282,9 +292,9 @@ const facilities = [
     title: "古巷停车场",
     facilityType: "停车",
     type: "停车",
-    distance: "430m",
     desc: "约 48 个车位，靠近美食街入口",
     count: "48个",
+    images: [],
     sort: 2,
     status: "active"
   },
@@ -294,9 +304,9 @@ const facilities = [
     title: "东埕充电站",
     facilityType: "充电",
     type: "充电",
-    distance: "620m",
     desc: "8 个快充桩，支持扫码支付",
     count: "8个",
+    images: [],
     sort: 3,
     status: "active"
   },
@@ -306,8 +316,8 @@ const facilities = [
     title: "墙绘广场洗手间",
     facilityType: "洗手间",
     type: "洗手间",
-    distance: "760m",
     desc: "靠近亲子墙绘区",
+    images: [],
     sort: 4,
     status: "active"
   },
@@ -317,22 +327,24 @@ const facilities = [
     title: "村口便民超市",
     facilityType: "超市",
     type: "超市",
-    distance: "520m",
     desc: "饮用水、雨具和简餐补给",
+    images: [],
     sort: 5,
     status: "active"
   }
 ];
 
-// ========== 亲子研学/墙绘数据 ==========
-const activities = [
+// ========== 墙绘活动数据 ==========
+const murals = [
   {
     id: "paint",
     title: "亲子墙绘上色",
     name: "亲子墙绘上色",
+    location: "墙绘广场",
     time: "周六 10:00",
     remain: "剩余 8 位",
-    intro: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。",
+    desc: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。",
+    images: [],
     sort: 1,
     status: "active"
   },
@@ -340,9 +352,11 @@ const activities = [
     id: "study",
     title: "农田沉浸研学",
     name: "农田沉浸研学",
+    location: "五房山农田区",
     time: "周日 14:30",
     remain: "剩余 12 位",
-    intro: "体验农田劳作，了解农耕文化，适合亲子家庭。",
+    desc: "体验农田劳作，了解农耕文化，适合亲子家庭。",
+    images: [],
     sort: 2,
     status: "active"
   },
@@ -350,9 +364,11 @@ const activities = [
     id: "mural-rice-field",
     title: "稻田墙绘",
     name: "稻田墙绘",
+    location: "英花村稻田旁",
     time: "全天开放",
     remain: "不限",
-    intro: "大型稻田主题墙绘，适合拍照打卡，导航可达。",
+    desc: "大型稻田主题墙绘，金色稻浪与墙画融为一体，适合拍照打卡。",
+    images: [],
     sort: 3,
     status: "active"
   },
@@ -360,9 +376,11 @@ const activities = [
     id: "mural-old-lane",
     title: "古厝彩绘巷",
     name: "古厝彩绘巷",
+    location: "硕和村古巷",
     time: "全天开放",
     remain: "不限",
-    intro: "潮汕传统老厝墙绘艺术街区，适合漫步打卡。",
+    desc: "潮汕传统老厝墙绘艺术街区，漫步其中感受传统与现代的碰撞。",
+    images: [],
     sort: 4,
     status: "active"
   },
@@ -370,9 +388,11 @@ const activities = [
     id: "mural-family",
     title: "亲子上色墙",
     name: "亲子上色墙",
+    location: "墙绘广场",
     time: "周末 9:00-17:00",
     remain: "剩余 20 位",
-    intro: "亲子互动墙绘体验区，提供颜料工具，可自由创作。",
+    desc: "亲子互动墙绘体验区，提供颜料工具，可自由创作上色。",
+    images: [],
     sort: 5,
     status: "active"
   }
@@ -384,7 +404,7 @@ const COLLECTIONS = {
   product: 'content_products',
   route: 'content_routes',
   facility: 'content_facilities',
-  activity: 'content_activities'
+  mural: 'content_murals'
 };
 
 exports.main = async (event, context) => {
@@ -401,7 +421,7 @@ exports.main = async (event, context) => {
     results.products = await importCollection(COLLECTIONS.product, products);
     results.routes = await importCollection(COLLECTIONS.route, routes);
     results.facilities = await importCollection(COLLECTIONS.facility, facilities);
-    results.activities = await importCollection(COLLECTIONS.activity, activities);
+    results.murals = await importCollection(COLLECTIONS.mural, murals);
 
     return {
       code: 0,
@@ -478,7 +498,7 @@ function getTypeFromCollection(col) {
     content_products: 'product',
     content_routes: 'route',
     content_facilities: 'facility',
-    content_activities: 'activity'
+    content_murals: 'mural'
   };
   return map[col] || 'unknown';
 }

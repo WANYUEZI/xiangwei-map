@@ -22,7 +22,7 @@
   <view class="point-card" wx:for="{{filteredPoints}}" wx:key="name">
     <view>
       <view class="point-card__name">{{item.name}}</view>
-      <view class="point-card__meta">{{item.type}} · {{item.distance}}</view>
+      <view class="point-card__meta">{{item.type}} · {{item.count}}</view>
       <view class="point-card__desc">{{item.desc}}</view>
     </view>
     <button bindtap="onStartNavigation" data-name="{{item.name}}">导航</button>

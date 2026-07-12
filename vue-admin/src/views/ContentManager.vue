@@ -115,10 +115,6 @@
                 <label>评分</label>
                 <input v-model="formData.score" placeholder="如 4.5">
               </div>
-              <div class="form-group">
-                <label>距离</label>
-                <input v-model="formData.distance" placeholder="如 1.2km">
-              </div>
             </div>
             <div class="form-group">
               <label>详细介绍</label>
@@ -173,33 +169,42 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>距离/数量</label>
-                <input v-model="formData.distance" placeholder="如 500m / 3个">
+                <label>数量</label>
+                <input v-model="formData.count" placeholder="如 3个">
               </div>
             </div>
           </template>
 
-          <template v-if="currentType === 'activity'">
+          <template v-if="currentType === 'mural'">
             <div class="form-grid">
               <div class="form-group">
-                <label>活动时间</label>
-                <input v-model="formData.time" placeholder="如 每周六 9:00">
+                <label>位置</label>
+                <input v-model="formData.location" placeholder="如：英花村稻田旁">
               </div>
               <div class="form-group">
+                <label>活动/开放时间</label>
+                <input v-model="formData.time" placeholder="如：周六 10:00 / 全天开放">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
                 <label>剩余名额</label>
-                <input v-model="formData.remain" placeholder="如 15人">
+                <input v-model="formData.remain" placeholder="如：剩余 8 位（不限留空）">
               </div>
             </div>
             <div class="form-group">
-              <label>活动详情</label>
-              <textarea v-model="formData.summary" placeholder="活动详细介绍..." style="min-height:120px;"></textarea>
+              <label>活动详情/描述</label>
+              <textarea v-model="formData.summary" placeholder="活动详细介绍或墙绘描述..." style="min-height:120px;"></textarea>
             </div>
           </template>
 
           <div class="form-group">
-            <label>图片链接（可选）</label>
-            <input v-model="formData.coverImage" placeholder="https://... 图片URL">
-            <div class="hint">输入图片的完整URL地址</div>
+            <label>图片链接</label>
+            <textarea v-model="imagesText" placeholder="每行一个图片 URL，第一张为封面" style="min-height:80px;"></textarea>
+            <div class="hint">每行输入一个图片 URL，小程序端将显示第一张为封面，详情页轮播所有图片</div>
+            <div class="image-preview-row" v-if="formData.images && formData.images.length">
+              <img v-for="(img, idx) in formData.images" :key="idx" :src="img" class="image-preview-thumb">
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -263,15 +268,15 @@ const stopsText = ref('')
 
 const formData = ref({
   title: '', tag: '', status: 'active', sort: 999,
-  desc: '', score: '', distance: '', summary: '',
+  desc: '', score: '', summary: '',
   label: '', coverSummary: '', duration: '',
   highlight: '', facilityType: '', time: '',
-  remain: '', coverImage: ''
+  images: [], coverImage: ''
 })
 
 const typeLabels = {
   shop: '美食探店', product: '农产品', route: '文旅路线',
-  facility: '便民设施', activity: '研学活动'
+  facility: '便民设施', mural: '墙绘活动'
 }
 
 const typeLabel = computed(() => typeLabels[currentType.value] || '内容')
@@ -295,7 +300,7 @@ function formatTime(ts) {
 
 // 监听 tab 变化
 watch(tab, (val) => {
-  const types = ['shop', 'product', 'route', 'facility', 'activity']
+  const types = ['shop', 'product', 'route', 'facility', 'mural']
   if (types.includes(val)) {
     currentType.value = val
     loadList()
@@ -321,13 +326,20 @@ async function loadList() {
 function resetForm() {
   formData.value = {
     title: '', tag: '', status: 'active', sort: 999,
-    desc: '', score: '', distance: '', summary: '',
+    desc: '', score: '', summary: '',
     label: '', coverSummary: '', duration: '',
     highlight: '', facilityType: '', time: '',
-    remain: '', coverImage: ''
+    remain: '', images: [], coverImage: ''
   }
   stopsText.value = ''
 }
+
+const imagesText = computed({
+  get: () => (formData.value.images || []).join('\n'),
+  set: (val) => {
+    formData.value.images = val.split('\n').map(s => s.trim()).filter(Boolean)
+  }
+})
 
 function openAdd() {
   editing.value = false
@@ -339,7 +351,7 @@ function openAdd() {
 function openEdit(item) {
   editing.value = true
   editingId.value = item._id
-  formData.value = { ...item }
+  formData.value = { ...item, images: item.images || [] }
   if (item.stops && Array.isArray(item.stops)) {
     stopsText.value = item.stops.join('\n')
   }
@@ -406,3 +418,19 @@ async function doDelete() {
   deleting.value = false
 }
 </script>
+
+<style scoped>
+.image-preview-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.image-preview-thumb {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e5e5e5;
+}
+</style>

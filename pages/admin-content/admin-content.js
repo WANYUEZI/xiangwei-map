@@ -1,6 +1,6 @@
 // pages/admin-content/admin-content.js
 // 通用内容管理页面 — 通过 type 参数区分内容类型
-// 支持：shop/product/facility/mural/activity/banner
+// 支持：shop/product/facility/mural/route/banner
 var db = require('../../utils/cloud-db.js');
 
 var TYPE_CONFIG = {
@@ -11,9 +11,9 @@ var TYPE_CONFIG = {
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：阿婆粿条汤' },
       { key: 'tag', label: '标签', type: 'text', placeholder: '如：老店 32 年' },
-      { key: 'distance', label: '距离', type: 'text', placeholder: '如：1.2km' },
       { key: 'score', label: '评分', type: 'text', placeholder: '如：4.8' },
       { key: 'desc', label: '描述', type: 'textarea', placeholder: '简短描述' },
+      { key: 'images', label: '图片', type: 'images', placeholder: '上传图片，第一张为封面' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
@@ -26,6 +26,7 @@ var TYPE_CONFIG = {
       { key: 'label', label: '标签', type: 'text', placeholder: '如：淘宝在售' },
       { key: 'coverSummary', label: '封面简介', type: 'text', placeholder: '一句话简介' },
       { key: 'summary', label: '详细描述', type: 'textarea', placeholder: '产品详细描述' },
+      { key: 'images', label: '图片', type: 'images', placeholder: '上传图片，第一张为封面' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
@@ -36,33 +37,35 @@ var TYPE_CONFIG = {
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：古巷停车场' },
       { key: 'type', label: '类型', type: 'select', options: ['服务', '停车', '充电', '洗手间', '超市'] },
-      { key: 'distance', label: '距离', type: 'text', placeholder: '如：430m' },
       { key: 'count', label: '数量', type: 'text', placeholder: '如：48个' },
       { key: 'desc', label: '描述', type: 'text', placeholder: '简短描述' },
+      { key: 'images', label: '图片', type: 'images', placeholder: '上传图片，第一张为封面' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
   mural: {
-    title: '墙绘管理',
+    title: '墙绘活动',
     icon: '🎨',
     collection: 'content_murals',
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：稻田墙绘' },
       { key: 'location', label: '位置', type: 'text', placeholder: '如：英花村稻田旁' },
-      { key: 'time', label: '开放时间', type: 'text', placeholder: '如：全天开放' },
-      { key: 'desc', label: '描述', type: 'textarea', placeholder: '墙绘描述' },
+      { key: 'time', label: '活动/开放时间', type: 'text', placeholder: '如：周六 10:00 / 全天开放' },
+      { key: 'remain', label: '剩余名额', type: 'text', placeholder: '如：剩余 8 位（不限名额留空）' },
+      { key: 'desc', label: '描述/介绍', type: 'textarea', placeholder: '墙绘或活动描述' },
+      { key: 'images', label: '图片', type: 'images', placeholder: '上传图片，第一张为封面' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
-  activity: {
-    title: '游玩活动',
-    icon: '🎯',
-    collection: 'content_activities',
+  route: {
+    title: '游玩路线',
+    icon: '🗺️',
+    collection: 'content_routes',
     fields: [
-      { key: 'title', label: '活动名称', type: 'text', required: true, placeholder: '如：亲子墙绘上色' },
-      { key: 'time', label: '活动时间', type: 'text', placeholder: '如：周六 10:00' },
-      { key: 'remain', label: '剩余名额', type: 'text', placeholder: '如：剩余 8 位' },
-      { key: 'intro', label: '活动介绍', type: 'textarea', placeholder: '活动详细描述' },
+      { key: 'title', label: '路线名称', type: 'text', required: true, placeholder: '如：半日人文古迹游' },
+      { key: 'duration', label: '时长', type: 'text', placeholder: '如：3.5小时' },
+      { key: 'meta', label: '途经点概述', type: 'text', placeholder: '如：蓝田书院 → 凤山寺 → 硕和村古巷' },
+      { key: 'desc', label: '路线亮点', type: 'textarea', placeholder: '路线特色/亮点描述' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
@@ -133,6 +136,8 @@ Page({
     this.data.config.fields.forEach(function (f) {
       if (f.type === 'select') {
         form[f.key] = f.options[0];
+      } else if (f.type === 'images') {
+        form[f.key] = [];
       } else {
         form[f.key] = '';
       }
@@ -153,7 +158,11 @@ Page({
 
     var form = {};
     this.data.config.fields.forEach(function (f) {
-      form[f.key] = item[f.key] !== undefined ? item[f.key] : '';
+      if (f.type === 'images') {
+        form[f.key] = item[f.key] && item[f.key].length ? item[f.key] : [];
+      } else {
+        form[f.key] = item[f.key] !== undefined ? item[f.key] : '';
+      }
     });
     form.status = item.status || 'active';
 
@@ -186,7 +195,7 @@ Page({
     this.setData({ 'form.status': status });
   },
 
-  // ========== 图片上传 ==========
+  // ========== 图片上传（单图兼容 + 多图）==========
 
   onChooseImage: function (e) {
     var that = this;
@@ -201,7 +210,7 @@ Page({
         var tempFilePath = res.tempFiles[0].tempFilePath;
         that.setData({ uploading: true });
         wx.showLoading({ title: '上传中...' });
-        db.uploadImage(tempFilePath, 'banners').then(function (fileID) {
+        db.uploadImage(tempFilePath, 'content').then(function (fileID) {
           wx.hideLoading();
           that.setData({ ['form.' + key]: fileID, uploading: false });
         }).catch(function () {
@@ -211,6 +220,46 @@ Page({
         });
       }
     });
+  },
+
+  onChooseImages: function (e) {
+    var that = this;
+    var key = e.currentTarget.dataset.key;
+    if (this.data.uploading) return;
+
+    var current = this.data.form[key] || [];
+    var remain = 9 - current.length;
+    if (remain <= 0) {
+      wx.showToast({ title: '最多上传 9 张图片', icon: 'none' });
+      return;
+    }
+
+    wx.chooseMedia({
+      count: remain,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: function (res) {
+        var paths = res.tempFiles.map(function (f) { return f.tempFilePath; });
+        that.setData({ uploading: true });
+        wx.showLoading({ title: '上传中...' });
+        db.uploadImages(paths, 'content').then(function (fileIDs) {
+          wx.hideLoading();
+          that.setData({ ['form.' + key]: current.concat(fileIDs), uploading: false });
+        }).catch(function () {
+          wx.hideLoading();
+          that.setData({ uploading: false });
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        });
+      }
+    });
+  },
+
+  onRemoveImage: function (e) {
+    var key = e.currentTarget.dataset.key;
+    var index = parseInt(e.currentTarget.dataset.index);
+    var list = this.data.form[key] || [];
+    list.splice(index, 1);
+    this.setData({ ['form.' + key]: list });
   },
 
   onCloseModal: function () {
