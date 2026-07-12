@@ -88,6 +88,8 @@ Page({
     this.loadList();
   },
 
+  noop: function () {},
+
   loadList: function () {
     this.setData({ loading: true });
     var that = this;
