@@ -80,24 +80,34 @@ Page({
 
   fetchLiveEvent() {
     const now = new Date();
+    // 查询所有启用的直播（不在数据库层做 endTime 过滤，避免时区不一致）
     db.query('live_events', {
       where: {
-        enabled: true,
-        endTime: db._.gt(now.toISOString())
+        enabled: true
       },
       orderBy: 'liveTime asc',
-      limit: 10
+      limit: 20
     }).then(list => {
       if (!list || list.length === 0) {
         this.setData({ liveEvent: null, liveStatus: 'none' });
         return;
       }
-      const liveNow = list.find(item => {
+      // 客户端过滤：只保留未结束的直播
+      var validList = list.filter(function(item) {
+        if (!item.endTime) return true;
+        var end = new Date(item.endTime);
+        return end > now;
+      });
+      if (validList.length === 0) {
+        this.setData({ liveEvent: null, liveStatus: 'none' });
+        return;
+      }
+      const liveNow = validList.find(item => {
         const start = new Date(item.liveTime);
         const end = new Date(item.endTime);
         return start <= now && now <= end;
       });
-      const upcoming = list.find(item => {
+      const upcoming = validList.find(item => {
         const start = new Date(item.liveTime);
         return start > now;
       });
