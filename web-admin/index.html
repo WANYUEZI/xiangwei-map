@@ -159,6 +159,24 @@ tr:hover { background:var(--bg); }
 .spinner { display:inline-block; width:24px; height:24px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
 
+/* ===== Survey Editor ===== */
+.q-item { background:var(--bg); border-radius:var(--radius-sm); padding:16px; margin-bottom:12px; border:1px solid var(--border); }
+.q-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.q-num { font-weight:600; color:var(--primary); font-size:13px; }
+.q-type { background:#fff; border:1px solid var(--border); color:var(--text); border-radius:4px; padding:4px 8px; font-size:12px; }
+.q-input { width:100%; background:#fff; border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 12px; color:var(--text); font-size:14px; margin-bottom:8px; font-family:inherit; }
+.q-input:focus { outline:none; border-color:var(--primary); }
+.q-option-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.q-option-input { flex:1; background:#fff; border:1px solid var(--border); border-radius:4px; padding:6px 12px; color:var(--text); font-size:13px; font-family:inherit; }
+.q-option-input:focus { outline:none; border-color:var(--primary); }
+.q-del { color:var(--danger); cursor:pointer; font-size:18px; padding:4px 8px; }
+
+/* ===== Survey Stats Bars ===== */
+.bar-row { margin-bottom:12px; }
+.bar-label { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+.bar-bg { height:12px; background:var(--bg); border-radius:6px; overflow:hidden; }
+.bar-fill { height:100%; background:var(--primary); border-radius:6px; transition:width .3s; }
+
 /* ===== Search ===== */
 .search-bar { display:flex; gap:8px; margin-bottom:12px; align-items:center; }
 .search-bar input { padding:8px 12px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:13px; width:240px; }
@@ -213,6 +231,7 @@ tr:hover { background:var(--bg); }
       <div class="nav-item" data-page="bookings" onclick="switchPage('bookings')">📅 预约管理</div>
       <div class="nav-item" data-page="reviews" onclick="switchPage('reviews')">💬 评价管理</div>
       <div class="nav-item" data-page="feedback" onclick="switchPage('feedback')">📨 反馈管理</div>
+      <div class="nav-item" data-page="surveys" onclick="switchPage('surveys')">📋 问卷管理</div>
       <div class="nav-item" data-page="buyList" onclick="switchPage('buyList')">🛒 购买记录</div>
       <div class="nav-section">系统</div>
       <div class="nav-item" data-page="settings" onclick="switchPage('settings')">⚙️ 设置</div>
@@ -387,7 +406,7 @@ function switchPage(page) {
   document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
   const navEl = document.querySelector('.nav-item[data-page="' + page + '"]');
   if (navEl) navEl.classList.add('active');
-  const titles = { dashboard:'统计概览', content:'内容管理', bookings:'预约管理', reviews:'评价管理', feedback:'反馈管理', buyList:'购买记录', settings:'设置' };
+  const titles = { dashboard:'统计概览', content:'内容管理', bookings:'预约管理', reviews:'评价管理', feedback:'反馈管理', surveys:'问卷管理', buyList:'购买记录', settings:'设置' };
   document.getElementById('pageTitle').textContent = titles[page] || page;
 
   const area = document.getElementById('contentArea');
@@ -399,6 +418,7 @@ function switchPage(page) {
     case 'bookings': renderBookings(); break;
     case 'reviews': renderReviews(); break;
     case 'feedback': renderFeedback(); break;
+    case 'surveys': renderSurveys(); break;
     case 'buyList': renderBuyList(); break;
     case 'settings': renderSettings(); break;
   }
@@ -424,6 +444,8 @@ async function renderDashboard() {
       { icon:'⏳', bg:'#fff8e1', val:d.dataStats.pendingBookings, label:'待确认预约' },
       { icon:'💬', bg:'#fff3e0', val:d.dataStats.reviews, label:'用户评价' },
       { icon:'📨', bg:'#e3f2fd', val:d.dataStats.feedback, label:'用户反馈' },
+      { icon:'📋', bg:'#e8f5e9', val:d.dataStats.surveys || 0, label:'问卷总数' },
+      { icon:'📝', bg:'#fff3e0', val:d.dataStats.surveyResponses || 0, label:'问卷回答' },
       { icon:'🛒', bg:'#f3e5f5', val:d.dataStats.buyList, label:'购买记录' }
     ];
 
@@ -454,6 +476,7 @@ async function renderDashboard() {
           <button class="btn btn-outline" onclick="switchPage('bookings')">查看预约</button>
           <button class="btn btn-outline" onclick="switchPage('reviews')">查看评价</button>
           <button class="btn btn-outline" onclick="switchPage('feedback')">处理反馈</button>
+          <button class="btn btn-outline" onclick="switchPage('surveys')">问卷管理</button>
         </div>
       </div>
     `;
@@ -933,6 +956,253 @@ async function saveFeedback(id) {
   } catch (err) { toast('保存失败: ' + err.message, 'error'); }
 }
 
+// ==================== Survey Management ====================
+let surveyQCounter = 0;
+
+async function renderSurveys() {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h3>问卷管理</h3>
+        <button class="btn btn-primary" onclick="showSurveyEditor()">+ 新建问卷</button>
+      </div>
+      <div id="surveyList"><div class="loading"><div class="spinner"></div></div></div>
+    </div>
+  `;
+  try {
+    const res = await callAPI('surveyList');
+    if (res.code !== 0) {
+      document.getElementById('surveyList').innerHTML = '<p class="text-muted">' + (res.msg || '加载失败') + '</p>';
+      return;
+    }
+    const list = res.data || [];
+    if (list.length === 0) {
+      document.getElementById('surveyList').innerHTML = '<div class="table-empty">暂无问卷，点击右上角"+ 新建问卷"按钮创建</div>';
+      return;
+    }
+    document.getElementById('surveyList').innerHTML = list.map(item => {
+      const badge = item.status === 'published' ? 'badge-success' : item.status === 'closed' ? 'badge-danger' : 'badge-default';
+      const badgeText = item.status === 'published' ? '已发布' : item.status === 'closed' ? '已关闭' : '草稿';
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-size:15px;font-weight:600;margin-bottom:4px">${item.title || '未命名问卷'}</div>
+            <div style="font-size:13px;color:var(--text-light)">
+              ${item.questionCount || 0} 题 · 回收 ${item.responseCount || 0} 份 · 
+              <span class="badge ${badge}">${badgeText}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            ${item.status !== 'published' ? `<button class="btn btn-success btn-sm" onclick="surveyToggle('${item._id}','published')">发布</button>` : ''}
+            ${item.status === 'published' ? `<button class="btn btn-outline btn-sm" onclick="surveyToggle('${item._id}','closed')">关闭</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="showSurveyStats('${item._id}')">统计</button>
+            <button class="btn btn-outline btn-sm" onclick="showSurveyEditor('${item._id}')">编辑</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmSurveyDelete('${item._id}','${(item.title||'').replace(/'/g,'')}')">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    document.getElementById('surveyList').innerHTML = '<p style="color:var(--danger)">加载失败: ' + err.message + '</p>';
+  }
+}
+
+async function surveyToggle(id, status) {
+  const msg = status === 'published' ? '确认发布此问卷？发布后用户端可填写。' : '确认关闭此问卷？关闭后用户端将不可填写。';
+  showConfirm(status === 'published' ? '发布问卷' : '关闭问卷', msg, async () => {
+    try {
+      const res = await callAPI('surveyToggle', { id, status });
+      if (res.code === 0) { toast(res.msg || '操作成功', 'success'); renderSurveys(); }
+      else { toast(res.msg || '操作失败', 'error'); }
+    } catch (err) { toast('操作失败: ' + err.message, 'error'); }
+  }, status === 'published' ? '📤' : '🔒', status === 'published' ? '确认发布' : '确认关闭');
+}
+
+function confirmSurveyDelete(id, title) {
+  showConfirm('删除问卷', '确定要删除「' + title + '」吗？\n已收集的回答也会一并删除，此操作不可恢复。', async () => {
+    try {
+      const res = await callAPI('surveyDelete', { id });
+      if (res.code === 0) { toast('删除成功', 'success'); renderSurveys(); }
+      else { toast(res.msg || '删除失败', 'error'); }
+    } catch (err) { toast('删除失败: ' + err.message, 'error'); }
+  }, '🗑️', '确定删除');
+}
+
+function showSurveyEditor(id) {
+  const area = document.getElementById('contentArea');
+  const isEdit = !!id;
+  area.innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <h3>${isEdit ? '编辑问卷' : '新建问卷'}</h3>
+        <button class="btn btn-outline" onclick="switchPage('surveys')">返回列表</button>
+      </div>
+      <div class="form-group">
+        <label>问卷标题 *</label>
+        <input id="qTitle" placeholder="如：用户体验调查">
+      </div>
+      <div class="form-group">
+        <label>问卷描述</label>
+        <input id="qDesc" placeholder="选填，给用户的说明文字">
+      </div>
+      <div style="margin:20px 0 10px;font-size:14px;font-weight:600">问题列表</div>
+      <div id="qList"></div>
+      <button class="btn btn-outline" onclick="addQuestion()">+ 添加问题</button>
+      <div style="margin-top:24px">
+        <button class="btn btn-primary" onclick="saveSurvey('${id||''}')">保存问卷</button>
+        <button class="btn btn-outline" onclick="switchPage('surveys')" style="margin-left:8px">取消</button>
+      </div>
+    </div>
+  `;
+  surveyQCounter = 0;
+
+  if (isEdit) {
+    callAPI('surveyDetail', { id }).then(res => {
+      if (res.code === 0 && res.data) {
+        document.getElementById('qTitle').value = res.data.title || '';
+        document.getElementById('qDesc').value = res.data.description || '';
+        (res.data.questions || []).forEach(q => addQuestion(q));
+      }
+    });
+  } else {
+    addQuestion({ type: 'single', title: '', options: ['', ''], required: true });
+  }
+}
+
+function addQuestion(existing) {
+  const q = existing || { type: 'single', title: '', options: ['', ''], required: true };
+  surveyQCounter++;
+  const idx = surveyQCounter;
+  const div = document.createElement('div');
+  div.className = 'q-item';
+  div.id = 'qitem_' + idx;
+  div.innerHTML =
+    '<div class="q-header">' +
+    '<span class="q-num">问题 ' + idx + '</span>' +
+    '<select class="q-type" onchange="changeQType(' + idx + ', this.value)">' +
+    '<option value="single"' + (q.type === 'single' ? ' selected' : '') + '>单选题</option>' +
+    '<option value="multiple"' + (q.type === 'multiple' ? ' selected' : '') + '>多选题</option>' +
+    '<option value="text"' + (q.type === 'text' ? ' selected' : '') + '>文本题</option>' +
+    '</select>' +
+    '<label style="font-size:12px;color:var(--text-light);margin-left:auto;display:flex;align-items:center;gap:4px"><input type="checkbox" ' + (q.required ? 'checked' : '') + ' /> 必答</label>' +
+    '<span class="q-del" onclick="document.getElementById(\'qitem_' + idx + '\').remove()">×</span>' +
+    '</div>' +
+    '<input class="q-input" placeholder="输入问题标题" value="' + (q.title || '').replace(/"/g, '&quot;') + '" />' +
+    '<div id="qopts_' + idx + '"></div>';
+  document.getElementById('qList').appendChild(div);
+  if (q.type !== 'text' && q.options) {
+    q.options.forEach(opt => addOption(idx, opt));
+  }
+}
+
+function changeQType(idx, type) {
+  const optsDiv = document.getElementById('qopts_' + idx);
+  optsDiv.innerHTML = '';
+  if (type === 'single' || type === 'multiple') {
+    addOption(idx, '');
+    addOption(idx, '');
+  }
+}
+
+function addOption(idx, val) {
+  const div = document.createElement('div');
+  div.className = 'q-option-row';
+  div.innerHTML = '<input class="q-option-input" placeholder="选项内容" value="' + (val || '').replace(/"/g, '&quot;') + '" />' +
+    '<span class="q-del" onclick="this.parentElement.remove()">×</span>' +
+    '<button class="btn btn-outline btn-sm" onclick="addOption(' + idx + ',\'\')" style="margin-left:4px">+</button>';
+  document.getElementById('qopts_' + idx).appendChild(div);
+}
+
+async function saveSurvey(id) {
+  const title = document.getElementById('qTitle').value.trim();
+  if (!title) { toast('请输入问卷标题', 'error'); return; }
+  const desc = document.getElementById('qDesc').value.trim();
+  const questions = [];
+  const items = document.querySelectorAll('#qList .q-item');
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const type = item.querySelector('.q-type').value;
+    const qTitle = item.querySelector('.q-input').value.trim();
+    if (!qTitle) { toast('问题 ' + (i + 1) + ' 缺少标题', 'error'); return; }
+    const q = { id: 'q' + Date.now() + i, type, title: qTitle };
+    const reqEl = item.querySelector('input[type=checkbox]');
+    q.required = reqEl ? reqEl.checked : true;
+    if (type !== 'text') {
+      const optInputs = item.querySelectorAll('.q-option-input');
+      const opts = [];
+      optInputs.forEach(inp => { if (inp.value.trim()) opts.push(inp.value.trim()); });
+      if (opts.length < 2) { toast('问题 ' + (i + 1) + ' 至少需要2个选项', 'error'); return; }
+      q.options = opts;
+    }
+    questions.push(q);
+  }
+  if (questions.length === 0) { toast('至少需要一个问题', 'error'); return; }
+
+  const data = { title, description: desc, questions };
+  try {
+    const action = id ? 'surveyUpdate' : 'surveyCreate';
+    const params = { data };
+    if (id) params.id = id;
+    const res = await callAPI(action, params);
+    if (res.code === 0) {
+      toast(res.msg || '保存成功', 'success');
+      switchPage('surveys');
+    } else {
+      toast(res.msg || '保存失败', 'error');
+    }
+  } catch (err) {
+    toast('保存失败: ' + err.message, 'error');
+  }
+}
+
+async function showSurveyStats(id) {
+  const area = document.getElementById('contentArea');
+  area.innerHTML = '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">加载统计中...</p></div>';
+  try {
+    const res = await callAPI('surveyStats', { id });
+    if (res.code !== 0) {
+      area.innerHTML = '<div class="card"><p class="text-muted">' + (res.msg || '加载失败') + '</p></div>';
+      return;
+    }
+    const d = res.data;
+    let html = `
+      <div class="card">
+        <div class="card-header">
+          <h3>${d.survey.title} - 统计</h3>
+          <button class="btn btn-outline" onclick="switchPage('surveys')">返回列表</button>
+        </div>
+        <p class="text-muted">共 ${d.stats.length} 题 · 回收 ${d.total} 份回答</p>
+      </div>
+    `;
+    d.stats.forEach((stat, i) => {
+      const typeLabel = stat.type === 'single' ? '单选' : stat.type === 'multiple' ? '多选' : '文本';
+      html += `<div class="card"><div class="card-header"><h3>Q${i+1} ${stat.title} <span class="badge badge-info" style="margin-left:8px">${typeLabel}</span></h3></div>`;
+      if (stat.options) {
+        stat.options.forEach(opt => {
+          html += `<div class="bar-row">
+            <div class="bar-label"><span>${opt.label}</span><span>${opt.count} 票 · ${opt.percent}%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${opt.percent}%"></div></div>
+          </div>`;
+        });
+      }
+      if (stat.texts && stat.texts.length > 0) {
+        stat.texts.forEach(t => {
+          html += `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:13px;color:var(--primary);font-weight:500">${t.nickName || '匿名用户'}</span>
+            <span style="font-size:12px;color:var(--text-light);margin-left:8px">${formatTime(t.submitTime)}</span>
+            <div style="font-size:14px;margin-top:4px">${t.text}</div>
+          </div>`;
+        });
+      }
+      html += `</div>`;
+    });
+    area.innerHTML = html;
+  } catch (err) {
+    area.innerHTML = '<div class="card"><p style="color:var(--danger)">加载失败: ' + err.message + '</p></div>';
+  }
+}
+
 // ==================== Buy List ====================
 async function renderBuyList() {
   const area = document.getElementById('contentArea');
@@ -992,6 +1262,7 @@ function renderSettings() {
         <p>✅ <strong>预约管理</strong>：查看用户预约，修改预约状态（待确认/已确认/已取消/已完成）</p>
         <p>✅ <strong>评价管理</strong>：查看用户评价，可删除不当评价</p>
         <p>✅ <strong>反馈管理</strong>：查看用户反馈，回复并更新处理状态</p>
+        <p>✅ <strong>问卷管理</strong>：创建/编辑/发布问卷，查看统计图表和文本回答</p>
         <p>✅ <strong>购买记录</strong>：查看用户购买意愿清单</p>
       </div>
     </div>

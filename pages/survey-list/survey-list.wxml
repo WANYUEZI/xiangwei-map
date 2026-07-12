@@ -5,27 +5,40 @@
     <text class="header-desc">您的反馈让乡味地图变得更好</text>
   </view>
 
-  <view class="loading" wx:if="{{loading}}">
-    <text class="loading-text">加载中...</text>
-  </view>
-
-  <view class="empty" wx:if="{{!loading && list.length === 0}}">
-    <text class="empty-icon">📋</text>
-    <text class="empty-title">暂无问卷</text>
-    <text class="empty-desc">目前没有进行中的问卷</text>
-  </view>
-
-  <view class="list" wx:if="{{!loading && list.length > 0}}">
-    <view class="item" wx:for="{{list}}" wx:key="_id" bindtap="onSurveyTap" data-id="{{item._id}}">
-      <view class="item-top">
-        <text class="item-title">{{item.title}}</text>
-        <view class="item-badge" wx:if="{{answeredIds.indexOf(item._id) >= 0}}">已填写</view>
-      </view>
-      <text class="item-desc" wx:if="{{item.description}}">{{item.description}}</text>
-      <view class="item-meta">
-        <text class="item-meta-text">{{item.questionCount}} 题</text>
-        <text class="item-meta-text">{{item.updateTimeStr}}</text>
-      </view>
+  <!-- 未登录提示 -->
+  <view class="login-tip" wx:if="{{!isLoggedIn}}">
+    <view class="login-tip-icon">🔒</view>
+    <text class="login-tip-title">登录后参与问卷</text>
+    <text class="login-tip-desc">填写问卷需要先登录，您的回答将关联到您的账户</text>
+    <view class="login-tip-btn" bindtap="onLoginTap">
+      <text>前往登录</text>
     </view>
   </view>
+
+  <!-- 已登录：问卷列表 -->
+  <block wx:if="{{isLoggedIn}}">
+    <view class="loading" wx:if="{{loading}}">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && list.length === 0}}">
+      <text class="empty-icon">📋</text>
+      <text class="empty-title">暂无问卷</text>
+      <text class="empty-desc">目前没有进行中的问卷</text>
+    </view>
+
+    <view class="list" wx:if="{{!loading && list.length > 0}}">
+      <view class="item" wx:for="{{list}}" wx:key="_id" bindtap="onSurveyTap" data-id="{{item._id}}">
+        <view class="item-top">
+          <text class="item-title">{{item.title}}</text>
+          <view class="item-badge" wx:if="{{answeredIds.indexOf(item._id) >= 0}}">已填写</view>
+        </view>
+        <text class="item-desc" wx:if="{{item.description}}">{{item.description}}</text>
+        <view class="item-meta">
+          <text class="item-meta-text">{{item.questionCount}} 题</text>
+          <text class="item-meta-text">{{item.updateTimeStr}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
 </view>

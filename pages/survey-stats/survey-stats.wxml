@@ -36,14 +36,19 @@
         </view>
       </block>
 
-      <!-- 文本回答 -->
+      <!-- 文本回答（带填写者信息）-->
       <block wx:if="{{stat.type === 'text'}}">
         <view class="text-empty" wx:if="{{stat.texts.length === 0}}">
           <text>暂无文本回答</text>
         </view>
-        <view class="text-answer" wx:for="{{stat.texts}}" wx:key="*this" wx:for-item="txt" wx:for-index="tIndex">
-          <text class="text-answer-num">#{{tIndex + 1}}</text>
-          <text class="text-answer-content">{{txt}}</text>
+        <view class="text-answer" wx:for="{{stat.texts}}" wx:key="text" wx:for-item="item" wx:for-index="tIndex">
+          <view class="text-answer-header">
+            <image wx:if="{{item.avatarUrl}}" class="text-answer-avatar" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <text wx:else class="text-answer-avatar-placeholder">{{item.nickName[0]}}</text>
+            <text class="text-answer-nickName">{{item.nickName}}</text>
+            <text class="text-answer-time">{{item.submitTime}}</text>
+          </view>
+          <text class="text-answer-content">{{item.text}}</text>
         </view>
       </block>
     </view>

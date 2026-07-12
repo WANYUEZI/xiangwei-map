@@ -6,10 +6,40 @@ Page({
     list: [],
     loading: true,
     answeredIds: [],  // 已填写的问卷ID
+    isLoggedIn: false,
+    userInfo: null,
   },
 
   onShow() {
-    this.loadList();
+    this.checkLogin();
+    if (this.data.isLoggedIn) {
+      this.loadList();
+    }
+  },
+
+  checkLogin() {
+    const loginState = wx.getStorageSync('loginState');
+    if (loginState) {
+      this.setData({
+        isLoggedIn: true,
+        userInfo: {
+          nickName: loginState.nickName || '乡味游客',
+          avatarUrl: loginState.avatarUrl || ''
+        },
+        loading: false
+      });
+    } else {
+      this.setData({
+        isLoggedIn: false,
+        list: [],
+        loading: false
+      });
+    }
+  },
+
+  // 跳转到「我的」页面登录
+  onLoginTap() {
+    wx.switchTab({ url: '/pages/profile/profile' });
   },
 
   loadList() {

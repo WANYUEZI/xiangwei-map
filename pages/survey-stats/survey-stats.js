@@ -64,15 +64,27 @@ Page({
           percent: responses.length > 0 ? Math.round(counts[opt] / responses.length * 100) : 0
         }));
       } else {
-        // 文本题：收集所有回答
+        // 文本题：收集所有回答（带填写者昵称）
         result.texts = responses.map(resp => {
           const ans = resp.answers.find(a => a.questionId === q.id);
-          return ans ? (ans.value || '') : '';
-        }).filter(t => t.trim());
+          return {
+            text: ans ? (ans.value || '') : '',
+            nickName: resp.nickName || '匿名用户',
+            avatarUrl: resp.avatarUrl || '',
+            submitTime: this.formatTime(resp.submitTime)
+          };
+        }).filter(item => item.text.trim());
       }
 
       return result;
     });
+  },
+
+  formatTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const pad = n => n.toString().padStart(2, '0');
+    return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   },
 
   onShareAppMessage() {

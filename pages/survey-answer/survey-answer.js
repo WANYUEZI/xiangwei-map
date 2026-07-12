@@ -11,6 +11,28 @@ Page({
   },
 
   onLoad(options) {
+    // 检查登录状态
+    const loginState = wx.getStorageSync('loginState');
+    if (!loginState) {
+      wx.showModal({
+        title: '需要登录',
+        content: '填写问卷需要先登录，是否前往登录？',
+        confirmText: '去登录',
+        cancelText: '返回',
+        success: (res) => {
+          if (res.confirm) {
+            wx.switchTab({ url: '/pages/profile/profile' });
+          } else {
+            wx.navigateBack();
+          }
+        }
+      });
+      this.setData({ loading: false });
+      return;
+    }
+    // 缓存登录信息，提交时用
+    this.loginState = loginState;
+
     if (options.id) {
       this.setData({ surveyId: options.id });
       this.loadSurvey();
@@ -106,11 +128,18 @@ Page({
       value: answers[q.id]
     }));
 
+    // 从登录态获取用户信息
+    const loginState = this.loginState || {};
+
     db.add('survey_responses', {
       surveyId: this.data.surveyId,
       surveyTitle: survey.title,
       answers: answerList,
-      submitTime: new Date()
+      submitTime: new Date(),
+      // 填写者信息
+      nickName: loginState.nickName || '乡味游客',
+      avatarUrl: loginState.avatarUrl || '',
+      isAdmin: loginState.isAdmin || false
     }).then(() => {
       wx.hideLoading();
       this.setData({ submitting: false });
