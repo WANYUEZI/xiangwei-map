@@ -1,9 +1,8 @@
 // pages/admin-content/admin-content.js
 // 通用内容管理页面 — 通过 type 参数区分内容类型
-// 支持：shop(美食探店) / product(农产品) / facility(便民服务) / mural(墙绘管理)
+// 支持：shop/product/facility/mural/activity/banner
 var db = require('../../utils/cloud-db.js');
 
-// 内容类型配置
 var TYPE_CONFIG = {
   shop: {
     title: '美食探店',
@@ -54,6 +53,30 @@ var TYPE_CONFIG = {
       { key: 'desc', label: '描述', type: 'textarea', placeholder: '墙绘描述' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
+  },
+  activity: {
+    title: '游玩活动',
+    icon: '🎯',
+    collection: 'content_activities',
+    fields: [
+      { key: 'title', label: '活动名称', type: 'text', required: true, placeholder: '如：亲子墙绘上色' },
+      { key: 'time', label: '活动时间', type: 'text', placeholder: '如：周六 10:00' },
+      { key: 'remain', label: '剩余名额', type: 'text', placeholder: '如：剩余 8 位' },
+      { key: 'intro', label: '活动介绍', type: 'textarea', placeholder: '活动详细描述' },
+      { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
+    ]
+  },
+  banner: {
+    title: '轮播图',
+    icon: '🖼️',
+    collection: 'content_banners',
+    fields: [
+      { key: 'title', label: '标题', type: 'text', required: true, placeholder: '如：阿婆粿条汤' },
+      { key: 'image', label: '图片', type: 'image', required: true, placeholder: '上传轮播图图片' },
+      { key: 'linkType', label: '跳转类型', type: 'select', options: ['shop', 'product', 'none'] },
+      { key: 'linkId', label: '跳转目标ID', type: 'text', placeholder: '如：shop-guotiao（跳转类型为none时留空）' },
+      { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
+    ]
   }
 };
 
@@ -71,7 +94,8 @@ Page({
     showModal: false,
     editingId: null,
     form: {},
-    modalTitle: '新增'
+    modalTitle: '新增',
+    uploading: false
   },
 
   onLoad: function (options) {
@@ -95,7 +119,6 @@ Page({
     var that = this;
     var collection = this.data.config.collection;
 
-    // 直接用 db.query 读取（不依赖云函数，速度更快更可靠）
     db.query(collection, { orderBy: 'sort asc' }).then(function (list) {
       that.setData({ list: list || [], loading: false });
     }).catch(function () {
@@ -110,8 +133,6 @@ Page({
     this.data.config.fields.forEach(function (f) {
       if (f.type === 'select') {
         form[f.key] = f.options[0];
-      } else if (f.type === 'number') {
-        form[f.key] = '';
       } else {
         form[f.key] = '';
       }
@@ -132,7 +153,7 @@ Page({
 
     var form = {};
     this.data.config.fields.forEach(function (f) {
-      form[f.key] = item[f.key] !== undefined ? String(item[f.key]) : '';
+      form[f.key] = item[f.key] !== undefined ? item[f.key] : '';
     });
     form.status = item.status || 'active';
 
@@ -165,6 +186,33 @@ Page({
     this.setData({ 'form.status': status });
   },
 
+  // ========== 图片上传 ==========
+
+  onChooseImage: function (e) {
+    var that = this;
+    var key = e.currentTarget.dataset.key;
+    if (this.data.uploading) return;
+
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: function (res) {
+        var tempFilePath = res.tempFiles[0].tempFilePath;
+        that.setData({ uploading: true });
+        wx.showLoading({ title: '上传中...' });
+        db.uploadImage(tempFilePath, 'banners').then(function (fileID) {
+          wx.hideLoading();
+          that.setData({ ['form.' + key]: fileID, uploading: false });
+        }).catch(function () {
+          wx.hideLoading();
+          that.setData({ uploading: false });
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        });
+      }
+    });
+  },
+
   onCloseModal: function () {
     this.setData({ showModal: false });
   },
@@ -174,7 +222,6 @@ Page({
     var config = this.data.config;
     var form = this.data.form;
 
-    // 校验必填
     for (var i = 0; i < config.fields.length; i++) {
       var f = config.fields[i];
       if (f.required && !form[f.key]) {
@@ -183,7 +230,6 @@ Page({
       }
     }
 
-    // 构建数据
     var data = {};
     config.fields.forEach(function (f) {
       if (form[f.key] !== undefined && form[f.key] !== '') {
@@ -200,16 +246,9 @@ Page({
     var password = getAdminPassword();
 
     if (that.data.editingId) {
-      // 更新
       wx.cloud.callFunction({
         name: 'adminWeb',
-        data: {
-          action: 'update',
-          type: that.data.contentType,
-          id: that.data.editingId,
-          adminPassword: password,
-          data: data
-        },
+        data: { action: 'update', type: that.data.contentType, id: that.data.editingId, adminPassword: password, data: data },
         success: function (res) {
           wx.hideLoading();
           if (res.result && res.result.code === 0) {
@@ -226,15 +265,9 @@ Page({
         }
       });
     } else {
-      // 新增
       wx.cloud.callFunction({
         name: 'adminWeb',
-        data: {
-          action: 'add',
-          type: that.data.contentType,
-          adminPassword: password,
-          data: data
-        },
+        data: { action: 'add', type: that.data.contentType, adminPassword: password, data: data },
         success: function (res) {
           wx.hideLoading();
           if (res.result && res.result.code === 0) {
@@ -269,12 +302,7 @@ Page({
           var password = getAdminPassword();
           wx.cloud.callFunction({
             name: 'adminWeb',
-            data: {
-              action: 'delete',
-              type: that.data.contentType,
-              id: id,
-              adminPassword: password
-            },
+            data: { action: 'delete', type: that.data.contentType, id: id, adminPassword: password },
             success: function (res) {
               wx.hideLoading();
               if (res.result && res.result.code === 0) {
@@ -307,13 +335,7 @@ Page({
 
     wx.cloud.callFunction({
       name: 'adminWeb',
-      data: {
-        action: 'update',
-        type: that.data.contentType,
-        id: id,
-        adminPassword: password,
-        data: { status: newStatus }
-      },
+      data: { action: 'update', type: that.data.contentType, id: id, adminPassword: password, data: { status: newStatus } },
       success: function (res) {
         if (res.result && res.result.code === 0) {
           wx.showToast({ title: newStatus === 'active' ? '已上架' : '已下架', icon: 'none' });

@@ -1,59 +1,167 @@
 // pages/live-manage/live-manage.js
+// 开屏管理 — 直播预告 + 开屏模式配置（海报/问卷/文字）+ 跳过时长
 const db = require('../../utils/cloud-db.js');
 
 Page({
   data: {
-    list: [],        // 直播列表
+    list: [],
     loading: true,
 
-    // 开屏广告设置
-    adSkipDuration: 3,     // 跳过时长（秒）
-    adSettingId: '',       // settings 文档 _id（已存在则更新）
+    // 开屏设置
+    adSkipDuration: 3,
+    adSettingId: '',
     savingSetting: false,
+
+    // 开屏模式
+    adMode: 'poster',          // poster | survey | text
+    adModeIndex: 0,            // picker index
+    adModeOptions: ['海报模式', '问卷弹窗', '文字开屏'],
+    adModeValues: ['poster', 'survey', 'text'],
+
+    // 问卷模式
+    surveyList: [],            // 问卷列表 [{_id, title}]
+    surveyIndex: 0,
+    surveyId: '',
+    surveyPrompt: '点击参与问卷调查',
+
+    // 文字模式
+    adText: '欢迎来到乡味地图',
+    adTextColor: '#ffffff',
+    adTextSize: 48,
+
+    // 动画效果
+    animationIndex: 0,
+    animationOptions: ['淡入', '滑动', '缩放', '无动画'],
+    animationValues: ['fade', 'slide', 'zoom', 'none'],
+    animation: 'fade',
+
+    // 背景色
+    bgColor: '#2f6b4f'
   },
 
   onShow() {
     this.loadList();
     this.loadAdSetting();
+    this.loadSurveyList();
   },
 
-  // ==================== 开屏广告设置 ====================
+  // ==================== 开屏设置 ====================
 
   loadAdSetting() {
     db.query('settings', { where: { key: 'ad_config' } }).then(list => {
       if (list && list.length > 0) {
         const cfg = list[0];
+        var adMode = cfg.adMode || 'poster';
+        var animation = cfg.animation || 'fade';
         this.setData({
           adSkipDuration: cfg.skipDuration || 3,
-          adSettingId: cfg._id || ''
+          adSettingId: cfg._id || '',
+          adMode: adMode,
+          adModeIndex: this.data.adModeValues.indexOf(adMode),
+          surveyId: cfg.surveyId || '',
+          surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
+          adText: cfg.adText || '欢迎来到乡味地图',
+          adTextColor: cfg.adTextColor || '#ffffff',
+          adTextSize: cfg.adTextSize || 48,
+          animation: animation,
+          animationIndex: this.data.animationValues.indexOf(animation),
+          bgColor: cfg.bgColor || '#2f6b4f'
         });
-      } else {
-        this.setData({ adSkipDuration: 3, adSettingId: '' });
+        // 同步问卷选择
+        this.syncSurveyIndex();
       }
     }).catch(err => {
       console.error('[live-manage] 读取开屏设置失败:', err);
     });
   },
 
+  loadSurveyList() {
+    db.query('surveys', { orderBy: 'createTime desc' }).then(list => {
+      this.setData({ surveyList: list || [] });
+      this.syncSurveyIndex();
+    }).catch(() => {
+      this.setData({ surveyList: [] });
+    });
+  },
+
+  syncSurveyIndex() {
+    if (this.data.surveyList.length > 0 && this.data.surveyId) {
+      var idx = this.data.surveyList.findIndex(s => s._id === this.data.surveyId);
+      if (idx >= 0) this.setData({ surveyIndex: idx });
+    }
+  },
+
   onSkipDurationChange(e) {
     this.setData({ adSkipDuration: e.detail.value });
   },
 
+  onAdModeChange(e) {
+    var idx = e.detail.value;
+    this.setData({
+      adModeIndex: idx,
+      adMode: this.data.adModeValues[idx]
+    });
+  },
+
+  onAnimationChange(e) {
+    var idx = e.detail.value;
+    this.setData({
+      animationIndex: idx,
+      animation: this.data.animationValues[idx]
+    });
+  },
+
+  onSurveyChange(e) {
+    var idx = e.detail.value;
+    var survey = this.data.surveyList[idx];
+    this.setData({
+      surveyIndex: idx,
+      surveyId: survey ? survey._id : ''
+    });
+  },
+
+  onSurveyPromptInput(e) {
+    this.setData({ surveyPrompt: e.detail.value });
+  },
+
+  onAdTextInput(e) {
+    this.setData({ adText: e.detail.value });
+  },
+
+  onAdTextColorInput(e) {
+    this.setData({ adTextColor: e.detail.value });
+  },
+
+  onBgColorInput(e) {
+    this.setData({ bgColor: e.detail.value });
+  },
+
   onSaveSetting() {
     if (this.data.savingSetting) return;
-    const duration = this.data.adSkipDuration;
     this.setData({ savingSetting: true });
     wx.showLoading({ title: '保存中...' });
 
-    const payload = { key: 'ad_config', skipDuration: duration, updateTime: new Date() };
+    var payload = {
+      key: 'ad_config',
+      skipDuration: this.data.adSkipDuration,
+      adMode: this.data.adMode,
+      surveyId: this.data.adMode === 'survey' ? this.data.surveyId : '',
+      surveyPrompt: this.data.surveyPrompt,
+      adText: this.data.adText,
+      adTextColor: this.data.adTextColor,
+      adTextSize: this.data.adTextSize,
+      animation: this.data.animation,
+      bgColor: this.data.bgColor,
+      updateTime: new Date()
+    };
 
-    const done = () => {
+    var done = () => {
       wx.hideLoading();
       this.setData({ savingSetting: false });
       wx.showToast({ title: '已保存', icon: 'success' });
     };
 
-    const fail = (err) => {
+    var fail = (err) => {
       wx.hideLoading();
       this.setData({ savingSetting: false });
       console.error('[live-manage] 保存开屏设置失败:', err);
@@ -76,7 +184,6 @@ Page({
     db.query('live_events', {
       orderBy: 'liveTime desc',
     }).then(list => {
-      // 格式化时间显示
       const formatted = (list || []).map(item => ({
         ...item,
         liveTimeStr: this.formatDate(item.liveTime),
@@ -86,7 +193,6 @@ Page({
     }).catch(err => {
       console.error('[live-manage] 加载失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
     });
   },
 
@@ -130,12 +236,9 @@ Page({
       this.loadList();
     }).catch(err => {
       wx.hideLoading();
-      console.error('[live-manage] 删除失败:', err);
       wx.showToast({ title: '删除失败', icon: 'none' });
     });
   },
-
-  // ==================== 状态切换 ====================
 
   onToggleTap(e) {
     const id = e.currentTarget.dataset.id;
@@ -145,8 +248,7 @@ Page({
     db.update('live_events', id, { enabled: newVal }).then(() => {
       this.loadList();
     }).catch(err => {
-      console.error('[live-manage] 更新状态失败:', err);
       wx.showToast({ title: '操作失败', icon: 'none' });
     });
-  },
+  }
 });

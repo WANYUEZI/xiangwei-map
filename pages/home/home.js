@@ -30,6 +30,7 @@ Page({
       { icon: "停", title: "便民服务", desc: "停车/充电/洗手间", type: "service" },
       { icon: "画", title: "墙绘打卡", desc: "导航点位与晒图活动", type: "mural" }
     ],
+    banners: [],
     shops: [
       {
         name: "阿婆粿条汤",
@@ -258,6 +259,21 @@ Page({
   // 从云数据库加载内容（Web管理后台修改后自动同步）
   fetchCloudContent() {
     var that = this;
+    // 加载轮播图
+    db.query('content_banners', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
+      if (data && data.length > 0) {
+        var banners = data.map(function(item) {
+          return {
+            id: item._id,
+            title: item.title || '',
+            image: item.image || '',
+            linkType: item.linkType || 'none',
+            linkId: item.linkId || ''
+          };
+        });
+        that.setData({ banners: banners });
+      }
+    }).catch(function() {});
     // 加载美食探店
     db.query('content_shops', { where: { status: 'active' }, orderBy: ['sort', 'asc'] }).then(data => {
       if (data && data.length > 0) {
@@ -502,6 +518,16 @@ Page({
   onDetailTap: function(event) {
     var id = event.currentTarget.dataset.id || 'shop-guotiao';
     wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+  },
+
+  onBannerTap: function(event) {
+    var linkType = event.currentTarget.dataset.linktype;
+    var linkId = event.currentTarget.dataset.linkid;
+    if (linkType === 'shop' || linkType === 'product') {
+      if (linkId) {
+        wx.navigateTo({ url: '/pages/detail/detail?id=' + linkId });
+      }
+    }
   },
 
   onActivityDetailTap: function(event) {

@@ -12,6 +12,7 @@ var COUNT_COLLECTIONS = [
   { key: 'facilities', col: 'content_facilities' },
   { key: 'activities', col: 'content_activities' },
   { key: 'murals', col: 'content_murals' },
+  { key: 'banners', col: 'content_banners' },
   { key: 'bookings', col: 'bookings' },
   { key: 'reviews', col: 'reviews' },
   { key: 'feedback', col: 'feedback' },
@@ -24,7 +25,7 @@ Page({
     stats: {
       bookings: 0, reviews: 0, feedback: 0,
       surveys: 0, surveyResponses: 0,
-      shops: 0, products: 0, facilities: 0, activities: 0, murals: 0
+      shops: 0, products: 0, facilities: 0, activities: 0, murals: 0, banners: 0
     },
     newCounts: { bookings: 0, reviews: 0, feedback: 0 },
     loading: true,

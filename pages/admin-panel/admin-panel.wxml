@@ -44,6 +44,24 @@
       </view>
       <view class="entry-arrow">›</view>
     </view>
+
+    <view class="entry" data-type="activity" bindtap="goContent">
+      <view class="entry-icon entry-icon--green">🎯</view>
+      <view class="entry-body">
+        <view class="entry-title">游玩活动</view>
+        <view class="entry-desc">{{stats.activities}} 个活动</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
+
+    <view class="entry" data-type="banner" bindtap="goContent">
+      <view class="entry-icon entry-icon--orange">🖼️</view>
+      <view class="entry-body">
+        <view class="entry-title">轮播图管理</view>
+        <view class="entry-desc">{{stats.banners}} 张轮播图</view>
+      </view>
+      <view class="entry-arrow">›</view>
+    </view>
   </view>
 
   <!-- ====== 运营管理 ====== -->

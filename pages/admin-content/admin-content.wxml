@@ -21,13 +21,17 @@
           <text class="item-tag" wx:if="{{item.label}}">{{item.label}}</text>
           <text class="item-tag" wx:if="{{item.type && contentType === 'facility'}}">{{item.type}}</text>
           <text class="item-tag" wx:if="{{item.location && contentType === 'mural'}}">{{item.location}}</text>
+          <text class="item-tag" wx:if="{{item.linkType && contentType === 'banner'}}">{{item.linkType}}</text>
         </view>
+        <image wx:if="{{item.image && contentType === 'banner'}}" src="{{item.image}}" mode="aspectFill" class="item-banner-img"></image>
         <view class="item-desc" wx:if="{{item.desc}}">{{item.desc}}</view>
+        <view class="item-desc" wx:if="{{item.intro && contentType === 'activity'}}">{{item.intro}}</view>
         <view class="item-meta">
           <text wx:if="{{item.distance}}">📍 {{item.distance}}</text>
           <text wx:if="{{item.score}}">⭐ {{item.score}}</text>
           <text wx:if="{{item.count}}">🔢 {{item.count}}</text>
           <text wx:if="{{item.time}}">🕐 {{item.time}}</text>
+          <text wx:if="{{item.remain && contentType === 'activity'}}">👥 {{item.remain}}</text>
           <text>排序: {{item.sort || 999}}</text>
         </view>
       </view>
@@ -111,6 +115,18 @@
             >
               <view class="form-picker">{{form[field.key] || '请选择'}}</view>
             </picker>
+          </view>
+
+          <!-- 图片上传 -->
+          <view class="form-item" wx:if="{{field.type === 'image'}}">
+            <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
+            <view class="form-image-picker" data-key="{{field.key}}" bindtap="onChooseImage">
+              <image wx:if="{{form[field.key]}}" src="{{form[field.key]}}" mode="aspectFill" class="form-image-preview"></image>
+              <view wx:else class="form-image-placeholder">
+                <text class="form-image-placeholder-text">+ 选择图片</text>
+                <text class="form-image-placeholder-sub">{{field.placeholder}}</text>
+              </view>
+            </view>
           </view>
         </block>
 

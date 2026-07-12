@@ -27,11 +27,12 @@ const COLLECTION_MAP = {
   route: 'content_routes',
   facility: 'content_facilities',
   activity: 'content_activities',
-  mural: 'content_murals'
+  mural: 'content_murals',
+  banner: 'content_banners'
 };
 
 // 允许的内容类型
-const VALID_TYPES = ['shop', 'product', 'route', 'facility', 'activity', 'mural'];
+const VALID_TYPES = ['shop', 'product', 'route', 'facility', 'activity', 'mural', 'banner'];
 
 exports.main = async (event, context) => {
   // ====== HTTP 触发模式 ======

@@ -1,40 +1,110 @@
 <!--pages/live-manage/live-manage.wxml-->
 <view class="page">
-  <!-- 顶部标题 -->
   <view class="header">
-    <text class="header-title">直播管理</text>
-    <text class="header-desc">管理开屏广告的直播预告信息</text>
+    <text class="header-title">开屏管理</text>
+    <text class="header-desc">开屏模式 · 直播预告 · 跳过时长</text>
   </view>
 
-  <!-- 开屏广告设置 -->
+  <!-- ====== 开屏模式配置 ====== -->
   <view class="setting-card">
-    <view class="setting-title">开屏广告跳过时长</view>
+    <view class="setting-title">开屏模式</view>
+    <view class="setting-hint">选择开屏广告的展示方式</view>
+
+    <!-- 模式选择 -->
+    <view class="ad-form-row">
+      <text class="ad-form-label">展示模式</text>
+      <picker mode="selector" range="{{adModeOptions}}" bindchange="onAdModeChange">
+        <view class="ad-form-picker">{{adModeOptions[adModeIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 问卷弹窗模式 -->
+    <block wx:if="{{adMode === 'survey'}}">
+      <view class="ad-form-row">
+        <text class="ad-form-label">选择问卷</text>
+        <picker mode="selector" range="{{surveyList}}" range-key="title" bindchange="onSurveyChange">
+          <view class="ad-form-picker">{{surveyList.length > 0 ? surveyList[surveyIndex].title : '暂无问卷，请先创建'}}</view>
+        </picker>
+      </view>
+      <view class="ad-form-row">
+        <text class="ad-form-label">提示文案</text>
+        <input class="ad-form-input" value="{{surveyPrompt}}" bindinput="onSurveyPromptInput" placeholder="如：点击参与问卷调查" />
+      </view>
+      <view class="ad-form-tip">用户点击开屏的问卷卡片后跳转到选定的问卷</view>
+    </block>
+
+    <!-- 文字开屏模式 -->
+    <block wx:if="{{adMode === 'text'}}">
+      <view class="ad-form-row">
+        <text class="ad-form-label">开屏文字</text>
+        <input class="ad-form-input" value="{{adText}}" bindinput="onAdTextInput" placeholder="如：欢迎来到乡味地图" />
+      </view>
+      <view class="ad-form-row">
+        <text class="ad-form-label">文字颜色</text>
+        <input class="ad-form-input" value="{{adTextColor}}" bindinput="onAdTextColorInput" placeholder="#ffffff" />
+      </view>
+      <view class="ad-form-tip">在纯色背景上居中显示文字，适合简洁品牌展示</view>
+    </block>
+
+    <!-- 海报模式提示 -->
+    <block wx:if="{{adMode === 'poster'}}">
+      <view class="ad-form-tip">使用默认海报图片，配合直播预告标签展示</view>
+    </block>
+
+    <!-- 动画效果（所有模式通用） -->
+    <view class="ad-form-row">
+      <text class="ad-form-label">动画效果</text>
+      <picker mode="selector" range="{{animationOptions}}" bindchange="onAnimationChange">
+        <view class="ad-form-picker">{{animationOptions[animationIndex]}}</view>
+      </picker>
+    </view>
+
+    <!-- 背景色 -->
+    <view class="ad-form-row">
+      <text class="ad-form-label">背景颜色</text>
+      <input class="ad-form-input" value="{{bgColor}}" bindinput="onBgColorInput" placeholder="#2f6b4f" />
+    </view>
+
+    <view class="setting-preview" style="background: {{bgColor}};">
+      <text style="color: {{adTextColor}}; font-size: {{adTextSize}}rpx;" wx:if="{{adMode === 'text'}}">{{adText}}</text>
+      <text style="color: rgba(255,255,255,0.8); font-size: 28rpx;" wx:if="{{adMode === 'survey'}}">📋 {{surveyPrompt}}</text>
+      <text style="color: rgba(255,255,255,0.8); font-size: 28rpx;" wx:if="{{adMode === 'poster'}}">🖼️ 海报模式</text>
+    </view>
+  </view>
+
+  <!-- ====== 跳过时长 ====== -->
+  <view class="setting-card">
+    <view class="setting-title">跳过时长</view>
     <view class="setting-row">
       <slider class="setting-slider" min="1" max="10" step="1" value="{{adSkipDuration}}" activeColor="#2f6b4f" block-size="24" bindchange="onSkipDurationChange" />
       <text class="setting-value">{{adSkipDuration}} 秒</text>
     </view>
-    <view class="setting-hint">用户在开屏广告页停留此时长后自动跳转至首页</view>
-    <view class="setting-save {{savingSetting ? 'setting-save--disabled' : ''}}" bindtap="onSaveSetting">
-      <text>{{savingSetting ? '保存中...' : '保存设置'}}</text>
-    </view>
+    <view class="setting-hint">用户在开屏页停留此时长后自动跳转至首页</view>
   </view>
 
-  <!-- 加载中 -->
+  <!-- 保存按钮 -->
+  <view class="setting-save-btn {{savingSetting ? 'setting-save-btn--disabled' : ''}}" bindtap="onSaveSetting">
+    <text>{{savingSetting ? '保存中...' : '保存开屏设置'}}</text>
+  </view>
+
+  <!-- ====== 直播预告列表 ====== -->
+  <view class="section-header">
+    <text class="section-header-title">直播预告</text>
+    <text class="section-header-desc">开屏海报上显示的直播标签</text>
+  </view>
+
   <view class="loading" wx:if="{{loading}}">
     <text class="loading-text">加载中...</text>
   </view>
 
-  <!-- 空状态 -->
   <view class="empty" wx:if="{{!loading && list.length === 0}}">
     <text class="empty-icon">📺</text>
     <text class="empty-title">暂无直播安排</text>
     <text class="empty-desc">点击右下角按钮添加</text>
   </view>
 
-  <!-- 列表 -->
   <view class="list" wx:if="{{!loading && list.length > 0}}">
     <view class="item" wx:for="{{list}}" wx:key="_id">
-      <!-- 左侧：信息 -->
       <view class="item-main" bindtap="onItemTap" data-id="{{item._id}}">
         <view class="item-top">
           <text class="item-title">{{item.title || '未命名直播'}}</text>
@@ -51,8 +121,6 @@
           <text class="item-poster-text">{{item.posterTitle}}</text>
         </view>
       </view>
-
-      <!-- 右侧：操作 -->
       <view class="item-actions">
         <view class="action-switch" bindtap="onToggleTap" data-id="{{item._id}}">
           <switch checked="{{item.enabled}}" color="#2f6b4f" />
@@ -64,7 +132,6 @@
     </view>
   </view>
 
-  <!-- 新增按钮 -->
   <view class="fab" bindtap="onAddTap">
     <text class="fab-icon">+</text>
   </view>

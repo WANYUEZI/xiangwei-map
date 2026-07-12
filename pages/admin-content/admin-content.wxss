@@ -94,4 +94,30 @@
 .modal-btn-cancel { background: #f2f3f5; color: #4e5969; }
 .modal-btn-save { background: #2f6b4f; color: #fff; }
 
+/* 列表中的轮播图缩略图 */
+.item-banner-img {
+  width: 100%; height: 240rpx; border-radius: 12rpx;
+  margin-top: 16rpx; background: #f2f3f5;
+}
+
+/* 图片选择器 */
+.form-image-picker {
+  width: 100%; height: 300rpx; border-radius: 12rpx;
+  background: #f7f8fa; border: 2rpx dashed #d9d9d9;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.form-image-preview {
+  width: 100%; height: 100%; border-radius: 12rpx;
+}
+.form-image-placeholder {
+  display: flex; flex-direction: column; align-items: center; gap: 8rpx;
+}
+.form-image-placeholder-text {
+  font-size: 32rpx; color: #86909c;
+}
+.form-image-placeholder-sub {
+  font-size: 22rpx; color: #c9cdd4;
+}
+
 .noop {}

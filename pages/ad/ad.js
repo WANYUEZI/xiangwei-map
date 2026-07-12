@@ -1,21 +1,31 @@
 // pages/ad/ad.js
+// 开屏广告页 — 支持多种开屏模式：海报/问卷弹窗/文字开屏
 const db = require('../../utils/cloud-db.js');
 
 Page({
   data: {
-    // 自动跳过（时长从云数据库 settings 读取，默认 3 秒）
+    // 自动跳过
     skipDuration: 3,
     autoSkipCount: 3,
     autoSkipTimer: null,
 
-    // 直播信息（从云数据库读取）
-    liveEvent: null,        // 当前/即将开始的直播记录
-    liveStatus: 'none',     // none | upcoming | live | ended
-    liveCountdown: '',       // 直播倒计时（距开始）
+    // 直播信息
+    liveEvent: null,
+    liveStatus: 'none',
+    liveCountdown: '',
     liveTimer: null,
+    finderUserName: 'sphOrtG7JUWPiJs',
 
-    // 视频号信息
-    finderUserName: 'sphOrtG7JUWPiJs',  // 视频号唯一ID
+    // 开屏模式配置
+    adMode: 'poster',           // poster | survey | text
+    adText: '欢迎来到乡味地图',
+    adTextColor: '#ffffff',
+    adTextSize: 48,
+    surveyId: '',
+    surveyPrompt: '点击参与问卷调查',
+    animation: 'fade',          // fade | slide | zoom | none
+    bgColor: '#2f6b4f',
+    animClass: ''               // 动画 CSS class
   },
 
   onLoad() {
@@ -33,6 +43,36 @@ Page({
 
   onHide() {
     this.clearTimers();
+  },
+
+  // ==================== 开屏设置 ====================
+
+  fetchSettings() {
+    db.query('settings', { where: { key: 'ad_config' } }).then(list => {
+      const cfg = (list && list.length > 0) ? list[0] : null;
+      if (cfg) {
+        var adMode = cfg.adMode || 'poster';
+        var animation = cfg.animation || 'fade';
+        this.setData({
+          skipDuration: cfg.skipDuration || 3,
+          adMode: adMode,
+          adText: cfg.adText || '欢迎来到乡味地图',
+          adTextColor: cfg.adTextColor || '#ffffff',
+          adTextSize: cfg.adTextSize || 48,
+          surveyId: cfg.surveyId || '',
+          surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
+          animation: animation,
+          bgColor: cfg.bgColor || '#2f6b4f'
+        });
+      }
+      // 设置动画 class
+      var animMap = { fade: 'anim-fade-in', slide: 'anim-slide-up', zoom: 'anim-zoom-in', none: '' };
+      this.setData({ animClass: animMap[this.data.animation] || 'anim-fade-in' });
+      this.startAutoSkip();
+    }).catch(() => {
+      this.setData({ animClass: 'anim-fade-in' });
+      this.startAutoSkip();
+    });
   },
 
   // ==================== 直播信息 ====================
@@ -68,8 +108,7 @@ Page({
       const status = liveNow ? 'live' : 'upcoming';
       this.setData({ liveEvent: target, liveStatus: status });
       this.startLiveCountdown(target, status);
-    }).catch(err => {
-      console.error('[ad] 读取直播信息失败:', err);
+    }).catch(() => {
       this.setData({ liveEvent: null, liveStatus: 'none' });
     });
   },
@@ -121,20 +160,6 @@ Page({
     }
   },
 
-  // ==================== 开屏设置（跳过时长等） ====================
-
-  fetchSettings() {
-    db.query('settings', { where: { key: 'ad_config' } }).then(list => {
-      const cfg = (list && list.length > 0) ? list[0] : null;
-      const duration = (cfg && cfg.skipDuration) ? cfg.skipDuration : 3;
-      this.setData({ skipDuration: duration });
-      this.startAutoSkip();
-    }).catch(err => {
-      console.error('[ad] 读取开屏设置失败，使用默认值:', err);
-      this.startAutoSkip();
-    });
-  },
-
   // ==================== 自动跳过 ====================
 
   startAutoSkip() {
@@ -167,6 +192,19 @@ Page({
 
   // ==================== 点击跳转 ====================
 
+  // 点击问卷卡片 → 跳转到问卷填写页
+  onSurveyCardTap() {
+    if (!this.data.surveyId) {
+      wx.showToast({ title: '暂无可用问卷', icon: 'none' });
+      return;
+    }
+    this.clearAutoSkip();
+    wx.navigateTo({
+      url: '/pages/survey-answer/survey-answer?id=' + this.data.surveyId
+    });
+  },
+
+  // 点击直播标签 → 跳转视频号
   onLiveTagTap() {
     this.clearAutoSkip();
     const { liveEvent, liveStatus } = this.data;
@@ -188,10 +226,7 @@ Page({
       finderUserName: this.data.finderUserName,
       eventId: eventId,
       success: () => console.log('[ad] 跳转直播间成功'),
-      fail: (err) => {
-        console.error('[ad] 跳转直播间失败:', err);
-        this.openFinderHome();
-      }
+      fail: () => { this.openFinderHome(); }
     });
   },
 
@@ -200,10 +235,7 @@ Page({
       finderUserName: this.data.finderUserName,
       feedId: feedId,
       success: () => console.log('[ad] 跳转视频动态成功'),
-      fail: (err) => {
-        console.error('[ad] 跳转视频动态失败:', err);
-        this.openFinderHome();
-      }
+      fail: () => { this.openFinderHome(); }
     });
   },
 
@@ -211,8 +243,7 @@ Page({
     wx.openChannelsActivity({
       finderUserName: this.data.finderUserName,
       success: () => console.log('[ad] 跳转视频号主页成功'),
-      fail: (err) => {
-        console.error('[ad] 跳转视频号主页失败:', err);
+      fail: () => {
         wx.showToast({ title: '跳转失败，请稍后重试', icon: 'none' });
       }
     });

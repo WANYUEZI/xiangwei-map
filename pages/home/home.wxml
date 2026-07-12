@@ -46,6 +46,18 @@
     </view>
   </view>
 
+  <!-- 美食探店轮播图（有 banner 时显示） -->
+  <swiper wx:if="{{banners.length > 0}}" class="banner-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="4000" duration="500" circular="{{true}}">
+    <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-linktype="{{item.linkType}}" data-linkid="{{item.linkId}}">
+      <view class="banner-slide">
+        <image src="{{item.image}}" mode="aspectFill" class="banner-img"></image>
+        <view class="banner-overlay" wx:if="{{item.title}}">
+          <text class="banner-title">{{item.title}}</text>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
   <view class="section">
     <view class="section__head">
       <view>

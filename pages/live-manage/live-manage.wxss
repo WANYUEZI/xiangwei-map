@@ -82,6 +82,79 @@
   opacity: 0.5;
 }
 
+/* ========== 开屏模式表单 ========== */
+.ad-form-row {
+  margin-top: 24rpx;
+}
+.ad-form-label {
+  display: block;
+  font-size: 26rpx;
+  color: #4e5969;
+  margin-bottom: 12rpx;
+}
+.ad-form-picker {
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  color: #1d2129;
+}
+.ad-form-input {
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  color: #1d2129;
+}
+.ad-form-tip {
+  font-size: 22rpx;
+  color: #86909c;
+  margin-top: 12rpx;
+  line-height: 1.5;
+}
+
+/* 预览区 */
+.setting-preview {
+  margin-top: 24rpx;
+  height: 200rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 保存按钮 */
+.setting-save-btn {
+  margin: 24rpx;
+  background: #2f6b4f;
+  color: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+.setting-save-btn--disabled {
+  opacity: 0.5;
+}
+
+/* 分区标题 */
+.section-header {
+  padding: 32rpx 36rpx 16rpx;
+}
+.section-header-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1d2129;
+}
+.section-header-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #86909c;
+  margin-top: 4rpx;
+}
+
 /* ========== 加载 ========== */
 .loading {
   display: flex;
