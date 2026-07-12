@@ -8,6 +8,7 @@ var TYPE_CONFIG = {
   shop: {
     title: '美食探店',
     icon: '🍜',
+    collection: 'content_shops',
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：阿婆粿条汤' },
       { key: 'tag', label: '标签', type: 'text', placeholder: '如：老店 32 年' },
@@ -20,6 +21,7 @@ var TYPE_CONFIG = {
   product: {
     title: '农产品展示',
     icon: '🥬',
+    collection: 'content_products',
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：坪埔竹笋' },
       { key: 'label', label: '标签', type: 'text', placeholder: '如：淘宝在售' },
@@ -31,6 +33,7 @@ var TYPE_CONFIG = {
   facility: {
     title: '便民服务',
     icon: '🅿️',
+    collection: 'content_facilities',
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：古巷停车场' },
       { key: 'type', label: '类型', type: 'select', options: ['服务', '停车', '充电', '洗手间', '超市'] },
@@ -43,6 +46,7 @@ var TYPE_CONFIG = {
   mural: {
     title: '墙绘管理',
     icon: '🎨',
+    collection: 'content_murals',
     fields: [
       { key: 'title', label: '名称', type: 'text', required: true, placeholder: '如：稻田墙绘' },
       { key: 'location', label: '位置', type: 'text', placeholder: '如：英花村稻田旁' },
@@ -87,27 +91,13 @@ Page({
   loadList: function () {
     this.setData({ loading: true });
     var that = this;
-    var password = getAdminPassword();
+    var collection = this.data.config.collection;
 
-    wx.cloud.callFunction({
-      name: 'adminWeb',
-      data: {
-        action: 'list',
-        type: that.data.contentType,
-        adminPassword: password
-      },
-      success: function (res) {
-        if (res.result && res.result.code === 0) {
-          that.setData({ list: res.result.data || [], loading: false });
-        } else {
-          that.setData({ list: [], loading: false });
-          wx.showToast({ title: '加载失败', icon: 'none' });
-        }
-      },
-      fail: function () {
-        that.setData({ list: [], loading: false });
-        wx.showToast({ title: '网络错误', icon: 'none' });
-      }
+    // 直接用 db.query 读取（不依赖云函数，速度更快更可靠）
+    db.query(collection, { orderBy: 'sort asc' }).then(function (list) {
+      that.setData({ list: list || [], loading: false });
+    }).catch(function () {
+      that.setData({ list: [], loading: false });
     });
   },
 
@@ -230,7 +220,7 @@ Page({
         },
         fail: function () {
           wx.hideLoading();
-          wx.showToast({ title: '网络错误', icon: 'none' });
+          wx.showToast({ title: '云函数未部署，请上传 adminWeb', icon: 'none', duration: 3000 });
         }
       });
     } else {
@@ -255,7 +245,7 @@ Page({
         },
         fail: function () {
           wx.hideLoading();
-          wx.showToast({ title: '网络错误', icon: 'none' });
+          wx.showToast({ title: '云函数未部署，请上传 adminWeb', icon: 'none', duration: 3000 });
         }
       });
     }
@@ -294,7 +284,7 @@ Page({
             },
             fail: function () {
               wx.hideLoading();
-              wx.showToast({ title: '网络错误', icon: 'none' });
+              wx.showToast({ title: '云函数未部署，请上传 adminWeb', icon: 'none', duration: 3000 });
             }
           });
         }
@@ -331,7 +321,7 @@ Page({
         }
       },
       fail: function () {
-        wx.showToast({ title: '网络错误', icon: 'none' });
+        wx.showToast({ title: '云函数未部署，请上传 adminWeb', icon: 'none', duration: 3000 });
       }
     });
   }

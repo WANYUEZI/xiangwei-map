@@ -5,10 +5,24 @@ function getAdminPassword() {
   return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
 }
 
+// 集合名映射
+var COUNT_COLLECTIONS = [
+  { key: 'shops', col: 'content_shops' },
+  { key: 'products', col: 'content_products' },
+  { key: 'facilities', col: 'content_facilities' },
+  { key: 'activities', col: 'content_activities' },
+  { key: 'murals', col: 'content_murals' },
+  { key: 'bookings', col: 'bookings' },
+  { key: 'reviews', col: 'reviews' },
+  { key: 'feedback', col: 'feedback' },
+  { key: 'surveys', col: 'surveys' },
+  { key: 'surveyResponses', col: 'survey_responses' }
+];
+
 Page({
   data: {
     stats: {
-      bookings: 0, reviews: 0, feedback: 0, buyList: 0,
+      bookings: 0, reviews: 0, feedback: 0,
       surveys: 0, surveyResponses: 0,
       shops: 0, products: 0, facilities: 0, activities: 0, murals: 0
     },
@@ -24,76 +38,41 @@ Page({
   loadStats: function () {
     this.setData({ loading: true });
     var that = this;
-    var password = getAdminPassword();
 
-    // 使用 adminWeb 的 stats 获取全量统计
-    wx.cloud.callFunction({
-      name: 'adminWeb',
-      data: { action: 'stats', adminPassword: password },
-      success: function (res) {
-        if (res.result && res.result.code === 0 && res.result.data) {
-          var d = res.result.data;
-          var stats = {
-            bookings: (d.dataStats && d.dataStats.bookings) || 0,
-            reviews: (d.dataStats && d.dataStats.reviews) || 0,
-            feedback: (d.dataStats && d.dataStats.feedback) || 0,
-            buyList: (d.dataStats && d.dataStats.buyList) || 0,
-            surveys: (d.dataStats && d.dataStats.surveys) || 0,
-            surveyResponses: (d.dataStats && d.dataStats.surveyResponses) || 0,
-            shops: (d.contentStats && d.contentStats.shops) || 0,
-            products: (d.contentStats && d.contentStats.products) || 0,
-            facilities: (d.contentStats && d.contentStats.facilities) || 0,
-            activities: (d.contentStats && d.contentStats.activities) || 0,
-            murals: (d.contentStats && d.contentStats.murals) || 0
-          };
-          var newCounts = {
-            bookings: that._countNew('admin_read_bookings', stats.bookings),
-            reviews: that._countNew('admin_read_reviews', stats.reviews),
-            feedback: that._countNew('admin_read_feedback', stats.feedback)
-          };
-          that.setData({
-            stats: stats,
-            newCounts: newCounts,
-            loading: false,
-            refreshTime: that._now()
-          });
-        } else {
-          that.setData({ loading: false });
-        }
-      },
-      fail: function () {
-        // 降级到 adminManage
-        that._fallbackStats();
-      }
+    // 直接用 db.count 查询各集合数量（不依赖云函数，速度更快更可靠）
+    Promise.all(COUNT_COLLECTIONS.map(function (c) {
+      return db.count(c.col);
+    })).then(function (results) {
+      var stats = {};
+      COUNT_COLLECTIONS.forEach(function (c, i) {
+        stats[c.key] = results[i] || 0;
+      });
+      var newCounts = {
+        bookings: that._countNew('admin_read_bookings', stats.bookings),
+        reviews: that._countNew('admin_read_reviews', stats.reviews),
+        feedback: that._countNew('admin_read_feedback', stats.feedback)
+      };
+      that.setData({
+        stats: stats,
+        newCounts: newCounts,
+        loading: false,
+        refreshTime: that._now()
+      });
+    }).catch(function () {
+      that.setData({ loading: false });
     });
 
+    // 并行拉取新消息数
     that._fetchNewCounts();
-  },
-
-  _fallbackStats: function () {
-    var that = this;
-    var password = getAdminPassword();
-    db.callFunc('adminManage', { adminPassword: password, action: 'get_stats' })
-      .then(function (stats) {
-        stats = stats || { bookings: 0, reviews: 0, feedback: 0 };
-        that.setData({
-          stats: Object.assign(that.data.stats, stats),
-          loading: false,
-          refreshTime: that._now()
-        });
-      })
-      .catch(function () {
-        that.setData({ loading: false });
-      });
   },
 
   _fetchNewCounts: function () {
     var that = this;
     var password = getAdminPassword();
     var keys = [
-      { storage: 'admin_read_bookings', action: 'get_all_bookings' },
-      { storage: 'admin_read_reviews', action: 'get_all_reviews' },
-      { storage: 'admin_read_feedback', action: 'get_all_feedback' }
+      { storage: 'admin_read_bookings', action: 'get_all_bookings', ncKey: 'bookings' },
+      { storage: 'admin_read_reviews', action: 'get_all_reviews', ncKey: 'reviews' },
+      { storage: 'admin_read_feedback', action: 'get_all_feedback', ncKey: 'feedback' }
     ];
 
     keys.forEach(function (k) {
@@ -106,10 +85,10 @@ Page({
           if (t > readTime) count++;
         });
         var nc = that.data.newCounts;
-        if (k.action === 'get_all_bookings') nc.bookings = count;
-        if (k.action === 'get_all_reviews') nc.reviews = count;
-        if (k.action === 'get_all_feedback') nc.feedback = count;
+        nc[k.ncKey] = count;
         that.setData({ newCounts: nc });
+      }).catch(function () {
+        // 云函数不可用时静默失败，不影响主流程
       });
     });
   },
@@ -147,6 +126,9 @@ Page({
   },
   goAccounts: function () {
     wx.navigateTo({ url: '/pages/admin-accounts/admin-accounts' });
+  },
+  goLiveManage: function () {
+    wx.navigateTo({ url: '/pages/live-manage/live-manage' });
   },
 
   onRefresh: function () {

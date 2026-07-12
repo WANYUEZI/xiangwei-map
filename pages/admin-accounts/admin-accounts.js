@@ -57,7 +57,7 @@ Page({
       },
       fail: function () {
         that.setData({ list: [], loading: false });
-        wx.showToast({ title: '网络错误', icon: 'none' });
+        wx.showToast({ title: '请先上传 adminWeb 云函数', icon: 'none', duration: 3000 });
       }
     });
   },
@@ -162,7 +162,7 @@ Page({
         },
         fail: function () {
           wx.hideLoading();
-          wx.showToast({ title: '网络错误', icon: 'none' });
+          wx.showToast({ title: '请先上传 adminWeb 云函数', icon: 'none', duration: 3000 });
         }
       });
     } else {
@@ -187,7 +187,7 @@ Page({
         },
         fail: function () {
           wx.hideLoading();
-          wx.showToast({ title: '网络错误', icon: 'none' });
+          wx.showToast({ title: '请先上传 adminWeb 云函数', icon: 'none', duration: 3000 });
         }
       });
     }
@@ -225,7 +225,7 @@ Page({
             },
             fail: function () {
               wx.hideLoading();
-              wx.showToast({ title: '网络错误', icon: 'none' });
+              wx.showToast({ title: '请先上传 adminWeb 云函数', icon: 'none', duration: 3000 });
             }
           });
         }
@@ -261,7 +261,7 @@ Page({
         }
       },
       fail: function () {
-        wx.showToast({ title: '网络错误', icon: 'none' });
+        wx.showToast({ title: '请先上传 adminWeb 云函数', icon: 'none', duration: 3000 });
       }
     });
   }
