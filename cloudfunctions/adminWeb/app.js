@@ -101,7 +101,7 @@ async function handleRequest(event) {
 
       // ========== 内容 CRUD ==========
       case 'list':
-        return await listContent(event.type);
+        return await listContent(event.type, event.limit, event.skip);
       case 'get':
         return await getContent(event.type, event.id);
       case 'add':
@@ -142,6 +142,24 @@ async function handleRequest(event) {
       case 'initData':
         return await initContentData();
 
+      // ========== 问卷管理 ==========
+      case 'surveyList':
+        return await surveyList();
+      case 'surveyDetail':
+        return await surveyDetail(event.id);
+      case 'surveyCreate':
+        return await surveyCreate(data);
+      case 'surveyUpdate':
+        return await surveyUpdate(event.id, data);
+      case 'surveyDelete':
+        return await surveyDelete(event.id);
+      case 'surveyToggle':
+        return await surveyToggle(event.id, event.status);
+      case 'surveyResponses':
+        return await surveyResponses(event.id, event.limit, event.skip);
+      case 'surveyStats':
+        return await surveyStats(event.id);
+
       default:
         return { code: -1, msg: '未知操作: ' + action };
     }
@@ -153,15 +171,22 @@ async function handleRequest(event) {
 
 // ========== 内容管理 ==========
 
-async function listContent(type) {
+async function listContent(type, limit, skip) {
   if (!VALID_TYPES.includes(type)) {
     return { code: -1, msg: '无效类型: ' + type };
   }
   const col = COLLECTION_MAP[type];
-  const res = await db.collection(col)
-    .orderBy('sort', 'asc')
-    .orderBy('updateTime', 'desc')
-    .get();
+  const maxLimit = Math.min(limit || 100, 1000);
+  let q = db.collection(col);
+
+  // sort 字段可能不存在，先尝试排序，失败则降级
+  try {
+    q = q.orderBy('sort', 'asc').orderBy('updateTime', 'desc');
+  } catch (e) {
+    q = q.orderBy('updateTime', 'desc');
+  }
+
+  const res = await q.limit(maxLimit).skip(skip || 0).get();
   return { code: 0, data: res.data, total: res.data.length };
 }
 
@@ -309,15 +334,29 @@ async function deleteAssociatedFiles(doc) {
 
 async function queryUserData(collection, limit, skip, filter) {
   const maxLimit = Math.min(limit || 50, 200);
-  let query = db.collection(collection).orderBy('createTime', 'desc');
+  let query = db.collection(collection);
 
+  // 应用过滤条件
   if (filter && filter.status) {
     query = query.where({ status: filter.status });
   }
 
+  // count 也要应用同样的过滤条件
+  const countQuery = filter && filter.status
+    ? db.collection(collection).where({ status: filter.status })
+    : db.collection(collection);
+
+  // createTime 可能不存在，降级处理
+  let orderedQuery;
+  try {
+    orderedQuery = query.orderBy('createTime', 'desc');
+  } catch (e) {
+    orderedQuery = query;
+  }
+
   const [dataRes, countRes] = await Promise.all([
-    query.limit(maxLimit).skip(skip || 0).get(),
-    db.collection(collection).count()
+    orderedQuery.limit(maxLimit).skip(skip || 0).get(),
+    countQuery.count()
   ]);
 
   return {
@@ -353,7 +392,8 @@ async function deleteDoc(collection, id) {
 
 async function getStats() {
   const collections = ['content_shops', 'content_products', 'content_routes',
-    'content_facilities', 'content_activities', 'bookings', 'reviews', 'feedback', 'buy_list'];
+    'content_facilities', 'content_activities', 'bookings', 'reviews', 'feedback', 'buy_list',
+    'surveys', 'survey_responses'];
 
   const results = {};
   for (const col of collections) {
@@ -401,7 +441,9 @@ async function getStats() {
         reviews: results.reviews || 0,
         feedback: results.feedback || 0,
         unreadFeedback,
-        buyList: results.buy_list || 0
+        buyList: results.buy_list || 0,
+        surveys: results.surveys || 0,
+        surveyResponses: results.survey_responses || 0
       },
       totalContent: (results.content_shops || 0) + (results.content_products || 0) +
         (results.content_routes || 0) + (results.content_facilities || 0) +
@@ -497,6 +539,165 @@ async function importCollection(collectionName, items, type) {
     }
   }
   return { collection: collectionName, inserted, skipped };
+}
+
+// ========== 问卷管理 ==========
+
+async function surveyList() {
+  const res = await db.collection('surveys').orderBy('createTime', 'desc').get();
+  const list = await Promise.all((res.data || []).map(async item => {
+    let count = 0;
+    try {
+      const r = await db.collection('survey_responses').where({ surveyId: item._id }).count();
+      count = r.total;
+    } catch (e) { /* ignore */ }
+    return {
+      _id: item._id,
+      title: item.title,
+      description: item.description,
+      status: item.status,
+      questionCount: (item.questions || []).length,
+      responseCount: count,
+      createTime: item.createTime,
+      updateTime: item.updateTime
+    };
+  }));
+  return { code: 0, data: list };
+}
+
+async function surveyDetail(id) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  try {
+    const res = await db.collection('surveys').doc(id).get();
+    return { code: 0, data: res.data };
+  } catch (e) {
+    return { code: -1, msg: '问卷不存在' };
+  }
+}
+
+async function surveyCreate(data) {
+  if (!data || !data.title) return { code: -1, msg: '标题不能为空' };
+  if (!data.questions || !Array.isArray(data.questions) || data.questions.length === 0) {
+    return { code: -1, msg: '至少需要一个问题' };
+  }
+  const now = Date.now();
+  const doc = {
+    title: data.title,
+    description: data.description || '',
+    questions: data.questions,
+    status: 'draft',
+    createTime: now,
+    updateTime: now
+  };
+  const res = await db.collection('surveys').add({ data: doc });
+  return { code: 0, data: { _id: res._id }, msg: '创建成功' };
+}
+
+async function surveyUpdate(id, data) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  const updateData = {
+    title: data.title,
+    description: data.description || '',
+    questions: data.questions,
+    updateTime: Date.now()
+  };
+  try {
+    await db.collection('surveys').doc(id).update({ data: updateData });
+    return { code: 0, msg: '更新成功' };
+  } catch (e) {
+    return { code: -1, msg: '更新失败: ' + e.message };
+  }
+}
+
+async function surveyDelete(id) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  try {
+    await db.collection('surveys').doc(id).remove();
+    try {
+      const responses = await db.collection('survey_responses').where({ surveyId: id }).get();
+      for (const resp of (responses.data || [])) {
+        await db.collection('survey_responses').doc(resp._id).remove();
+      }
+    } catch (e) { /* ignore */ }
+    return { code: 0, msg: '删除成功' };
+  } catch (e) {
+    return { code: -1, msg: '删除失败: ' + e.message };
+  }
+}
+
+async function surveyToggle(id, status) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  if (!['draft', 'published', 'closed'].includes(status)) {
+    return { code: -1, msg: '无效状态' };
+  }
+  try {
+    await db.collection('surveys').doc(id).update({ data: { status, updateTime: Date.now() } });
+    return { code: 0, msg: '状态已更新' };
+  } catch (e) {
+    return { code: -1, msg: '操作失败: ' + e.message };
+  }
+}
+
+async function surveyResponses(id, limit, skip) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  const maxLimit = Math.min(limit || 100, 500);
+  try {
+    const [dataRes, countRes] = await Promise.all([
+      db.collection('survey_responses').where({ surveyId: id })
+        .orderBy('submitTime', 'desc').limit(maxLimit).skip(skip || 0).get(),
+      db.collection('survey_responses').where({ surveyId: id }).count()
+    ]);
+    return { code: 0, data: dataRes.data, total: countRes.total };
+  } catch (e) {
+    return { code: -1, msg: '查询失败: ' + e.message };
+  }
+}
+
+async function surveyStats(id) {
+  if (!id) return { code: -1, msg: '缺少问卷ID' };
+  try {
+    const surveyRes = await db.collection('surveys').doc(id).get();
+    const survey = surveyRes.data;
+    if (!survey) return { code: -1, msg: '问卷不存在' };
+
+    const responsesRes = await db.collection('survey_responses').where({ surveyId: id }).get();
+    const responses = responsesRes.data || [];
+
+    const stats = (survey.questions || []).map(q => {
+      const result = { questionId: q.id, title: q.title, type: q.type, total: responses.length };
+
+      if (q.type === 'single' || q.type === 'multiple') {
+        const counts = {};
+        q.options.forEach(opt => { counts[opt] = 0; });
+        responses.forEach(resp => {
+          const ans = (resp.answers || []).find(a => a.questionId === q.id);
+          if (ans) {
+            const vals = Array.isArray(ans.value) ? ans.value : [ans.value];
+            vals.forEach(v => { if (counts[v] !== undefined) counts[v]++; });
+          }
+        });
+        result.options = q.options.map(opt => ({
+          label: opt,
+          count: counts[opt],
+          percent: responses.length > 0 ? Math.round(counts[opt] / responses.length * 100) : 0
+        }));
+      } else {
+        result.texts = responses.map(resp => {
+          const ans = (resp.answers || []).find(a => a.questionId === q.id);
+          return {
+            text: ans ? (ans.value || '') : '',
+            nickName: resp.nickName || '匿名用户',
+            submitTime: resp.submitTime
+          };
+        }).filter(item => item.text.trim());
+      }
+      return result;
+    });
+
+    return { code: 0, data: { survey, total: responses.length, stats } };
+  } catch (e) {
+    return { code: -1, msg: '统计失败: ' + e.message };
+  }
 }
 
 // ========== 启动服务器 ==========
