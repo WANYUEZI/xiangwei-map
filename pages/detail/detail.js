@@ -478,7 +478,8 @@ Page({
 
     var title = sanitizeTitle(item.title, item, id && !isLikelyId(id) ? id : '未命名点位');
 
-    // 构建联系方式（优先用contact对象，其次用扁平字段）    var contactObj = item.contact;
+    // 构建联系方式（优先用contact对象，其次用扁平字段）
+    var contactObj = item.contact;
     if (!contactObj || typeof contactObj !== 'object') {
       contactObj = {};
       if (item.phone) contactObj.phone = item.phone;
