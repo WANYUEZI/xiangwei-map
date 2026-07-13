@@ -70,7 +70,10 @@ Page({
 
       db.getTempFileURLs(cloudImages).then(urlMap => {
         userReviews.forEach(review => {
-          review.displayImages = review.images.map(img => urlMap[img] || img);
+          review.displayImages = review.images.map(img => {
+            var resolved = urlMap[img];
+            return resolved || (db.isCloudFileID(img) ? '' : img);
+          }).filter(function(url) { return !!url; });
         });
         const allReviews = userReviews.concat(this.data.defaultReviews);
         this.setData({ reviews: allReviews });

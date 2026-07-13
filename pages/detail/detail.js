@@ -533,9 +533,13 @@ Page({
           if (file.tempFileURL) urlMap[file.fileID] = file.tempFileURL;
         });
         var newImages = content.images.map(function(url) {
-          return urlMap[url] || url;
+          var resolved = urlMap[url];
+          if (resolved) return resolved;
+          // 云文件转换失败时返回空字符串，避免 cloud:// 被当作本地路径
+          if (url && url.indexOf('cloud://') === 0) return '';
+          return url;
         });
-        content.images = newImages;
+        content.images = newImages.filter(function(url) { return !!url; });
         that.setData({ content: content });
       }
     });

@@ -40,10 +40,31 @@ function resolveCloudImageFields(items, fields) {
         var value = item[field];
         if (Array.isArray(value)) {
           item[field] = value.map(function(url) {
-            return normalizeImageUrl(urlMap[url] || url);
+            // 云文件转换失败时返回空字符串，避免 cloud:// 被当作本地路径导致 500
+            var resolved = urlMap[url];
+            if (resolved) return normalizeImageUrl(resolved);
+            if (db.isCloudFileID(url)) return '';
+            return normalizeImageUrl(url);
           }).filter(function(url) { return !!url; });
         } else {
-          item[field] = normalizeImageUrl(urlMap[value] || value);
+          var resolved = urlMap[value];
+          if (resolved) { item[field] = normalizeImageUrl(resolved); }
+          else if (db.isCloudFileID(value)) { item[field] = ''; }
+          else { item[field] = normalizeImageUrl(value); }
+        }
+      });
+    });
+    return items;
+  }).catch(function(err) {
+    // getTempFileURLs 完全失败时，清空所有云文件字段避免渲染错误
+    console.warn('[home] getTempFileURLs failed, clearing cloud images:', err);
+    items.forEach(function(item) {
+      fields.forEach(function(field) {
+        var value = item[field];
+        if (Array.isArray(value)) {
+          item[field] = value.filter(function(url) { return !db.isCloudFileID(url); }).map(normalizeImageUrl).filter(function(url) { return !!url; });
+        } else if (db.isCloudFileID(value)) {
+          item[field] = '';
         }
       });
     });
