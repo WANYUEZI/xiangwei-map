@@ -328,3 +328,20 @@ button {
   color: #2f6b4f;
   font-weight: 600;
 }
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.section-action {
+  flex-shrink: 0;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #2f6b4f;
+  color: #fffaf1;
+  font-size: 24rpx;
+  font-weight: 700;
+}

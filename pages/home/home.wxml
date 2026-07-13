@@ -62,7 +62,7 @@
 
   <!-- 美食探店轮播图（有 banner 时显示） -->
   <swiper wx:if="{{banners.length > 0}}" class="banner-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="4000" duration="500" circular="{{true}}">
-    <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-linktype="{{item.linkType}}" data-linkid="{{item.linkId}}">
+    <swiper-item wx:for="{{banners}}" wx:key="index" bindtap="onBannerTap" data-linktype="{{item.linkType}}" data-linkid="{{item.linkId}}">
       <view class="banner-slide">
         <image src="{{item.image}}" mode="aspectFill" class="banner-img"></image>
         <view class="banner-overlay" wx:if="{{item.title}}">
@@ -80,7 +80,7 @@
       </view>
       <text class="section__link" bindtap="onCategoryTap" data-type="food">全部</text>
     </view>
-    <view class="shop-card" wx:for="{{shops}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+    <view class="shop-card" wx:for="{{shops}}" wx:key="index" bindtap="onDetailTap" data-id="{{item.id}}">
       <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="shop-card__photo"></image>
       <view wx:else class="shop-card__photo {{item.coverClass}}">
         <text>{{item.coverText}}</text>
@@ -119,7 +119,7 @@
 
     <!-- 精选农产品轮播 -->
     <swiper class="farm-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
-      <swiper-item wx:for="{{featuredProducts}}" wx:key="id" bindtap="onDetailTap" data-id="{{item.id}}">
+      <swiper-item wx:for="{{featuredProducts}}" wx:key="index" bindtap="onDetailTap" data-id="{{item.id}}">
         <view class="farm-slide" style="{{item.images && item.images.length ? '' : 'background:' + item.gradient}};">
           <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="farm-slide__bg"></image>
           <text wx:else class="farm-slide__emoji">{{item.emoji}}</text>
@@ -132,7 +132,7 @@
     </swiper>
 
     <scroll-view class="product-scroll" scroll-x="true" enable-flex="true">
-      <view class="product-card {{item.images && item.images.length ? '' : item.colorClass}}" wx:for="{{farmProducts}}" wx:key="name" bindtap="onDetailTap" data-id="{{item.id}}">
+      <view class="product-card {{item.images && item.images.length ? '' : item.colorClass}}" wx:for="{{farmProducts}}" wx:key="index" bindtap="onDetailTap" data-id="{{item.id}}">
         <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="product-card__bg"></image>
         <text class="product-card__label">{{item.label}}</text>
         <view class="product-card__name">{{item.name}}</view>
@@ -157,7 +157,7 @@
       <text class="map-panel__hint">点位导航示意</text>
     </view>
     <view class="service-grid">
-      <view class="service-item" wx:for="{{services}}" wx:key="name" bindtap="onServiceDetailTap" data-id="{{item.id}}">
+      <view class="service-item" wx:for="{{services}}" wx:key="index" bindtap="onServiceDetailTap" data-id="{{item.id}}">
         <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="service-item__img"></image>
         <view class="service-item__fallback" wx:else>🅿️</view>
         <view class="service-item__text">
@@ -175,7 +175,7 @@
         <view class="section__title">文旅路线推荐</view>
       </view>
     </view>
-    <view class="route-card" wx:for="{{routes}}" wx:key="title" bindtap="onRoutesTap" data-id="{{item.id}}">
+    <view class="route-card" wx:for="{{routes}}" wx:key="index" bindtap="onRoutesTap" data-id="{{item.id}}">
       <view>
         <view class="route-card__title">{{item.title}}</view>
         <view class="route-card__meta">{{item.meta}}</view>
@@ -191,7 +191,7 @@
         <view class="section__title">亲子与研学活动</view>
       </view>
     </view>
-    <view class="activity-card" wx:for="{{activities}}" wx:key="title" bindtap="onActivityDetailTap" data-id="{{item.id}}">
+    <view class="activity-card" wx:for="{{activities}}" wx:key="index" bindtap="onActivityDetailTap" data-id="{{item.id}}">
       <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="activity-card__img"></image>
       <view wx:else class="activity-card__icon">🎨</view>
       <view class="activity-card__info">

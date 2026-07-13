@@ -322,3 +322,31 @@
   font-weight: 300;
   line-height: 1;
 }
+
+.setting-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding-top: 24rpx;
+}
+
+.setting-switch-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-switch-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d2129;
+}
+
+.setting-switch-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.45;
+  color: #86909c;
+}

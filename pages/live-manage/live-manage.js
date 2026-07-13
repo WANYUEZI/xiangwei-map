@@ -11,6 +11,8 @@ Page({
     adSkipDuration: 3,
     adSettingId: '',
     savingSetting: false,
+    allowSkip: true,
+    showForAdmin: true,
 
     // 开屏模式
     adMode: 'poster',          // poster | survey | text | live
@@ -60,6 +62,8 @@ Page({
         var animation = cfg.animation || 'fade';
         this.setData({
           adSkipDuration: cfg.skipDuration || 3,
+          allowSkip: cfg.allowSkip !== false,
+          showForAdmin: cfg.showForAdmin !== false,
           adSettingId: cfg._id || '',
           adMode: adMode,
           adModeIndex: this.data.adModeValues.indexOf(adMode),
@@ -124,6 +128,14 @@ Page({
     this.setData({ adSkipDuration: e.detail.value });
   },
 
+  onAllowSkipChange(e) {
+    this.setData({ allowSkip: e.detail.value });
+  },
+
+  onShowForAdminChange(e) {
+    this.setData({ showForAdmin: e.detail.value });
+  },
+
   onAdModeChange(e) {
     var idx = e.detail.value;
     this.setData({
@@ -173,6 +185,8 @@ Page({
     var payload = {
       key: 'ad_config',
       skipDuration: this.data.adSkipDuration,
+      allowSkip: this.data.allowSkip,
+      showForAdmin: this.data.showForAdmin,
       adMode: this.data.adMode,
       surveyId: this.data.adMode === 'survey' ? this.data.surveyId : '',
       surveyPrompt: this.data.surveyPrompt,

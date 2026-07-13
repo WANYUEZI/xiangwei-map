@@ -688,6 +688,16 @@ Page({
   // ==================== 联系商家 ====================
 
   // 点击联系商家 → 显示联系方式
+  onSharePhotoTap() {
+    const target = encodeURIComponent((this.data.content && this.data.content.title) || '');
+    wx.navigateTo({ url: '/pages/user-reviews/user-reviews?target=' + target + '&photo=1' });
+  },
+
+  onReviewTap() {
+    const target = encodeURIComponent((this.data.content && this.data.content.title) || '');
+    wx.navigateTo({ url: '/pages/user-reviews/user-reviews?target=' + target });
+  },
+
   onContactTap() {
     var contact = this.data.content.contact;
     if (!contact) {

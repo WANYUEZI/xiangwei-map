@@ -12,11 +12,23 @@
 
 // ==================== 读操作（前端直接读） ====================
 
+function isCollectionNotFound(err) {
+  const msg = String((err && (err.errMsg || err.message)) || err || '');
+  return (err && err.errCode === -502005)
+    || msg.indexOf('DATABASE_COLLECTION_NOT_EXIST') >= 0
+    || msg.indexOf('collection not exists') >= 0
+    || msg.indexOf('Db or Table not exist') >= 0;
+}
+
+function isOptionalCollection(collection) {
+  return collection === 'fav_shops';
+}
+
 /**
- * 查询集合（带 _openid 自动过滤当前用户数据）
- * @param {string} collection  集合名，如 'bookings'
+ * Query collection records.
+ * @param {string} collection  Collection name, for example 'bookings'
  * @param {object} options     { where, limit, orderBy, field }
- * @returns {Promise<Array>}   查询结果数组
+ * @returns {Promise<Array>}   Query result list
  */
 function query(collection, options = {}) {
   const db = wx.cloud.database();
@@ -44,7 +56,13 @@ function query(collection, options = {}) {
   }
 
   return q.get().then(res => res.data).catch(err => {
-    console.error('[cloud-db] query 失败:', collection, err);
+    if (isCollectionNotFound(err)) {
+      if (!isOptionalCollection(collection)) {
+        console.warn('[cloud-db] collection not found:', collection);
+      }
+      return [];
+    }
+    console.error('[cloud-db] query failed:', collection, err);
     return [];
   });
 }
@@ -117,7 +135,10 @@ function add(collection, data) {
       return res._id;
     })
     .catch(err => {
-      console.error('[cloud-db] add 失败:', collection, err);
+      if (isCollectionNotFound(err) && isOptionalCollection(collection)) {
+        return '';
+      }
+      console.error('[cloud-db] add failed:', collection, err);
       return Promise.reject(err);
     });
 }
@@ -234,6 +255,55 @@ function getTempFileURLs(fileIDs) {
 /**
  * 删除云存储文件
  */
+function compressLocalImage(filePath, quality) {
+  if (!filePath || isCloudFileID(filePath) || /^https?:\/\//.test(filePath)) {
+    return Promise.resolve(filePath || '');
+  }
+  if (!wx.compressImage) return Promise.resolve(filePath);
+
+  return new Promise(resolve => {
+    wx.compressImage({
+      src: filePath,
+      quality: quality || 60,
+      success: res => resolve(res.tempFilePath || filePath),
+      fail: () => resolve(filePath)
+    });
+  });
+}
+
+function getFileExtension(filePath) {
+  const matched = String(filePath || '').match(/\.([a-zA-Z0-9]+)(?:\?|$)/);
+  const ext = matched ? matched[1].toLowerCase() : 'jpg';
+  return ['jpg', 'jpeg', 'png', 'gif', 'webp'].indexOf(ext) >= 0 ? ext : 'jpg';
+}
+
+function readFileAsBase64(filePath) {
+  return new Promise((resolve, reject) => {
+    wx.getFileSystemManager().readFile({
+      filePath: filePath,
+      encoding: 'base64',
+      success: res => resolve(res.data),
+      fail: reject
+    });
+  });
+}
+
+function prepareImagesForCloudFunction(filePaths, options = {}) {
+  const quality = options.quality || 60;
+  return Promise.all((filePaths || []).map(filePath => {
+    if (!filePath) return Promise.resolve(null);
+    if (isCloudFileID(filePath)) return Promise.resolve({ fileID: filePath });
+    if (/^https?:\/\//.test(filePath)) return Promise.resolve({ url: filePath });
+
+    return compressLocalImage(filePath, quality).then(compressedPath => {
+      return readFileAsBase64(compressedPath).then(base64 => ({
+        base64: base64,
+        ext: getFileExtension(compressedPath || filePath)
+      }));
+    });
+  })).then(files => files.filter(Boolean));
+}
+
 function deleteFile(fileID) {
   if (!fileID) return Promise.resolve();
   return wx.cloud.deleteFile({ fileList: [fileID] });
@@ -284,6 +354,7 @@ module.exports = {
   isCloudFileID,
   getTempFileURL,
   getTempFileURLs,
+  prepareImagesForCloudFunction,
   deleteFile,
   // 身份
   getOpenid,

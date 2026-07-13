@@ -99,6 +99,24 @@
   </view>
 
   <!-- 保存按钮 -->
+
+  <view class="setting-card">
+    <view class="setting-title">播放控制</view>
+    <view class="setting-switch-row">
+      <view class="setting-switch-copy">
+        <text class="setting-switch-title">允许手动跳过</text>
+        <text class="setting-switch-desc">关闭后隐藏右上角跳过按钮，仍按跳过时长自动进入首页</text>
+      </view>
+      <switch checked="{{allowSkip}}" color="#2f6b4f" bindchange="onAllowSkipChange" />
+    </view>
+    <view class="setting-switch-row">
+      <view class="setting-switch-copy">
+        <text class="setting-switch-title">管理员播放开屏</text>
+        <text class="setting-switch-desc">关闭后管理员账号打开小程序时直接进入首页</text>
+      </view>
+      <switch checked="{{showForAdmin}}" color="#2f6b4f" bindchange="onShowForAdminChange" />
+    </view>
+  </view>
   <view class="setting-save-btn {{savingSetting ? 'setting-save-btn--disabled' : ''}}" bindtap="onSaveSetting">
     <text>{{savingSetting ? '保存中...' : '保存开屏设置'}}</text>
   </view>

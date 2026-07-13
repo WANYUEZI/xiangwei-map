@@ -8,6 +8,8 @@ Page({
     skipDuration: 3,
     autoSkipCount: 3,
     autoSkipTimer: null,
+    allowSkip: true,
+    showForAdmin: true,
 
     // 直播信息
     liveEvent: null,
@@ -52,14 +54,26 @@ Page({
 
   // ==================== 开屏设置 ====================
 
+  isAdminUser() {
+    const loginState = wx.getStorageSync('loginState') || {};
+    return !!loginState.isAdmin;
+  },
+
   fetchSettings() {
     db.query('settings', { where: { key: 'ad_config' } }).then(list => {
       const cfg = (list && list.length > 0) ? list[0] : null;
+      const showForAdmin = cfg ? cfg.showForAdmin !== false : true;
+      if (!showForAdmin && this.isAdminUser()) {
+        wx.switchTab({ url: '/pages/home/home' });
+        return;
+      }
       if (cfg) {
         var adMode = cfg.adMode || 'poster';
         var animation = cfg.animation || 'fade';
         this.setData({
           skipDuration: cfg.skipDuration || 3,
+          allowSkip: cfg.allowSkip !== false,
+          showForAdmin: showForAdmin,
           adMode: adMode,
           adText: cfg.adText || '欢迎来到乡味地图',
           adTextColor: cfg.adTextColor || '#ffffff',
@@ -322,6 +336,7 @@ Page({
   },
 
   onSkipTap() {
+    if (!this.data.allowSkip) return;
     this.clearAutoSkip();
     wx.switchTab({ url: '/pages/home/home' });
   },

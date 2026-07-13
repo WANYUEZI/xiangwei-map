@@ -45,7 +45,10 @@
     </view>
 
     <view class="panel">
-      <view class="section-title">用户评价</view>
+      <view class="section-bar">
+        <view class="section-title">用户评价</view>
+        <view class="section-action" bindtap="onReviewTap">写评价</view>
+      </view>
       <view class="comment" wx:for="{{content.comments}}" wx:key="*this">{{item}}</view>
     </view>
   </view>
@@ -94,14 +97,20 @@
     </view>
 
     <view class="panel" wx:if="{{!isFacility}}">
-      <view class="section-title">晒图活动</view>
+      <view class="section-bar">
+        <view class="section-title">晒图活动</view>
+        <view class="section-action" bindtap="onSharePhotoTap">去晒图</view>
+      </view>
       <view class="photo-row">
         <view class="photo" wx:for="{{content.photos}}" wx:key="*this">{{item}}</view>
       </view>
     </view>
 
     <view class="panel" wx:if="{{!isFacility}}">
-      <view class="section-title">用户评价</view>
+      <view class="section-bar">
+        <view class="section-title">用户评价</view>
+        <view class="section-action" bindtap="onReviewTap">写评价</view>
+      </view>
       <view class="comment" wx:for="{{content.comments}}" wx:key="*this">{{item}}</view>
     </view>
   </view>

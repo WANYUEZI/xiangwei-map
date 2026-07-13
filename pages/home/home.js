@@ -1,5 +1,56 @@
 const db = require('../../utils/cloud-db.js');
 
+function normalizeImageUrl(value) {
+  if (typeof value !== 'string') return '';
+  var url = value.trim();
+  if (!url || url === '<URL>' || url === 'URL' || url === 'undefined' || url === 'null') return '';
+  if (url.indexOf('<') >= 0 || url.indexOf('>') >= 0) return '';
+  return url;
+}
+
+function normalizeImageList(value) {
+  if (Array.isArray(value)) {
+    return value.map(normalizeImageUrl).filter(function(url) { return !!url; });
+  }
+  var single = normalizeImageUrl(value);
+  return single ? [single] : [];
+}
+
+function resolveCloudImageFields(items, fields) {
+  items = items || [];
+  var fileIDs = [];
+  items.forEach(function(item) {
+    fields.forEach(function(field) {
+      var value = item[field];
+      if (Array.isArray(value)) {
+        value.forEach(function(url) {
+          if (db.isCloudFileID(url) && fileIDs.indexOf(url) < 0) fileIDs.push(url);
+        });
+      } else if (db.isCloudFileID(value) && fileIDs.indexOf(value) < 0) {
+        fileIDs.push(value);
+      }
+    });
+  });
+
+  if (!fileIDs.length) return Promise.resolve(items);
+
+  return db.getTempFileURLs(fileIDs).then(function(urlMap) {
+    items.forEach(function(item) {
+      fields.forEach(function(field) {
+        var value = item[field];
+        if (Array.isArray(value)) {
+          item[field] = value.map(function(url) {
+            return normalizeImageUrl(urlMap[url] || url);
+          }).filter(function(url) { return !!url; });
+        } else {
+          item[field] = normalizeImageUrl(urlMap[value] || value);
+        }
+      });
+    });
+    return items;
+  });
+}
+
 Page({
   data: {
     // ====== 天气相关 ======
@@ -275,20 +326,16 @@ Page({
           return {
             id: item._id,
             title: item.title || '',
-            image: item.image || '',
+            image: normalizeImageUrl(item.image),
             linkType: item.linkType || 'none',
             linkId: item.linkId || ''
           };
         });
 
-        var bannerImages = banners.map(function(item) { return item.image; }).filter(db.isCloudFileID);
-        db.getTempFileURLs(bannerImages).then(function(urlMap) {
-          banners.forEach(function(item) {
-            if (urlMap[item.image]) {
-              item.image = urlMap[item.image];
-            }
+        resolveCloudImageFields(banners, ['image']).then(function(resolved) {
+          that.setData({
+            banners: resolved.filter(function(item) { return !!item.image; })
           });
-          that.setData({ banners: banners });
         });
       } else {
         that.setData({ banners: [] });
@@ -308,11 +355,13 @@ Page({
             starFills: item.starFills || that.generateStars(item.score),
             desc: item.desc || '',
             coverClass: item.coverClass || 'shop-card__photo--gold',
-            images: item.images || [],
+            images: normalizeImageList(item.images || item.image || item.coverImage),
             id: item.id || item._id
           };
         });
-        that.setData({ shops: shops });
+        resolveCloudImageFields(shops, ['images']).then(function(resolved) {
+          that.setData({ shops: resolved });
+        });
       }
     }).catch(function() {});
 
@@ -324,7 +373,7 @@ Page({
             name: item.name || item.title,
             label: item.label || item.coverTag || '淘宝在售',
             colorClass: item.colorClass || 'product-card--green',
-            images: item.images || [],
+            images: normalizeImageList(item.images || item.image || item.coverImage),
             id: item.id || item._id
           };
         });
@@ -340,11 +389,13 @@ Page({
             desc: item.coverSummary || item.summary || '',
             emoji: emojis[i] || '🌾',
             gradient: gradients[i] || gradients[0],
-            images: item.images || [],
+            images: normalizeImageList(item.images || item.image || item.coverImage),
             id: item.id || item._id
           };
         });
-        that.setData({ farmProducts: farmProducts, featuredProducts: featured });
+        resolveCloudImageFields(farmProducts.concat(featured), ['images']).then(function() {
+          that.setData({ farmProducts: farmProducts, featuredProducts: featured });
+        });
       }
     }).catch(function() {});
 
@@ -370,11 +421,13 @@ Page({
           return {
             name: item.name || item.title,
             count: item.count || '',
-            images: item.images || [],
+            images: normalizeImageList(item.images || item.image || item.coverImage),
             id: item.id || item._id
           };
         });
-        that.setData({ services: services });
+        resolveCloudImageFields(services, ['images']).then(function(resolved) {
+          that.setData({ services: resolved });
+        });
       }
     }).catch(function() {});
 
@@ -387,12 +440,14 @@ Page({
             title: item.title || item.name,
             time: item.time || '',
             remain: item.remain || '',
-            images: item.images || [],
+            images: normalizeImageList(item.images || item.image || item.coverImage),
             id: item.id || item._id,
             used: myBookings.some(function(b) { return b.id === (item.id || item._id); })
           };
         });
-        that.setData({ activities: activities });
+        resolveCloudImageFields(activities, ['images']).then(function(resolved) {
+          that.setData({ activities: resolved });
+        });
       }
     }).catch(function() {});
   },

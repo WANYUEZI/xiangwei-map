@@ -1,52 +1,31 @@
 <view class="page">
-  <!-- 页面标题 -->
   <view class="header">
     <text class="eyebrow">我的反馈</text>
     <view class="title">评价留言</view>
   </view>
 
-  <!-- 评价表单 -->
   <view class="form-card">
     <view class="form-title">发表评价</view>
-    
-    <!-- 评价目标 -->
+
     <view class="form-item">
       <text class="form-label">评价对象</text>
-      <input 
-        placeholder="请输入店铺或路线名称" 
-        value="{{reviewTarget}}"
-        bindinput="onTargetInput"
-      />
+      <input placeholder="请输入店铺、路线或活动名称" value="{{reviewTarget}}" bindinput="onTargetInput" />
     </view>
 
-    <!-- 评分 -->
     <view class="form-item">
       <text class="form-label">评分</text>
       <view class="star-rating">
-        <view 
-          class="star {{score > index ? 'star--filled' : ''}}"
-          wx:for="{{5}}"
-          wx:key="index"
-          data-score="{{index + 1}}"
-          bindtap="onStarTap"
-        >★</view>
+        <view class="star {{score > index ? 'star--filled' : ''}}" wx:for="{{5}}" wx:key="index" data-score="{{index + 1}}" bindtap="onStarTap">★</view>
         <text class="score-text">{{score}}分</text>
       </view>
     </view>
 
-    <!-- 评价文字 -->
     <view class="form-item">
       <text class="form-label">评价内容</text>
-      <textarea 
-        placeholder="分享你的体验，帮助更多人" 
-        value="{{reviewText}}"
-        bindinput="onTextInput"
-        maxlength="500"
-      ></textarea>
+      <textarea placeholder="分享你的体验，帮助更多人" value="{{reviewText}}" bindinput="onTextInput" maxlength="500"></textarea>
       <text class="char-count">{{reviewText.length}}/500</text>
     </view>
 
-    <!-- 图片上传 -->
     <view class="form-item">
       <text class="form-label">上传图片（可选）</text>
       <view class="image-list">
@@ -61,11 +40,9 @@
       </view>
     </view>
 
-    <!-- 提交按钮 -->
-    <button class="submit-btn" bindtap="onSubmitReview">提交评价</button>
+    <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmitReview">{{submitting ? '提交中...' : '提交评价'}}</button>
   </view>
 
-  <!-- 评价列表 -->
   <view class="section-header">
     <text class="section-title">全部评价（{{reviews.length}}）</text>
   </view>
@@ -75,7 +52,6 @@
   </view>
 
   <view class="review-card" wx:for="{{reviews}}" wx:key="id">
-    <!-- 评价头部 -->
     <view class="review-top">
       <view class="review-target">
         <text class="review-target-name">{{item.target}}</text>
@@ -83,50 +59,23 @@
       </view>
       <view class="review-rating">
         <view class="rating-stars">
-          <text 
-            class="rating-star {{item.starFills[index] > 0 ? 'star-filled' : ''}}"
-            wx:for="{{5}}"
-            wx:for-item="star"
-            wx:for-index="index"
-            wx:key="index"
-          >★</text>
+          <text class="rating-star {{item.starFills[index] > 0 ? 'star-filled' : ''}}" wx:for="{{5}}" wx:for-item="star" wx:for-index="index" wx:key="index">★</text>
         </view>
         <text class="review-score">{{item.score}}分</text>
       </view>
     </view>
 
-    <!-- 评价内容 -->
     <view class="review-text">{{item.text}}</view>
 
-    <!-- 评价图片 -->
-    <view class="review-images" wx:if="{{item.images && item.images.length > 0}}">
-      <image 
-        wx:for="{{item.images}}"
-        wx:for-item="img"
-        wx:key="*this"
-        src="{{img}}"
-        mode="aspectFill"
-        class="review-image"
-      ></image>
+    <view class="review-images" wx:if="{{item.displayImages && item.displayImages.length > 0}}">
+      <image wx:for="{{item.displayImages}}" wx:for-item="img" wx:key="*this" src="{{img}}" mode="aspectFill" class="review-image" data-url="{{img}}" data-urls="{{item.displayImages}}" bindtap="onPreviewImage"></image>
     </view>
 
-    <!-- 评价底部 -->
     <view class="review-bottom">
       <view class="review-actions">
-        <text 
-          class="action-like"
-          data-id="{{item.id}}"
-          data-default="{{item.isDefault}}"
-          bindtap="onLikeTap"
-        >👍 {{item.likes || 0}}</text>
+        <text class="action-like" data-id="{{item.id}}" data-default="{{item.isDefault}}" bindtap="onLikeTap">赞 {{item.likes || 0}}</text>
       </view>
-      <text 
-        class="action-delete"
-        data-id="{{item.id}}"
-        data-default="{{item.isDefault}}"
-        bindtap="onDeleteReview"
-        wx:if="{{!item.isDefault}}"
-      >删除</text>
+      <text class="action-delete" data-id="{{item.id}}" data-default="{{item.isDefault}}" bindtap="onDeleteReview" wx:if="{{!item.isDefault}}">删除</text>
     </view>
   </view>
 </view>

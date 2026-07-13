@@ -6,7 +6,6 @@
       <text class="poster-fallback-title">乡味地图</text>
       <text class="poster-fallback-sub">本地游 · 农产品 · 文旅路线</text>
     </view>
-    <image wx:if="{{!posterError}}" class="poster" src="/assets/poster.png" mode="aspectFill" bindtap="onPosterTap" binderror="onPosterError" />
 
     <!-- 直播预告标签 -->
     <view class="live-tag {{animClass}}" wx:if="{{liveEvent}}" bindtap="onLiveTagTap">
@@ -77,7 +76,7 @@
   </block>
 
   <!-- ====== 跳过按钮（所有模式通用） ====== -->
-  <view class="skip" bindtap="onSkipTap">
+  <view class="skip" wx:if="{{allowSkip}}" bindtap="onSkipTap">
     <text class="skip-text">跳过 ({{autoSkipCount}})</text>
   </view>
 </view>
