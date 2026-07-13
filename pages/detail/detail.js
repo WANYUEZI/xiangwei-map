@@ -175,6 +175,62 @@ const DETAIL_CONTENT = {
       "一口下去全是童年味道，太怀念了！",
       "包装精美，送人很有仪式感。"
     ]
+  },
+  // ====== 便民设施详情 ======
+  "service-center": {
+    "mode": "generic",
+    "title": "游客服务中心",
+    "eyebrow": "便民设施",
+    "summary": "位于新亨镇核心区域，提供游览咨询、休息座椅和路线指引资料，是您探索乡味地图的第一站。服务中心内设有地图展示区、饮品补给和充电接口，方便游客规划行程。",
+    "images": [],
+    "comments": [
+      "服务人员热情，免费领取游览路线图和手绘地图。",
+      "里面还有饮水机和手机充电线，非常贴心！"
+    ]
+  },
+  "service-parking": {
+    "mode": "generic",
+    "title": "古巷停车场",
+    "eyebrow": "便民设施",
+    "summary": "约 48 个车位的大型停车场，紧邻美食街入口，步行即可到达粿条汤老店和手工面坊。停车场支持扫码支付，夜间有照明设施，安全便捷。",
+    "images": [],
+    "comments": [
+      "车位充足，离美食街就两步路，非常方便。",
+      "扫码支付很快，还有夜间照明。"
+    ]
+  },
+  "service-charging": {
+    "mode": "generic",
+    "title": "东埕充电站",
+    "eyebrow": "便民设施",
+    "summary": "配备 8 个直流快充桩，支持主流新能源汽车品牌，扫码即可启动充电。充电站旁设有遮阳休息区和小卖部，充电等候不无聊。",
+    "images": [],
+    "comments": [
+      "快充速度很快，半小时就能充到80%。",
+      "旁边有休息区，等候时间也不会无聊。"
+    ]
+  },
+  "service-restroom": {
+    "mode": "generic",
+    "title": "墙绘广场洗手间",
+    "eyebrow": "便民设施",
+    "summary": "位于亲子墙绘区旁边，干净整洁，配有母婴室和无障碍设施。洗手间外墙绘有色彩鲜艳的乡村主题壁画，是打卡拍照的好点位。",
+    "images": [],
+    "comments": [
+      "非常干净，还有母婴室，带小朋友来很安心。",
+      "外墙彩绘太美了，洗手间也能打卡！"
+    ]
+  },
+  "service-shop": {
+    "mode": "generic",
+    "title": "村口便民超市",
+    "eyebrow": "便民设施",
+    "summary": "位于村口交通枢纽，提供饮用水、雨具、简餐补给和本地特产小包装试吃。超市还代售文创纪念品和乡味地图明信片，是补给和选购伴手礼的一站式站点。",
+    "images": [],
+    "comments": [
+      "雨伞和矿泉水随时有，太实用了。",
+      "买了几包菜脯小包装试吃，好吃又方便携带。"
+    ]
   }
 };
 function buildGenericContent(id) {
@@ -301,7 +357,7 @@ Page({
     var content = {
       mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
       title: title,
-      eyebrow: item.eyebrow || (isFarm ? '农产品展示' : '特色介绍'),
+      eyebrow: item.eyebrow || (isFarm ? '农产品展示' : (isFacility ? '便民设施' : '特色介绍')),
       coverTag: item.coverTag || item.label || '',
       coverSummary: item.coverSummary || item.desc || item.summary || '',
       summary: item.summary || item.intro || '',
@@ -309,7 +365,8 @@ Page({
       storyPoints: item.storyPoints || [],
       comments: item.comments || [],
       coverImage: item.coverImage || '',
-      images: item.images || []
+      images: item.images || [],
+      photos: item.photos || []
     };
 
     // 云文件 ID 转临时 URL
@@ -349,9 +406,11 @@ Page({
     });
   },
 
-  onNavigateTap() {
-    wx.navigateTo({
-      url: "/pages/map/map"
+  onPendingFeatureTap() {
+    wx.showToast({
+      title: '该功能待开发',
+      icon: 'none',
+      duration: 2000
     });
   },
 

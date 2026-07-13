@@ -39,7 +39,7 @@
     <view class="panel">
       <view class="section-title">互动入口</view>
       <view class="actions">
-        <button bindtap="onNavigateTap">前往展销点</button>
+        <button bindtap="onPendingFeatureTap">前往展销点</button>
         <button class="ghost" bindtap="onLikeTap">加入想买</button>
       </view>
     </view>
@@ -63,10 +63,10 @@
 
     <view class="panel">
       <view class="title">{{content.title}}</view>
-      <view class="meta">图文介绍 · 用户评价 · 一键导航</view>
+      <view class="meta">图文介绍 · 用户评价</view>
       <view class="desc">{{content.summary}}</view>
       <view class="actions">
-        <button bindtap="onNavigateTap">导航前往</button>
+        <button bindtap="onPendingFeatureTap">查看详情</button>
         <button class="ghost" bindtap="onLikeTap">加入想买</button>
       </view>
     </view>

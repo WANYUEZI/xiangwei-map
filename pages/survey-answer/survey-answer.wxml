@@ -21,17 +21,17 @@
 
       <!-- 单选题 -->
       <radio-group wx:if="{{q.type === 'single'}}" bindchange="onSingleChange" data-qid="{{q.id}}">
-        <label class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt">
-          <radio value="{{opt}}" color="#2f6b4f" checked="{{answers[q.id] === opt}}" />
-          <text class="option-text">{{opt}}</text>
+        <label class="option-row" wx:for="{{q.options}}" wx:key="id" wx:for-item="opt">
+          <radio value="{{opt.text}}" color="#2f6b4f" checked="{{answers[q.id] === opt.text}}" />
+          <text class="option-text">{{opt.text}}</text>
         </label>
       </radio-group>
 
       <!-- 多选题 -->
       <checkbox-group wx:elif="{{q.type === 'multiple'}}" bindchange="onMultipleChange" data-qid="{{q.id}}">
-        <label class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt">
-          <checkbox value="{{opt}}" color="#2f6b4f" checked="{{answers[q.id].indexOf(opt) >= 0}}" />
-          <text class="option-text">{{opt}}</text>
+        <label class="option-row" wx:for="{{q.options}}" wx:key="id" wx:for-item="opt">
+          <checkbox value="{{opt.text}}" color="#2f6b4f" />
+          <text class="option-text">{{opt.text}}</text>
         </label>
       </checkbox-group>
 

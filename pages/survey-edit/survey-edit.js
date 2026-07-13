@@ -1,6 +1,9 @@
 // pages/survey-edit/survey-edit.js
 const db = require('../../utils/cloud-db.js');
 
+// 题型与 picker 索引的映射
+const TYPE_LIST = ['single', 'multiple', 'text'];
+
 Page({
   data: {
     id: '',
@@ -29,10 +32,38 @@ Page({
     db.getById('surveys', id).then(data => {
       wx.hideLoading();
       if (data) {
+        // 兼容旧数据：将字符串数组格式的 options 转换为对象格式
+        const questions = (data.questions && data.questions.length > 0 ? data.questions : [this.newQuestion('single')]).map(q => {
+          // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
+          let qType = q.type;
+          if (typeof qType === 'number') {
+            qType = TYPE_LIST[qType] || 'single';
+          }
+          const normalized = {
+            id: q.id || ('q' + Date.now() + Math.floor(Math.random() * 1000)),
+            type: qType,
+            title: q.title || '',
+            required: q.required !== undefined ? q.required : true
+          };
+          if (normalized.type === 'single' || normalized.type === 'multiple') {
+            if (q.options && q.options.length > 0) {
+              // 兼容旧格式（字符串数组）和新格式（对象数组）
+              normalized.options = q.options.map(opt => {
+                if (typeof opt === 'string') {
+                  return { id: this.genOptId(), text: opt };
+                }
+                return { id: opt.id || this.genOptId(), text: opt.text || '' };
+              });
+            } else {
+              normalized.options = [this.newOption(), this.newOption()];
+            }
+          }
+          return normalized;
+        });
         this.setData({
           title: data.title || '',
           description: data.description || '',
-          questions: data.questions && data.questions.length > 0 ? data.questions : [this.newQuestion('single')]
+          questions: questions
         });
       }
     }).catch(err => {
@@ -40,6 +71,15 @@ Page({
       console.error('[survey-edit] 加载失败:', err);
       wx.showToast({ title: '加载失败', icon: 'none' });
     });
+  },
+
+  // 生成唯一选项 ID
+  genOptId() {
+    return 'opt_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  },
+
+  newOption() {
+    return { id: this.genOptId(), text: '' };
   },
 
   newQuestion(type) {
@@ -50,7 +90,7 @@ Page({
       required: true
     };
     if (type === 'single' || type === 'multiple') {
-      q.options = ['', ''];
+      q.options = [this.newOption(), this.newOption()];
     }
     return q;
   },
@@ -74,18 +114,23 @@ Page({
 
   onTypeChange(e) {
     const index = e.currentTarget.dataset.index;
-    const newType = e.detail.value;
+    // picker 返回的是索引（0/1/2），需要映射为类型字符串
+    const pickerIndex = e.detail.value;
+    const newType = TYPE_LIST[pickerIndex];
     const question = this.data.questions[index];
-    const updated = { type: newType };
+
+    const updateData = {
+      [`questions[${index}].type`]: newType
+    };
+
+    // 切换到单选/多选时，确保有至少2个选项
     if (newType === 'single' || newType === 'multiple') {
       if (!question.options || question.options.length < 2) {
-        updated.options = ['', ''];
+        updateData[`questions[${index}].options`] = [this.newOption(), this.newOption()];
       }
     }
-    this.setData({
-      [`questions[${index}].type`]: newType,
-      [`questions[${index}].options`]: updated.options || question.options
-    });
+
+    this.setData(updateData);
   },
 
   onRequiredChange(e) {
@@ -96,20 +141,21 @@ Page({
   onOptionInput(e) {
     const index = e.currentTarget.dataset.index;
     const optIndex = e.currentTarget.dataset.opt;
-    this.setData({ [`questions[${index}].options[${optIndex}]`]: e.detail.value });
+    this.setData({ [`questions[${index}].options[${optIndex}].text`]: e.detail.value });
   },
 
   addOption(e) {
     const index = e.currentTarget.dataset.index;
-    const options = this.data.questions[index].options;
-    options.push('');
+    // 使用副本避免直接修改 this.data
+    const options = this.data.questions[index].options.slice();
+    options.push(this.newOption());
     this.setData({ [`questions[${index}].options`]: options });
   },
 
   removeOption(e) {
     const index = e.currentTarget.dataset.index;
     const optIndex = e.currentTarget.dataset.opt;
-    const options = this.data.questions[index].options;
+    const options = this.data.questions[index].options.slice();
     if (options.length <= 2) {
       wx.showToast({ title: '至少保留2个选项', icon: 'none' });
       return;
@@ -119,7 +165,7 @@ Page({
   },
 
   addQuestion() {
-    const questions = this.data.questions;
+    const questions = this.data.questions.slice();
     questions.push(this.newQuestion('single'));
     this.setData({ questions });
   },
@@ -135,7 +181,7 @@ Page({
       content: '删除这道问题？',
       success: (res) => {
         if (res.confirm) {
-          const questions = this.data.questions;
+          const questions = this.data.questions.slice();
           questions.splice(index, 1);
           this.setData({ questions });
         }
@@ -158,7 +204,7 @@ Page({
         return false;
       }
       if (q.type === 'single' || q.type === 'multiple') {
-        const validOpts = q.options.filter(o => o.trim());
+        const validOpts = q.options.filter(o => o.text.trim());
         if (validOpts.length < 2) {
           wx.showToast({ title: `第${i + 1}题至少2个选项`, icon: 'none' });
           return false;
@@ -175,11 +221,11 @@ Page({
     this.setData({ saving: true });
     wx.showLoading({ title: '保存中...' });
 
-    // 清理空选项
+    // 清理空选项，将对象格式转换回字符串数组（保持数据库格式兼容）
     const cleanQuestions = this.data.questions.map(q => {
       const cleaned = { id: q.id, type: q.type, title: q.title.trim(), required: q.required };
       if (q.type === 'single' || q.type === 'multiple') {
-        cleaned.options = q.options.filter(o => o.trim());
+        cleaned.options = q.options.filter(o => o.text.trim()).map(o => o.text.trim());
       }
       return cleaned;
     });

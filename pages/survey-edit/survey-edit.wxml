@@ -27,9 +27,9 @@
 
     <!-- 选项列表（单选/多选题）-->
     <block wx:if="{{q.type === 'single' || q.type === 'multiple'}}">
-      <view class="option-row" wx:for="{{q.options}}" wx:key="*this" wx:for-item="opt" wx:for-index="optIndex">
+      <view class="option-row" wx:for="{{q.options}}" wx:key="id" wx:for-item="opt" wx:for-index="optIndex">
         <text class="option-marker">{{q.type === 'single' ? '○' : '□'}}</text>
-        <input class="option-input" placeholder="选项{{optIndex + 1}}" value="{{opt}}" bindinput="onOptionInput" data-index="{{qIndex}}" data-opt="{{optIndex}}" />
+        <input class="option-input" placeholder="选项{{optIndex + 1}}" value="{{opt.text}}" bindinput="onOptionInput" data-index="{{qIndex}}" data-opt="{{optIndex}}" />
         <text class="option-del" bindtap="removeOption" data-index="{{qIndex}}" data-opt="{{optIndex}}">×</text>
       </view>
       <view class="option-add" bindtap="addOption" data-index="{{qIndex}}">

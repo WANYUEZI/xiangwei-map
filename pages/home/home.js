@@ -88,10 +88,10 @@ Page({
       }
     ],
     services: [
-      { name: "停车场", count: "3处" },
-      { name: "充电桩", count: "8个" },
-      { name: "洗手间", count: "5处" },
-      { name: "便利超市", count: "2家" }
+      { name: "停车场", count: "3处", id: "service-parking", images: [] },
+      { name: "充电桩", count: "8个", id: "service-charging", images: [] },
+      { name: "洗手间", count: "5处", id: "service-restroom", images: [] },
+      { name: "便利超市", count: "2家", id: "service-shop", images: [] }
     ],
     routes: [
       {
@@ -507,8 +507,24 @@ Page({
 
   // ==================== 页面跳转 ====================
 
-  onNavigateTap: function() {
+  // 未开发功能提示弹窗（替代所有导航功能）
+  onPendingFeatureTap: function() {
+    wx.showToast({
+      title: '该功能待开发',
+      icon: 'none',
+      duration: 2000
+    });
+  },
+
+  // 便民服务浏览（跳转到便民设施详情页）
+  onServiceBrowseTap: function() {
     wx.navigateTo({ url: '/pages/map/map' });
+  },
+
+  // 便民服务单项查看详情
+  onServiceDetailTap: function(event) {
+    var id = event.currentTarget.dataset.id || 'service-parking';
+    wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
   },
 
   onRoutesTap: function() {

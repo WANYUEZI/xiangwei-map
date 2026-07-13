@@ -42,7 +42,12 @@ Page({
 
   calcStats(survey, responses) {
     if (!survey || !survey.questions) return [];
+    const typeMap = ['single', 'multiple', 'text'];
     return survey.questions.map(q => {
+      // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
+      if (typeof q.type === 'number') {
+        q.type = typeMap[q.type] || 'single';
+      }
       const result = { questionId: q.id, title: q.title, type: q.type, required: q.required, total: responses.length };
 
       if (q.type === 'single' || q.type === 'multiple') {

@@ -25,7 +25,7 @@
 
     <view class="hero__copy">老店美食、农产品直播、便民设施、文旅路线和亲子活动，一页快速找到今天的去处。</view>
     <view class="hero__actions">
-      <button class="primary-action" style="color: {{theme.primaryBtnText || '#285741'}};" bindtap="onNavigateTap">一键导航</button>
+      <button class="primary-action" style="color: {{theme.primaryBtnText || '#285741'}};" bindtap="onPendingFeatureTap">一键导航</button>
       <button class="ghost-action" bindtap="onRoutesTap">查看路线</button>
     </view>
     <view class="stats">
@@ -87,7 +87,7 @@
         <view class="shop-card__meta">{{item.tag}}</view>
         <view class="shop-card__desc">{{item.desc}}</view>
         <view class="shop-card__actions">
-          <button catchtap="onNavigateTap">导航到店</button>
+          <button catchtap="onDetailTap" data-id="{{item.id}}">查看详情</button>
           <text>评价留言</text>
         </view>
       </view>
@@ -134,7 +134,7 @@
         <view class="section__title">附近设施标注</view>
       </view>
     </view>
-    <view class="map-panel" bindtap="onNavigateTap">
+    <view class="map-panel" bindtap="onServiceBrowseTap">
       <view class="map-pin map-pin--one">P</view>
       <view class="map-pin map-pin--two">充</view>
       <view class="map-pin map-pin--three">WC</view>
@@ -143,7 +143,7 @@
       <text class="map-panel__hint">点位导航示意</text>
     </view>
     <view class="service-grid">
-      <view class="service-item" wx:for="{{services}}" wx:key="name" bindtap="onNavigateTap">
+      <view class="service-item" wx:for="{{services}}" wx:key="name" bindtap="onServiceDetailTap" data-id="{{item.id}}">
         <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="service-item__img"></image>
         <view class="service-item__fallback" wx:else>🅿️</view>
         <view class="service-item__text">

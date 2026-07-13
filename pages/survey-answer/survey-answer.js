@@ -42,6 +42,25 @@ Page({
   loadSurvey() {
     db.getById('surveys', this.data.surveyId).then(data => {
       if (data) {
+        // 规范化选项数据：兼容字符串数组和对象数组，确保有唯一 id 供 wx:key 使用
+        if (data.questions) {
+          data.questions = data.questions.map(q => {
+            // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
+            const typeMap = ['single', 'multiple', 'text'];
+            if (typeof q.type === 'number') {
+              q.type = typeMap[q.type] || 'single';
+            }
+            if (q.options && q.options.length > 0) {
+              q.options = q.options.map((opt, i) => {
+                if (typeof opt === 'string') {
+                  return { id: 'opt_' + q.id + '_' + i, text: opt };
+                }
+                return { id: opt.id || ('opt_' + q.id + '_' + i), text: opt.text || '' };
+              });
+            }
+            return q;
+          });
+        }
         // 初始化答案
         const answers = {};
         (data.questions || []).forEach(q => {
