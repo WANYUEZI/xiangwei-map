@@ -206,11 +206,33 @@ Page({
       that.setData({ entries: entries });
     });
 
-    // 查询收藏店家数量
+    // 查询收藏店家数量（本地 + 云端去重）
+    var localFavIds = [];
+    try {
+      localFavIds = (wx.getStorageSync('fav_shops') || []).map(function(item) {
+        return typeof item === 'string' ? item : (item && item.shopId);
+      }).filter(function(id) { return id; });
+    } catch (e) {}
+
     db.query('fav_shops').then(function(list) {
+      var cloudIds = (list || []).map(function(item) { return item.shopId; });
+      var allIds = localFavIds.slice();
+      cloudIds.forEach(function(id) {
+        if (allIds.indexOf(id) < 0) allIds.push(id);
+      });
+      var count = allIds.length;
       var entries = that.data.entries.map(function(entry) {
         if (entry.title === '收藏店家') {
-          return Object.assign({}, entry, { count: String((list || []).length) });
+          return Object.assign({}, entry, { count: String(count) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
+    }).catch(function(err) {
+      console.error('[profile] 加载收藏数量失败:', err);
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '收藏店家') {
+          return Object.assign({}, entry, { count: String(localFavIds.length) });
         }
         return entry;
       });

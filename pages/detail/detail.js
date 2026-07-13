@@ -260,6 +260,63 @@ function sanitizeTitle(title, item, fallback) {
   return t;
 }
 
+// ==================== 本地收藏存储（离线/无云库时兜底） ====================
+
+function getLocalFavs() {
+  try {
+    var favs = wx.getStorageSync('fav_shops') || [];
+    return Array.isArray(favs) ? favs : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function migrateLocalFavs(favs) {
+  return favs.map(function(item) {
+    if (typeof item === 'string') {
+      return { shopId: item, title: '未知店铺', tag: '', desc: '', addedTime: Date.now() };
+    }
+    return item;
+  }).filter(function(item) { return item && item.shopId; });
+}
+
+function getLocalFavContent(id) {
+  if (!id) return null;
+  var favs = migrateLocalFavs(getLocalFavs());
+  var item = favs.find(function(f) { return f.shopId === id; });
+  if (!item) return null;
+  var isFarm = id.startsWith('farm-');
+  var isActivity = id.startsWith('mural-') || id === 'paint' || id === 'study';
+  var isFacility = id.startsWith('service-');
+  return {
+    mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
+    title: item.title || '未命名点位',
+    eyebrow: item.tag || (isFarm ? '农产品展示' : (isFacility ? '便民设施' : '特色介绍')),
+    coverTag: item.tag || '',
+    coverSummary: item.desc || '',
+    summary: item.desc || '',
+    contact: item.contact || null,
+    images: item.images || [],
+    photos: item.photos || []
+  };
+}
+
+function saveLocalFavs(favs) {
+  try {
+    wx.setStorageSync('fav_shops', migrateLocalFavs(favs));
+  } catch (e) {}
+}
+
+function mergeLocalContact(content, id) {
+  if (!content) return content;
+  if (content.contact) return content;
+  var localContent = getLocalFavContent(id);
+  if (localContent && localContent.contact) {
+    content.contact = localContent.contact;
+  }
+  return content;
+}
+
 Page({
   data: {
     content: buildGenericContent(""),
@@ -273,8 +330,9 @@ Page({
     const id = options.id || "";
     const that = this;
 
-    // 先从硬编码获取兜底内容
-    const fallback = DETAIL_CONTENT[id] || buildGenericContent(id);
+    // 先从硬编码获取兜底内容；若本地收藏有详情，则优先使用本地详情（离线可用）
+    var localContent = getLocalFavContent(id);
+    var fallback = DETAIL_CONTENT[id] || localContent || buildGenericContent(id);
     this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-') });
 
     // 检查是否已收藏此店铺
@@ -315,6 +373,7 @@ Page({
     db.query(collection, { where: { [idField]: id } }).then(function(data) {
       if (data && data.length > 0) {
         var content = that.buildContentFromCloud(id, data[0]);
+        content = mergeLocalContact(content, id);
         var isFac = id.startsWith('service-');
         that.setData({ content: content, isFacility: isFac });
         } else if (isLikelyId(id)) {
@@ -323,6 +382,7 @@ Page({
           if (item) {
             var realId = item.id || id;
             var content = that.buildContentFromCloud(realId, item);
+            content = mergeLocalContact(content, realId);
             var isFac = realId.startsWith('service-');
             that.setData({ content: content, currentId: realId, isFacility: isFac });
           }
@@ -343,6 +403,7 @@ Page({
         if (item) {
           var realId = item.id || id;
           var content = that.buildContentFromCloud(realId, item);
+          content = mergeLocalContact(content, realId);
           var isFac = realId.startsWith('service-');
           that.setData({ content: content, currentId: realId, isFacility: isFac });
         } else {
@@ -428,26 +489,24 @@ Page({
 
   // ==================== 收藏店铺 ====================
 
-  // 检查当前店铺是否已被收藏（优先云数据库，兜底本地存储）
+  // 检查当前店铺是否已被收藏（本地 + 云端任一收藏即视为已收藏）
   checkFavStatus(id) {
     if (!id) return;
     var that = this;
     // 先查本地存储
-    try {
-      var localFavs = wx.getStorageSync('fav_shops') || [];
-      if (localFavs.indexOf(id) >= 0) {
-        that.setData({ isFav: true });
-      }
-    } catch (e) {}
+    var localFavs = migrateLocalFavs(getLocalFavs());
+    var isLocalFav = localFavs.some(function(f) { return f.shopId === id; });
+    that.setData({ isFav: isLocalFav });
     // 再查云数据库同步状态
     db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
-      that.setData({ isFav: list && list.length > 0 });
+      var isCloudFav = list && list.length > 0;
+      that.setData({ isFav: isLocalFav || isCloudFav });
     }).catch(function() {
       // 云数据库失败不改变本地状态
     });
   },
 
-  // 点击收藏/取消收藏按钮（优先云数据库，兜底本地存储）
+  // 点击收藏/取消收藏按钮（本地优先，云端同步）
   onFavShopTap() {
     var id = this.data.currentId;
     if (!id) return;
@@ -469,8 +528,8 @@ Page({
         console.error('[detail] 查询收藏失败:', err);
       });
     } else {
-      // 添加收藏：先存本地，再尝试云数据库
-      this.updateLocalFav(id, true);
+      // 添加收藏：先存本地（含完整详情），再尝试云数据库
+      this.updateLocalFav(id, true, that.data.content);
       that.setData({ isFav: true });
       wx.showToast({ title: '收藏成功', icon: 'success' });
 
@@ -484,6 +543,7 @@ Page({
           title: that.data.content.title || '未知店铺',
           tag: that.data.content.coverTag || that.data.content.eyebrow || '',
           desc: that.data.content.summary || that.data.content.coverSummary || '',
+          contact: that.data.content.contact || null,
           createTime: new Date()
         }).catch(function(err) {
           console.error('[detail] 云数据库收藏失败:', err);
@@ -494,17 +554,31 @@ Page({
     }
   },
 
-  // 更新本地收藏存储
-  updateLocalFav(id, add) {
-    try {
-      var favs = wx.getStorageSync('fav_shops') || [];
-      if (add) {
-        if (favs.indexOf(id) < 0) favs.push(id);
+  // 更新本地收藏存储（新格式：对象数组，包含完整详情）
+  updateLocalFav(id, add, detail) {
+    var favs = migrateLocalFavs(getLocalFavs());
+    if (add) {
+      var idx = -1;
+      favs.forEach(function(f, i) { if (f.shopId === id) idx = i; });
+      var item = {
+        shopId: id,
+        title: (detail && detail.title) || '未知店铺',
+        tag: (detail && (detail.coverTag || detail.eyebrow)) || '',
+        desc: (detail && (detail.summary || detail.coverSummary)) || '',
+        contact: (detail && detail.contact) || null,
+        images: (detail && detail.images) || [],
+        photos: (detail && detail.photos) || [],
+        addedTime: Date.now()
+      };
+      if (idx >= 0) {
+        favs[idx] = item;
       } else {
-        favs = favs.filter(function(f) { return f !== id; });
+        favs.push(item);
       }
-      wx.setStorageSync('fav_shops', favs);
-    } catch (e) {}
+    } else {
+      favs = favs.filter(function(f) { return f.shopId !== id; });
+    }
+    saveLocalFavs(favs);
   },
 
   // ==================== 联系商家 ====================
