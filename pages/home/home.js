@@ -280,9 +280,22 @@ Page({
             linkId: item.linkId || ''
           };
         });
-        that.setData({ banners: banners });
+
+        var bannerImages = banners.map(function(item) { return item.image; }).filter(db.isCloudFileID);
+        db.getTempFileURLs(bannerImages).then(function(urlMap) {
+          banners.forEach(function(item) {
+            if (urlMap[item.image]) {
+              item.image = urlMap[item.image];
+            }
+          });
+          that.setData({ banners: banners });
+        });
+      } else {
+        that.setData({ banners: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ banners: [] });
+    });
     // 加载美食探店
     db.query('content_shops', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
       if (data && data.length > 0) {

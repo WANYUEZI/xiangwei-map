@@ -97,6 +97,7 @@ Page({
     showModal: false,
     editingId: null,
     form: {},
+    formImagePreviews: {},
     modalTitle: '新增',
     uploading: false
   },
@@ -123,7 +124,9 @@ Page({
     var collection = this.data.config.collection;
 
     db.query(collection, { orderBy: 'sort asc' }).then(function (list) {
-      that.setData({ list: list || [], loading: false });
+      that.prepareListForDisplay(list || []).then(function (displayList) {
+        that.setData({ list: displayList, loading: false });
+      });
     }).catch(function () {
       that.setData({ list: [], loading: false });
     });
@@ -131,6 +134,36 @@ Page({
 
   // ========== 新增/编辑 ==========
 
+  prepareListForDisplay: function (list) {
+    list = list || [];
+    var fileIDs = [];
+    list.forEach(function (item) {
+      var firstImage = item.image || (item.images && item.images[0]) || '';
+      if (db.isCloudFileID(firstImage)) fileIDs.push(firstImage);
+    });
+
+    return db.getTempFileURLs(fileIDs).then(function (urlMap) {
+      return list.map(function (item) {
+        var firstImage = item.image || (item.images && item.images[0]) || '';
+        item.displayImage = urlMap[firstImage] || firstImage;
+        return item;
+      });
+    });
+  },
+
+  buildImagePreviews: function (form) {
+    var that = this;
+    var previews = {};
+    this.data.config.fields.forEach(function (field) {
+      if (field.type === 'image' && form[field.key]) {
+        previews[field.key] = form[field.key];
+        db.getTempFileURL(form[field.key]).then(function (url) {
+          that.setData({ ['formImagePreviews.' + field.key]: url || form[field.key] });
+        });
+      }
+    });
+    return previews;
+  },
   onAddTap: function () {
     var form = {};
     this.data.config.fields.forEach(function (f) {
@@ -147,6 +180,7 @@ Page({
       showModal: true,
       editingId: null,
       form: form,
+      formImagePreviews: this.buildImagePreviews(form),
       modalTitle: '新增' + this.data.config.title
     });
   },
@@ -170,6 +204,7 @@ Page({
       showModal: true,
       editingId: id,
       form: form,
+      formImagePreviews: this.buildImagePreviews(form),
       modalTitle: '编辑' + this.data.config.title
     });
   },
@@ -211,8 +246,14 @@ Page({
         that.setData({ uploading: true });
         wx.showLoading({ title: '上传中...' });
         db.uploadImage(tempFilePath, 'content').then(function (fileID) {
-          wx.hideLoading();
-          that.setData({ ['form.' + key]: fileID, uploading: false });
+          db.getTempFileURL(fileID).then(function (url) {
+            wx.hideLoading();
+            that.setData({
+              ['form.' + key]: fileID,
+              ['formImagePreviews.' + key]: url || fileID,
+              uploading: false
+            });
+          });
         }).catch(function () {
           wx.hideLoading();
           that.setData({ uploading: false });

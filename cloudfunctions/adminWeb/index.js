@@ -199,6 +199,34 @@ async function handleRequest(event) {
 
 // ========== 管理员鉴权 ==========
 
+function isCollectionNotFoundError(err) {
+  const msg = String((err && (err.errMsg || err.message)) || err || '');
+  return msg.indexOf('-502005') >= 0 ||
+    msg.indexOf('DATABASE_COLLECTION_NOT_EXIST') >= 0 ||
+    msg.indexOf('collection not exists') >= 0 ||
+    msg.indexOf('Db or Table not exist') >= 0;
+}
+
+async function ensureCollection(collectionName) {
+  try {
+    await db.collection(collectionName).limit(1).get();
+    return;
+  } catch (err) {
+    if (!isCollectionNotFoundError(err)) throw err;
+  }
+
+  if (typeof db.createCollection !== 'function') {
+    throw new Error(collectionName + ' \u96c6\u5408\u4e0d\u5b58\u5728\uff0c\u8bf7\u5728\u4e91\u5f00\u53d1\u63a7\u5236\u53f0\u7684\u6570\u636e\u5e93\u4e2d\u5148\u521b\u5efa\u8be5\u96c6\u5408');
+  }
+
+  try {
+    await db.createCollection(collectionName);
+  } catch (err) {
+    const msg = String((err && (err.errMsg || err.message)) || err || '');
+    if (msg.indexOf('already exists') >= 0 || msg.indexOf('existed') >= 0) return;
+    throw new Error(collectionName + ' \u96c6\u5408\u4e0d\u5b58\u5728\uff0c\u4e14\u81ea\u52a8\u521b\u5efa\u5931\u8d25\uff0c\u8bf7\u5728\u4e91\u5f00\u53d1\u63a7\u5236\u53f0\u7684\u6570\u636e\u5e93\u4e2d\u624b\u52a8\u521b\u5efa\u8be5\u96c6\u5408\u540e\u91cd\u8bd5\uff1a' + msg);
+  }
+}
 async function isValidAdmin(password) {
   if (!password) return false;
   // 超级管理员密码始终有效
@@ -310,6 +338,8 @@ async function adminCreate(data) {
     return { code: -1, msg: '用户名和密码不能为空' };
   }
   // 检查用户名是否已存在
+  await ensureCollection('admins');
+
   try {
     const existing = await db.collection('admins').where({ username: data.username }).get();
     if (existing.data.length > 0) {
@@ -521,6 +551,7 @@ async function batchDeleteContent(type, ids) {
 async function deleteAssociatedFiles(doc) {
   const filesToDelete = [];
   if (doc.coverImage) filesToDelete.push(doc.coverImage);
+  if (doc.image) filesToDelete.push(doc.image);
   if (doc.images && Array.isArray(doc.images)) {
     filesToDelete.push(...doc.images);
   }

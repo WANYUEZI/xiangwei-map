@@ -193,6 +193,43 @@ function uploadImage(filePath, folder) {
 function uploadImages(filePaths, folder) {
   return Promise.all(filePaths.map(fp => uploadImage(fp, folder)));
 }
+function isCloudFileID(fileID) {
+  return typeof fileID === 'string' && fileID.indexOf('cloud://') === 0;
+}
+
+function getTempFileURL(fileID) {
+  if (!isCloudFileID(fileID)) return Promise.resolve(fileID || '');
+
+  return wx.cloud.getTempFileURL({
+    fileList: [fileID]
+  }).then(res => {
+    const file = res.fileList && res.fileList[0];
+    return (file && file.tempFileURL) ? file.tempFileURL : fileID;
+  }).catch(err => {
+    console.error('[cloud-db] getTempFileURL failed:', fileID, err);
+    return fileID;
+  });
+}
+
+function getTempFileURLs(fileIDs) {
+  const cloudFiles = (fileIDs || []).filter(isCloudFileID);
+  if (!cloudFiles.length) return Promise.resolve({});
+
+  return wx.cloud.getTempFileURL({
+    fileList: cloudFiles
+  }).then(res => {
+    const urlMap = {};
+    (res.fileList || []).forEach(file => {
+      if (file.fileID && file.tempFileURL) {
+        urlMap[file.fileID] = file.tempFileURL;
+      }
+    });
+    return urlMap;
+  }).catch(err => {
+    console.error('[cloud-db] getTempFileURLs failed:', err);
+    return {};
+  });
+}
 
 /**
  * 删除云存储文件
@@ -244,6 +281,9 @@ module.exports = {
   // 存储
   uploadImage,
   uploadImages,
+  isCloudFileID,
+  getTempFileURL,
+  getTempFileURLs,
   deleteFile,
   // 身份
   getOpenid,

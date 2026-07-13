@@ -16,7 +16,7 @@
     <view class="item" wx:for="{{list}}" wx:key="_id">
       <view class="item-body" bindtap="onEditTap" data-id="{{item._id}}">
         <view class="item-title-row">
-          <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="item-cover"></image>
+          <image wx:if="{{item.displayImage}}" src="{{item.displayImage}}" mode="aspectFill" class="item-cover"></image>
           <view class="item-cover item-cover--fallback" wx:else>{{item.title ? item.title[0] : '图'}}</view>
           <view class="item-title-wrap">
             <view class="item-title">
@@ -126,7 +126,7 @@
           <view class="form-item" wx:if="{{field.type === 'image'}}">
             <text class="form-label">{{field.label}}{{field.required ? ' *' : ''}}</text>
             <view class="form-image-picker" data-key="{{field.key}}" bindtap="onChooseImage">
-              <image wx:if="{{form[field.key]}}" src="{{form[field.key]}}" mode="aspectFill" class="form-image-preview"></image>
+              <image wx:if="{{form[field.key]}}" src="{{formImagePreviews[field.key] || form[field.key]}}" mode="aspectFill" class="form-image-preview"></image>
               <view wx:else class="form-image-placeholder">
                 <text class="form-image-placeholder-text">+ 选择图片</text>
                 <text class="form-image-placeholder-sub">{{field.placeholder}}</text>
