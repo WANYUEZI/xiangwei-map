@@ -28,7 +28,8 @@
     "pages/survey-list/survey-list",
     "pages/survey-answer/survey-answer",
     "pages/admin-content/admin-content",
-    "pages/admin-accounts/admin-accounts"
+    "pages/admin-accounts/admin-accounts",
+    "pages/user-fav-shops/user-fav-shops"
   ],
   "window": {
     "navigationBarTitleText": "乡味地图",

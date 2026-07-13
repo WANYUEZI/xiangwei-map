@@ -263,7 +263,9 @@ function sanitizeTitle(title, item, fallback) {
 Page({
   data: {
     content: buildGenericContent(""),
-    currentId: ""
+    currentId: "",
+    isFav: false,  // 是否已收藏
+    showContact: false  // 是否显示联系弹窗
   },
 
   onLoad(options) {
@@ -273,6 +275,9 @@ Page({
     // 先从硬编码获取兜底内容
     const fallback = DETAIL_CONTENT[id] || buildGenericContent(id);
     this.setData({ content: fallback, currentId: id });
+
+    // 检查是否已收藏此店铺
+    this.checkFavStatus(id);
 
     // 尝试从云数据库加载最新数据
     this.fetchCloudDetail(id);
@@ -366,7 +371,8 @@ Page({
       comments: item.comments || [],
       coverImage: item.coverImage || '',
       images: item.images || [],
-      photos: item.photos || []
+      photos: item.photos || [],
+      contact: item.contact || null
     };
 
     // 云文件 ID 转临时 URL
@@ -406,35 +412,91 @@ Page({
     });
   },
 
-  onPendingFeatureTap() {
-    wx.showToast({
-      title: '该功能待开发',
-      icon: 'none',
-      duration: 2000
+  // ==================== 收藏店铺 ====================
+
+  // 检查当前店铺是否已被收藏
+  checkFavStatus(id) {
+    if (!id) return;
+    var that = this;
+    db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
+      that.setData({ isFav: list && list.length > 0 });
+    }).catch(function() {
+      that.setData({ isFav: false });
     });
   },
 
-  onLikeTap() {
-    const id = this.data.currentId;
+  // 点击收藏/取消收藏按钮
+  onFavShopTap() {
+    var id = this.data.currentId;
     if (!id) return;
+    var that = this;
 
-    db.query('buy_list', { where: { productId: id } }).then(list => {
-      if (list.length > 0) {
-        wx.showToast({ title: '已在想买清单中', icon: 'none' });
-        return;
-      }
-
-      db.add('buy_list', {
-        productId: id,
-        title: this.data.content.title,
-        tag: this.data.content.coverTag || '',
-        createTime: new Date()
-      }).then(() => {
-        wx.showToast({ title: '已加入想买清单', icon: 'success' });
-      }).catch(() => {
-        wx.showToast({ title: '添加失败', icon: 'none' });
+    if (this.data.isFav) {
+      // 取消收藏
+      db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
+        if (list && list.length > 0) {
+          db.remove('fav_shops', list[0]._id).then(function() {
+            that.setData({ isFav: false });
+            wx.showToast({ title: '已取消收藏', icon: 'none' });
+          });
+        }
       });
-    });
+    } else {
+      // 添加收藏
+      db.add('fav_shops', {
+        shopId: id,
+        title: this.data.content.title || '未知店铺',
+        tag: this.data.content.coverTag || this.data.content.eyebrow || '',
+        desc: this.data.content.summary || this.data.content.coverSummary || '',
+        coverClass: '',
+        createTime: new Date()
+      }).then(function() {
+        that.setData({ isFav: true });
+        wx.showToast({ title: '收藏成功', icon: 'success' });
+      }).catch(function() {
+        wx.showToast({ title: '收藏失败', icon: 'none' });
+      });
+    }
+  },
+
+  // ==================== 联系商家 ====================
+
+  // 点击联系商家 → 显示联系方式
+  onContactTap() {
+    var contact = this.data.content.contact;
+    if (!contact) {
+      wx.showToast({ title: '暂无联系方式', icon: 'none', duration: 2000 });
+      return;
+    }
+    // 如果有电话号码，直接弹出拨号提示
+    if (contact.phone) {
+      wx.showModal({
+        title: '联系商家',
+        content: '电话：' + contact.phone + '\n地址：' + (contact.address || '暂无') + '\n营业时间：' + (contact.hours || '暂无'),
+        confirmText: '拨打电话',
+        cancelText: '关闭',
+        success: function(res) {
+          if (res.confirm) {
+            wx.makePhoneCall({ phoneNumber: contact.phone });
+          }
+        }
+      });
+    } else {
+      wx.showModal({
+        title: '联系商家',
+        content: '地址：' + (contact.address || '暂无') + '\n微信：' + (contact.wechat || '暂无') + '\n营业时间：' + (contact.hours || '暂无'),
+        showCancel: false,
+        confirmText: '知道了'
+      });
+    }
+  },
+
+  // 拨打电话（在联系方式区域直接点击电话号码）
+  onCallPhone(event) {
+    var phone = event.currentTarget.dataset.phone;
+    if (phone) {
+      wx.makePhoneCall({ phoneNumber: phone });
+    }
   }
 
 });

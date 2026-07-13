@@ -1,0 +1,21 @@
+<view class="page">
+  <!-- 空状态 -->
+  <view class="empty-tip" wx:if="{{favList.length === 0}}">
+    <text class="empty-emoji">🏪</text>
+    <text class="empty-text">还没有收藏任何店家哦~</text>
+    <text class="empty-sub">浏览美食探店详情页点击「收藏店铺」即可收藏</text>
+  </view>
+
+  <!-- 收藏列表 -->
+  <view class="fav-item" wx:for="{{favList}}" wx:key="id" bindtap="onFavTap" data-shopid="{{item.shopId}}">
+    <view class="fav-item__photo {{item.coverClass || 'fav-item__photo--gold'}}">
+      <text>{{item.coverText || '店'}}</text>
+    </view>
+    <view class="fav-item__content">
+      <text class="fav-item__name">{{item.title}}</text>
+      <text class="fav-item__tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+      <text class="fav-item__desc">{{item.desc}}</text>
+    </view>
+    <text class="fav-item__delete" data-id="{{item.id}}" catchtap="onDeleteFav">×</text>
+  </view>
+</view>

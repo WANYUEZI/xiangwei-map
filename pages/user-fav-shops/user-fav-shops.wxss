@@ -1,0 +1,103 @@
+.page {
+  min-height: 100vh;
+  padding: 28rpx 24rpx 56rpx;
+  background: #f7f1e7;
+}
+
+/* ====== 空状态 ====== */
+.empty-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 0;
+}
+
+.empty-emoji {
+  font-size: 80rpx;
+}
+
+.empty-text {
+  margin-top: 24rpx;
+  color: #b0a090;
+  font-size: 28rpx;
+}
+
+.empty-sub {
+  margin-top: 10rpx;
+  color: #b0a090;
+  font-size: 22rpx;
+}
+
+/* ====== 收藏列表项 ====== */
+.fav-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx;
+  margin-bottom: 16rpx;
+  border-radius: 24rpx;
+  background: #fffdf7;
+  box-shadow: 0 8rpx 24rpx rgba(88, 61, 30, 0.08);
+}
+
+.fav-item__photo {
+  flex: 0 0 auto;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fffaf1;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.fav-item__photo--gold {
+  background: linear-gradient(135deg, #d79a41, #b1722e);
+}
+
+.fav-item__photo--green {
+  background: linear-gradient(135deg, #2f6b4f, #5a9a6f);
+}
+
+.fav-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.fav-item__name {
+  color: #24372f;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.fav-item__tag {
+  display: inline-block;
+  margin-top: 6rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #d79a41, #bd5734);
+  color: white;
+  font-size: 20rpx;
+  font-weight: 600;
+}
+
+.fav-item__desc {
+  margin-top: 6rpx;
+  color: #77847d;
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.fav-item__delete {
+  flex: 0 0 auto;
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 48rpx;
+  text-align: center;
+  color: #b0a090;
+  font-size: 32rpx;
+  border-radius: 50%;
+  background: rgba(177, 160, 144, 0.15);
+}

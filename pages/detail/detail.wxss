@@ -293,3 +293,38 @@ button {
   border-radius: 18rpx;
   background: #f8f0e3;
 }
+
+/* ====== 联系方式 ====== */
+.contact-info {
+  margin-top: 16rpx;
+}
+
+.contact-row {
+  display: flex;
+  align-items: baseline;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid rgba(79, 61, 38, 0.06);
+}
+
+.contact-row:last-child {
+  border-bottom: 0;
+}
+
+.contact-label {
+  flex: 0 0 120rpx;
+  color: #b1722e;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.contact-value {
+  flex: 1;
+  color: #24372f;
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.contact-value[data-phone] {
+  color: #2f6b4f;
+  font-weight: 600;
+}

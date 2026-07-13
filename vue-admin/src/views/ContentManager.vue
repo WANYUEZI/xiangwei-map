@@ -120,6 +120,30 @@
               <label>详细介绍</label>
               <textarea v-model="formData.summary" placeholder="详细的故事/介绍..." style="min-height:120px;"></textarea>
             </div>
+            <!-- ====== 联系方式 ====== -->
+            <div class="form-group">
+              <label>联系方式 <span style="color:#999;font-size:12px;">（小程序详情页「联系商家」展示）</span></label>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>电话</label>
+                <input v-model="formData.contact.phone" placeholder="如 13812345678">
+              </div>
+              <div class="form-group">
+                <label>微信</label>
+                <input v-model="formData.contact.wechat" placeholder="如 shop_wechat">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>地址</label>
+                <input v-model="formData.contact.address" placeholder="如 新亨镇古巷街12号">
+              </div>
+              <div class="form-group">
+                <label>营业时间</label>
+                <input v-model="formData.contact.hours" placeholder="如 08:00-20:00">
+              </div>
+            </div>
           </template>
 
           <template v-if="currentType === 'product'">
@@ -271,7 +295,8 @@ const formData = ref({
   desc: '', score: '', summary: '',
   label: '', coverSummary: '', duration: '',
   highlight: '', facilityType: '', time: '',
-  images: [], coverImage: ''
+  images: [], coverImage: '',
+  contact: { phone: '', wechat: '', address: '', hours: '' }
 })
 
 const typeLabels = {
@@ -329,7 +354,8 @@ function resetForm() {
     desc: '', score: '', summary: '',
     label: '', coverSummary: '', duration: '',
     highlight: '', facilityType: '', time: '',
-    remain: '', images: [], coverImage: ''
+    remain: '', images: [], coverImage: '',
+    contact: { phone: '', wechat: '', address: '', hours: '' }
   }
   stopsText.value = ''
 }
@@ -351,7 +377,11 @@ function openAdd() {
 function openEdit(item) {
   editing.value = true
   editingId.value = item._id
-  formData.value = { ...item, images: item.images || [] }
+  formData.value = {
+    ...item,
+    images: item.images || [],
+    contact: item.contact ? { ...item.contact } : { phone: '', wechat: '', address: '', hours: '' }
+  }
   if (item.stops && Array.isArray(item.stops)) {
     stopsText.value = item.stops.join('\n')
   }

@@ -17,6 +17,7 @@ Page({
     },
     entries: [
       { title: "我的预约", desc: "亲子活动与研学课程", count: "0", url: "/pages/user-bookings/user-bookings" },
+      { title: "收藏店家", desc: "我收藏的美食探店", count: "0", url: "/pages/user-fav-shops/user-fav-shops" },
       { title: "我的路线", desc: "已使用的文旅推荐路线", count: "0", url: "/pages/user-routes/user-routes" },
       { title: "打卡记录", desc: "墙绘晒图与路线足迹", count: "6", url: "/pages/user-checkins/user-checkins" },
       { title: "评价留言", desc: "老店美食和农产品反馈", count: "2", url: "/pages/user-reviews/user-reviews" },
@@ -198,6 +199,17 @@ Page({
     db.query('surveys', { where: { status: 'published' } }).then(function(list) {
       var entries = that.data.entries.map(function(entry) {
         if (entry.title === '问卷中心') {
+          return Object.assign({}, entry, { count: String((list || []).length) });
+        }
+        return entry;
+      });
+      that.setData({ entries: entries });
+    });
+
+    // 查询收藏店家数量
+    db.query('fav_shops').then(function(list) {
+      var entries = that.data.entries.map(function(entry) {
+        if (entry.title === '收藏店家') {
           return Object.assign({}, entry, { count: String((list || []).length) });
         }
         return entry;
