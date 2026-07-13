@@ -395,9 +395,9 @@ Page({
         that.setData({ content: content, isFacility: isFac });
         that.syncFavContentIfNeeded(id, content);
         that.completePendingFav(id, content);
-      } else if (isLikelyId(id)) {
-        // 自定义 id 查不到，再按 _id 查
-        console.log('[detail] 自定义 id 未命中，尝试 _id 查询:', id);
+      } else {
+        // id 字段没查到，兜底：按 _id 查 + 遍历所有集合查
+        console.log('[detail] id 字段未命中，尝试 _id 兜底 + 全集合遍历:', id);
         db.getById(collection, id).then(function(item) {
           if (item) {
             var realId = item.id || id;
@@ -408,15 +408,13 @@ Page({
             that.syncFavContentIfNeeded(realId, content);
             that.completePendingFav(realId, content);
           } else {
-            console.warn('[detail] _id 也未命中:', id);
-            wx.showToast({ title: '未找到该内容', icon: 'none' });
+            // 当前集合 _id 也没查到，遍历所有集合
+            that.fetchCloudDetailById(id);
           }
         }).catch(function(err) {
           console.error('[detail] _id 查询失败:', err);
-          wx.showToast({ title: '内容加载失败', icon: 'none' });
+          that.fetchCloudDetailById(id);
         });
-      } else {
-        console.warn('[detail] 云查询无结果:', collection, id);
       }
     }).catch(function(err) {
       console.error('[detail] 云查询失败:', collection, id, err);
