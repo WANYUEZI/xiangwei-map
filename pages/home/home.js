@@ -122,7 +122,15 @@ Page({
     activities: [
       { title: "亲子墙绘上色", time: "周六 10:00", remain: "剩余 8 位", id: "paint", used: false },
       { title: "农田沉浸研学", time: "周日 14:30", remain: "剩余 12 位", id: "study", used: false }
-    ]
+    ],
+    // ====== 问卷弹窗 ======
+    surveyModal: {
+      show: false,
+      id: '',
+      title: '',
+      desc: '',
+      questionCount: 0
+    }
   },
 
   // ==================== WMO 天气代码 → 主题映射 ====================
@@ -245,6 +253,7 @@ Page({
   onShow() {
     this.fetchWeather();
     this.fetchCloudContent(); // 从云数据库同步内容
+    this.checkLatestSurvey(); // 检查最新问卷，弹窗提醒
 
     var myBookings = wx.getStorageSync("myBookings") || [];
     var activities = this.data.activities.map(function(activity) {
@@ -565,5 +574,55 @@ Page({
         + '&title=' + encodeURIComponent(activity.title)
         + '&remain=' + encodeURIComponent(activity.remain)
     });
+  },
+
+  // ==================== 问卷弹窗 ====================
+
+  // 检查是否有最新已发布问卷，弹窗提醒用户填写
+  checkLatestSurvey: function() {
+    var that = this;
+    // 先检查是否已关闭过该弹窗（本次会话内不再重复弹出）
+    var dismissedId = wx.getStorageSync('survey_modal_dismissed');
+    // 查询最新一条已发布的问卷
+    db.query('surveys', {
+      where: { status: 'published' },
+      orderBy: 'createTime desc',
+      limit: 1
+    }).then(function(list) {
+      if (!list || list.length === 0) return;
+      var survey = list[0];
+      // 如果用户已关闭过此问卷的弹窗，不再弹出
+      if (dismissedId === survey._id) return;
+      that.setData({
+        surveyModal: {
+          show: true,
+          id: survey._id,
+          title: survey.title || '最新问卷',
+          desc: survey.description || '参与问卷，帮助我们更好地服务您',
+          questionCount: (survey.questions || []).length
+        }
+      });
+    }).catch(function(err) {
+      console.error('[home] 问卷弹窗查询失败:', err);
+    });
+  },
+
+  // 点击"去填写" → 跳转问卷填写页
+  onSurveyGoTap: function() {
+    var id = this.data.surveyModal.id;
+    this.setData({ 'surveyModal.show': false });
+    if (id) {
+      wx.navigateTo({ url: '/pages/survey-answer/survey-answer?id=' + id });
+    }
+  },
+
+  // 点击"暂不填写" → 关闭弹窗，记录已关闭的问卷ID（本次会话不再弹出）
+  onSurveyDismissTap: function() {
+    var id = this.data.surveyModal.id;
+    this.setData({ 'surveyModal.show': false });
+    // 记录用户已关闭的问卷ID，避免每次进首页都弹出同一个问卷
+    if (id) {
+      wx.setStorageSync('survey_modal_dismissed', id);
+    }
   }
 });

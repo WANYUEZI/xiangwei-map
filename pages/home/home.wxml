@@ -1,4 +1,18 @@
 <view class="page">
+  <!-- ====== 问卷提醒弹窗 ====== -->
+  <view class="survey-modal-overlay" wx:if="{{surveyModal.show}}" catchtap="onSurveyDismissTap">
+    <view class="survey-modal" catchtap="">
+      <view class="survey-modal__badge">📝 问卷</view>
+      <view class="survey-modal__title">{{surveyModal.title}}</view>
+      <view class="survey-modal__desc">{{surveyModal.desc}}</view>
+      <view class="survey-modal__count">共 {{surveyModal.questionCount}} 题 · 约 1 分钟</view>
+      <view class="survey-modal__actions">
+        <button class="survey-modal__btn-go" bindtap="onSurveyGoTap">去填写</button>
+        <button class="survey-modal__btn-dismiss" bindtap="onSurveyDismissTap">暂不填写</button>
+      </view>
+    </view>
+  </view>
+
   <!-- ====== Hero 区（天气动态主题色） ====== -->
   <view
     class="hero"
