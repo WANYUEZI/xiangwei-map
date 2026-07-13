@@ -438,23 +438,47 @@ Page({
           db.remove('fav_shops', list[0]._id).then(function() {
             that.setData({ isFav: false });
             wx.showToast({ title: '已取消收藏', icon: 'none' });
+          }).catch(function(err) {
+            console.error('[detail] 取消收藏失败:', err);
+            wx.showToast({ title: '取消失败', icon: 'none' });
           });
         }
+      }).catch(function(err) {
+        console.error('[detail] 查询收藏失败:', err);
       });
     } else {
-      // 添加收藏
-      db.add('fav_shops', {
-        shopId: id,
-        title: this.data.content.title || '未知店铺',
-        tag: this.data.content.coverTag || this.data.content.eyebrow || '',
-        desc: this.data.content.summary || this.data.content.coverSummary || '',
-        coverClass: '',
-        createTime: new Date()
-      }).then(function() {
-        that.setData({ isFav: true });
-        wx.showToast({ title: '收藏成功', icon: 'success' });
-      }).catch(function() {
-        wx.showToast({ title: '收藏失败', icon: 'none' });
+      // 先查重，避免重复写入
+      db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
+        if (list && list.length > 0) {
+          that.setData({ isFav: true });
+          wx.showToast({ title: '已收藏', icon: 'none' });
+          return;
+        }
+        db.add('fav_shops', {
+          shopId: id,
+          title: that.data.content.title || '未知店铺',
+          tag: that.data.content.coverTag || that.data.content.eyebrow || '',
+          desc: that.data.content.summary || that.data.content.coverSummary || '',
+          createTime: new Date()
+        }).then(function() {
+          that.setData({ isFav: true });
+          wx.showToast({ title: '收藏成功', icon: 'success' });
+        }).catch(function(err) {
+          console.error('[detail] 收藏失败:', err);
+          var errMsg = (err && err.errMsg) || '';
+          if (errMsg.indexOf('permission') >= 0 || errMsg.indexOf('not found') >= 0 || errMsg.indexOf('未找到') >= 0) {
+            wx.showModal({
+              title: '收藏失败',
+              content: '请检查云开发控制台：1）已创建 fav_shops 集合；2）权限设为“仅创建者可读写”。',
+              showCancel: false,
+              confirmText: '知道了'
+            });
+          } else {
+            wx.showToast({ title: '收藏失败', icon: 'none' });
+          }
+        });
+      }).catch(function(err) {
+        console.error('[detail] 查询收藏失败:', err);
       });
     }
   },
@@ -497,6 +521,40 @@ Page({
     if (phone) {
       wx.makePhoneCall({ phoneNumber: phone });
     }
+  },
+
+  // 功能未开发提示（用于农产品「前往展销点」等）
+  onPendingFeatureTap() {
+    wx.showToast({
+      title: '该功能待开发',
+      icon: 'none',
+      duration: 2000
+    });
+  },
+
+  // 加入想买清单（用于农产品详情页）
+  onLikeTap() {
+    const id = this.data.currentId;
+    if (!id) return;
+    var that = this;
+
+    db.query('buy_list', { where: { productId: id } }).then(function(list) {
+      if (list && list.length > 0) {
+        wx.showToast({ title: '已在想买清单中', icon: 'none' });
+        return;
+      }
+
+      db.add('buy_list', {
+        productId: id,
+        title: that.data.content.title,
+        tag: that.data.content.coverTag || '',
+        createTime: new Date()
+      }).then(function() {
+        wx.showToast({ title: '已加入想买清单', icon: 'success' });
+      }).catch(function() {
+        wx.showToast({ title: '添加失败', icon: 'none' });
+      });
+    });
   }
 
 });
