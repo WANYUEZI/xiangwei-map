@@ -14,6 +14,10 @@ var TYPE_CONFIG = {
       { key: 'score', label: '评分', type: 'text', placeholder: '如：4.8' },
       { key: 'desc', label: '描述', type: 'textarea', placeholder: '简短描述' },
       { key: 'images', label: '图片', type: 'images', placeholder: '上传图片，第一张为封面' },
+      { key: 'phone', label: '联系电话', type: 'text', placeholder: '如：13800138000' },
+      { key: 'address', label: '商家地址', type: 'text', placeholder: '如：新亨镇美食街18号' },
+      { key: 'wechat', label: '微信', type: 'text', placeholder: '如：shop_wechat' },
+      { key: 'hours', label: '营业时间', type: 'text', placeholder: '如：07:00-21:00' },
       { key: 'sort', label: '排序', type: 'number', placeholder: '数字越小越靠前' }
     ]
   },
@@ -331,6 +335,23 @@ Page({
       }
     });
     data.status = form.status || 'active';
+
+    // 构建联系方式对象
+    if (that.data.contentType === 'shop') {
+      var contact = {};
+      if (form.phone) contact.phone = form.phone;
+      if (form.address) contact.address = form.address;
+      if (form.wechat) contact.wechat = form.wechat;
+      if (form.hours) contact.hours = form.hours;
+      if (contact.phone || contact.address || contact.wechat || contact.hours) {
+        data.contact = contact;
+      }
+      // 保留扁平字段兼容旧版
+      data.phone = form.phone || '';
+      data.address = form.address || '';
+      data.wechat = form.wechat || '';
+      data.hours = form.hours || '';
+    }
 
     wx.showLoading({ title: '保存中...' });
     var password = getAdminPassword();

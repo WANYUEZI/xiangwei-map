@@ -40,7 +40,7 @@ const DETAIL_CONTENT = {
     ],
     "drama": {
       "title": "短剧看点",
-      "desc": "围绕‘妈妈的菜脯炒饭’拍摄30秒短剧情节，用亲情记忆唤起用户情感共鸣。"
+      "desc": "围绕'妈妈的菜脯炒饭'拍摄30秒短剧情节，用亲情记忆唤起用户情感共鸣。"
     },
     "live": {
       "title": "直播预告",
@@ -71,7 +71,7 @@ const DETAIL_CONTENT = {
     ],
     "drama": {
       "title": "短剧看点",
-      "desc": "围绕‘爷爷教孙子做冬菜焖猪肉’拍摄30秒短剧情节，传递代际温情与手艺传承。"
+      "desc": "围绕'爷爷教孙子做冬菜焖猪肉'拍摄30秒短剧情节，传递代际温情与手艺传承。"
     },
     "live": {
       "title": "直播预告",
@@ -102,7 +102,7 @@ const DETAIL_CONTENT = {
     ],
     "drama": {
       "title": "短剧看点",
-      "desc": "围绕‘返乡女孩用金桔泡茶给母亲喝’拍摄30秒短剧情节，突出健康与孝心主题。"
+      "desc": "围绕'返乡女孩用金桔泡茶给母亲喝'拍摄30秒短剧情节，突出健康与孝心主题。"
     },
     "live": {
       "title": "直播预告",
@@ -133,7 +133,7 @@ const DETAIL_CONTENT = {
     ],
     "drama": {
       "title": "短剧看点",
-      "desc": "围绕‘老奶奶用乌榄熬汤给孙子补身体’拍摄30秒短剧情节，展现传统饮食智慧。"
+      "desc": "围绕'老奶奶用乌榄熬汤给孙子补身体'拍摄30秒短剧情节，展现传统饮食智慧。"
     },
     "live": {
       "title": "直播预告",
@@ -164,7 +164,7 @@ const DETAIL_CONTENT = {
     ],
     "drama": {
       "title": "短剧看点",
-      "desc": "围绕‘孩子在庙会上第一次吃糖葱薄饼’拍摄30秒短剧情节，用童真视角唤起童年回忆。"
+      "desc": "围绕'孩子在庙会上第一次吃糖葱薄饼'拍摄30秒短剧情节，用童真视角唤起童年回忆。"
     },
     "live": {
       "title": "直播预告",
@@ -265,7 +265,8 @@ Page({
     content: buildGenericContent(""),
     currentId: "",
     isFav: false,  // 是否已收藏
-    showContact: false  // 是否显示联系弹窗
+    showContact: false,  // 是否显示联系弹窗
+    isFacility: false  // 是否为便民设施
   },
 
   onLoad(options) {
@@ -274,7 +275,7 @@ Page({
 
     // 先从硬编码获取兜底内容
     const fallback = DETAIL_CONTENT[id] || buildGenericContent(id);
-    this.setData({ content: fallback, currentId: id });
+    this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-') });
 
     // 检查是否已收藏此店铺
     this.checkFavStatus(id);
@@ -314,14 +315,16 @@ Page({
     db.query(collection, { where: { [idField]: id } }).then(function(data) {
       if (data && data.length > 0) {
         var content = that.buildContentFromCloud(id, data[0]);
-        that.setData({ content: content });
+        var isFac = id.startsWith('service-');
+        that.setData({ content: content, isFacility: isFac });
         } else if (isLikelyId(id)) {
         // 自定义 id 查不到，再按 _id 查
         db.getById(collection, id).then(function(item) {
           if (item) {
             var realId = item.id || id;
             var content = that.buildContentFromCloud(realId, item);
-            that.setData({ content: content, currentId: realId });
+            var isFac = realId.startsWith('service-');
+            that.setData({ content: content, currentId: realId, isFacility: isFac });
           }
         }).catch(function() {});
       }
@@ -340,7 +343,8 @@ Page({
         if (item) {
           var realId = item.id || id;
           var content = that.buildContentFromCloud(realId, item);
-          that.setData({ content: content, currentId: realId });
+          var isFac = realId.startsWith('service-');
+          that.setData({ content: content, currentId: realId, isFacility: isFac });
         } else {
           tryNext();
         }
@@ -359,6 +363,16 @@ Page({
 
     var title = sanitizeTitle(item.title, item, id && !isLikelyId(id) ? id : '未命名点位');
 
+    // 构建联系方式（优先用contact对象，其次用扁平字段）    var contactObj = item.contact;
+    if (!contactObj || typeof contactObj !== 'object') {
+      contactObj = {};
+      if (item.phone) contactObj.phone = item.phone;
+      if (item.address) contactObj.address = item.address;
+      if (item.wechat) contactObj.wechat = item.wechat;
+      if (item.hours) contactObj.hours = item.hours;
+    }
+    var hasContact = contactObj && (contactObj.phone || contactObj.address || contactObj.wechat || contactObj.hours);
+
     var content = {
       mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
       title: title,
@@ -372,7 +386,7 @@ Page({
       coverImage: item.coverImage || '',
       images: item.images || [],
       photos: item.photos || [],
-      contact: item.contact || null
+      contact: hasContact ? contactObj : null
     };
 
     // 云文件 ID 转临时 URL
@@ -414,44 +428,55 @@ Page({
 
   // ==================== 收藏店铺 ====================
 
-  // 检查当前店铺是否已被收藏
+  // 检查当前店铺是否已被收藏（优先云数据库，兜底本地存储）
   checkFavStatus(id) {
     if (!id) return;
     var that = this;
+    // 先查本地存储
+    try {
+      var localFavs = wx.getStorageSync('fav_shops') || [];
+      if (localFavs.indexOf(id) >= 0) {
+        that.setData({ isFav: true });
+      }
+    } catch (e) {}
+    // 再查云数据库同步状态
     db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
       that.setData({ isFav: list && list.length > 0 });
     }).catch(function() {
-      that.setData({ isFav: false });
+      // 云数据库失败不改变本地状态
     });
   },
 
-  // 点击收藏/取消收藏按钮
+  // 点击收藏/取消收藏按钮（优先云数据库，兜底本地存储）
   onFavShopTap() {
     var id = this.data.currentId;
     if (!id) return;
     var that = this;
 
     if (this.data.isFav) {
-      // 取消收藏
+      // 取消收藏：更新本地 + 尝试云数据库
+      this.updateLocalFav(id, false);
+      that.setData({ isFav: false });
+      wx.showToast({ title: '已取消收藏', icon: 'none' });
+
       db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
         if (list && list.length > 0) {
-          db.remove('fav_shops', list[0]._id).then(function() {
-            that.setData({ isFav: false });
-            wx.showToast({ title: '已取消收藏', icon: 'none' });
-          }).catch(function(err) {
-            console.error('[detail] 取消收藏失败:', err);
-            wx.showToast({ title: '取消失败', icon: 'none' });
+          db.remove('fav_shops', list[0]._id).catch(function(err) {
+            console.error('[detail] 云数据库取消收藏失败:', err);
           });
         }
       }).catch(function(err) {
         console.error('[detail] 查询收藏失败:', err);
       });
     } else {
-      // 先查重，避免重复写入
+      // 添加收藏：先存本地，再尝试云数据库
+      this.updateLocalFav(id, true);
+      that.setData({ isFav: true });
+      wx.showToast({ title: '收藏成功', icon: 'success' });
+
       db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
         if (list && list.length > 0) {
-          that.setData({ isFav: true });
-          wx.showToast({ title: '已收藏', icon: 'none' });
+          // 已存在，不需要重复添加
           return;
         }
         db.add('fav_shops', {
@@ -460,27 +485,26 @@ Page({
           tag: that.data.content.coverTag || that.data.content.eyebrow || '',
           desc: that.data.content.summary || that.data.content.coverSummary || '',
           createTime: new Date()
-        }).then(function() {
-          that.setData({ isFav: true });
-          wx.showToast({ title: '收藏成功', icon: 'success' });
         }).catch(function(err) {
-          console.error('[detail] 收藏失败:', err);
-          var errMsg = (err && err.errMsg) || '';
-          if (errMsg.indexOf('permission') >= 0 || errMsg.indexOf('not found') >= 0 || errMsg.indexOf('未找到') >= 0) {
-            wx.showModal({
-              title: '收藏失败',
-              content: '请检查云开发控制台：1）已创建 fav_shops 集合；2）权限设为“仅创建者可读写”。',
-              showCancel: false,
-              confirmText: '知道了'
-            });
-          } else {
-            wx.showToast({ title: '收藏失败', icon: 'none' });
-          }
+          console.error('[detail] 云数据库收藏失败:', err);
         });
       }).catch(function(err) {
         console.error('[detail] 查询收藏失败:', err);
       });
     }
+  },
+
+  // 更新本地收藏存储
+  updateLocalFav(id, add) {
+    try {
+      var favs = wx.getStorageSync('fav_shops') || [];
+      if (add) {
+        if (favs.indexOf(id) < 0) favs.push(id);
+      } else {
+        favs = favs.filter(function(f) { return f !== id; });
+      }
+      wx.setStorageSync('fav_shops', favs);
+    } catch (e) {}
   },
 
   // ==================== 联系商家 ====================

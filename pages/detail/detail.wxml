@@ -63,15 +63,15 @@
 
     <view class="panel">
       <view class="title">{{content.title}}</view>
-      <view class="meta">图文介绍 · 用户评价</view>
+      <view class="meta">图文介绍</view>
       <view class="desc">{{content.summary}}</view>
-      <view class="actions">
+      <view class="actions" wx:if="{{!isFacility}}">
         <button bindtap="onFavShopTap">{{isFav ? '已收藏' : '收藏店铺'}}</button>
         <button class="ghost" bindtap="onContactTap">联系商家</button>
       </view>
     </view>
 
-    <view class="panel" wx:if="{{content.contact}}">
+    <view class="panel" wx:if="{{content.contact && !isFacility}}">
       <view class="section-title">联系方式</view>
       <view class="contact-info">
         <view class="contact-row" wx:if="{{content.contact.phone}}">
@@ -93,14 +93,14 @@
       </view>
     </view>
 
-    <view class="panel">
+    <view class="panel" wx:if="{{!isFacility}}">
       <view class="section-title">晒图活动</view>
       <view class="photo-row">
         <view class="photo" wx:for="{{content.photos}}" wx:key="*this">{{item}}</view>
       </view>
     </view>
 
-    <view class="panel">
+    <view class="panel" wx:if="{{!isFacility}}">
       <view class="section-title">用户评价</view>
       <view class="comment" wx:for="{{content.comments}}" wx:key="*this">{{item}}</view>
     </view>

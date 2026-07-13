@@ -596,6 +596,10 @@ function openContentModal(id) {
     extraFields += `
       <div class="form-group"><label>评分</label><input id="ct_score" type="number" step="0.1" max="5" value="${item.score || ''}" placeholder="如：4.5"></div>
       <div class="form-group"><label>标签</label><input id="ct_tag" value="${item.tag || ''}" placeholder="如：本地特色老店"></div>
+      <div class="form-group"><label>联系电话</label><input id="ct_phone" value="${(item.contact && item.contact.phone) || item.phone || ''}" placeholder="如：13800138000"></div>
+      <div class="form-group"><label>商家地址</label><input id="ct_address" value="${(item.contact && item.contact.address) || item.address || ''}" placeholder="如：新亨镇美食街18号"></div>
+      <div class="form-group"><label>微信</label><input id="ct_wechat" value="${(item.contact && item.contact.wechat) || item.wechat || ''}" placeholder="如：shop_wechat"></div>
+      <div class="form-group"><label>营业时间</label><input id="ct_hours" value="${(item.contact && item.contact.hours) || item.hours || ''}" placeholder="如：07:00-21:00"></div>
     `;
   }
   if (isFacility) {
@@ -681,6 +685,26 @@ async function saveContent(id) {
   if (tagEl) data.tag = tagEl.value.trim();
   const scoreEl = document.getElementById('ct_score');
   if (scoreEl) data.score = scoreEl.value.trim();
+
+  // 联系方式（美食探店）
+  if (currentContentType === 'shop') {
+    var contact = {};
+    var ctPhone = document.getElementById('ct_phone');
+    var ctAddr = document.getElementById('ct_address');
+    var ctWx = document.getElementById('ct_wechat');
+    var ctHrs = document.getElementById('ct_hours');
+    if (ctPhone && ctPhone.value.trim()) contact.phone = ctPhone.value.trim();
+    if (ctAddr && ctAddr.value.trim()) contact.address = ctAddr.value.trim();
+    if (ctWx && ctWx.value.trim()) contact.wechat = ctWx.value.trim();
+    if (ctHrs && ctHrs.value.trim()) contact.hours = ctHrs.value.trim();
+    if (contact.phone || contact.address || contact.wechat || contact.hours) {
+      data.contact = contact;
+    }
+    data.phone = ctPhone ? ctPhone.value.trim() : '';
+    data.address = ctAddr ? ctAddr.value.trim() : '';
+    data.wechat = ctWx ? ctWx.value.trim() : '';
+    data.hours = ctHrs ? ctHrs.value.trim() : '';
+  }
 
   // 图片
   const imagesEl = document.getElementById('ct_images');
