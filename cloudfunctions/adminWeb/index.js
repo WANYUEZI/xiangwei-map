@@ -170,6 +170,10 @@ async function handleRequest(event) {
       case 'initData':
         return await initContentData();
 
+      // ========== 图片上传（前端 base64 → 云存储，返回永久 cloud:// 文件ID）==========
+      case 'upload':
+        return await uploadImage(event.fileName, event.fileData);
+
       // ========== 问卷管理 ==========
       case 'surveyList':
         return await surveyList();
@@ -227,6 +231,29 @@ async function ensureCollection(collectionName) {
     throw new Error(collectionName + ' \u96c6\u5408\u4e0d\u5b58\u5728\uff0c\u4e14\u81ea\u52a8\u521b\u5efa\u5931\u8d25\uff0c\u8bf7\u5728\u4e91\u5f00\u53d1\u63a7\u5236\u53f0\u7684\u6570\u636e\u5e93\u4e2d\u624b\u52a8\u521b\u5efa\u8be5\u96c6\u5408\u540e\u91cd\u8bd5\uff1a' + msg);
   }
 }
+// 上传图片到云存储，返回 cloud:// 文件 ID（小程序原生支持，永不过期）
+async function uploadImage(fileName, fileData) {
+  if (!fileData) {
+    return { code: -1, msg: '文件数据为空' };
+  }
+  try {
+    const ext = (fileName || 'image.png').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+    const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'].indexOf(ext) >= 0 ? ext : 'png';
+    const cloudPath = 'content/' + Date.now() + '_' + Math.floor(Math.random() * 100000) + '.' + safeExt;
+    // 兼容可能带 data:image/xxx;base64, 前缀的情况
+    const base64 = String(fileData).replace(/^data:.*;base64,/, '');
+    const fileContent = Buffer.from(base64, 'base64');
+    const res = await cloud.uploadFile({ cloudPath, fileContent });
+    if (!res || !res.fileID) {
+      return { code: -1, msg: '云存储上传失败，未返回文件ID' };
+    }
+    return { code: 0, fileID: res.fileID, url: res.fileID, msg: '上传成功' };
+  } catch (err) {
+    console.error('[adminWeb] 图片上传失败:', err);
+    return { code: -1, msg: '上传失败: ' + (err.message || err) };
+  }
+}
+
 async function isValidAdmin(password) {
   if (!password) return false;
   // 超级管理员密码始终有效

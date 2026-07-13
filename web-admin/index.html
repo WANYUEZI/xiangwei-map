@@ -651,9 +651,14 @@ function openContentModal(id) {
       </div>
       ${extraFields}
       <div class="form-group">
-        <label>图片链接（每行一张，第一张为封面）</label>
-        <textarea id="ct_images" placeholder="图片 URL，每行一个" style="min-height:80px">${(item.images||[]).join('\n')}</textarea>
-        ${(item.images||[]).length ? `<div class="image-preview-row">${(item.images||[]).map(img=>`<img src="${img}" class="thumb">`).join('')}</div>` : ''}
+        <label>图片（可上传或粘贴链接，第一张为封面）</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <input type="file" id="ct_file" accept="image/*" multiple style="flex:1" onchange="onImageSelected(event)">
+          <span id="ct_upload_status" style="font-size:12px;color:var(--primary)"></span>
+        </div>
+        <textarea id="ct_images" placeholder="上传后自动填入云存储文件ID（cloud://...），每行一张" style="min-height:80px">${(item.images||[]).join('\n')}</textarea>
+        <div class="image-preview-row" id="ct_image_preview">${(item.images||[]).length ? (item.images||[]).map(img=>`<img src="${img}" class="thumb">`).join('') : ''}</div>
+        <div class="hint">支持直接上传图片：自动存入微信云存储，生成永久的 cloud:// 文件ID，所有人（含小程序）永久可见。也可手动粘贴图片链接。</div>
       </div>
       <div class="form-group">
         <label>详细描述 / 介绍</label>
@@ -665,6 +670,74 @@ function openContentModal(id) {
       { text: '保存', class: 'btn-primary', action: `saveContent('${id||''}')` }
     ]
   );
+}
+
+// ==================== 图片上传 ====================
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// 前端压缩，避免超出云函数 HTTP 触发体积限制
+async function compressImage(file, maxSize = 1280, quality = 0.82) {
+  const dataUrl = await readFileAsDataURL(file);
+  return await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > height && width > maxSize) { height = Math.round(height * maxSize / width); width = maxSize; }
+      else if (height > maxSize) { width = Math.round(width * maxSize / height); height = maxSize; }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      try { resolve(canvas.toDataURL('image/jpeg', quality)); }
+      catch (e) { resolve(dataUrl); }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function addImagePreview(src) {
+  const box = document.getElementById('ct_image_preview');
+  if (!box) return;
+  const img = document.createElement('img');
+  img.src = src;
+  img.className = 'thumb';
+  box.appendChild(img);
+}
+
+async function onImageSelected(event) {
+  const files = Array.from(event.target.files || []);
+  if (!files.length) return;
+  const statusEl = document.getElementById('ct_upload_status');
+  const ta = document.getElementById('ct_images');
+  for (const file of files) {
+    statusEl.textContent = '上传中: ' + file.name + ' …';
+    try {
+      const compressed = await compressImage(file);
+      const base64 = compressed.split(',')[1] || compressed;
+      const res = await callAPI('upload', { fileName: 'upload.jpg', fileData: base64 });
+      if (res.code === 0 && res.fileID) {
+        const cur = ta.value.trim();
+        ta.value = cur ? (cur + '\n' + res.fileID) : res.fileID;
+        addImagePreview(res.fileID);
+        statusEl.textContent = '已上传: ' + file.name;
+        toast('图片已上传', 'success');
+      } else {
+        statusEl.textContent = '上传失败: ' + (res.msg || '');
+        toast('上传失败: ' + (res.msg || ''), 'error');
+      }
+    } catch (e) {
+      statusEl.textContent = '上传出错: ' + e.message;
+      toast('上传出错: ' + e.message, 'error');
+    }
+  }
+  event.target.value = '';
 }
 
 async function saveContent(id) {
