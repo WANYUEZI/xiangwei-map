@@ -335,6 +335,7 @@ Page({
   onLoad(options) {
     const id = options.id || "";
     const that = this;
+    console.log('[detail] onLoad id=', id);
 
     // 先从硬编码获取兜底内容；本地收藏若是占位（未知店铺/未命名点位等），则不优先使用
     var localContent = getLocalFavContent(id);
@@ -386,6 +387,7 @@ Page({
     }
 
     db.query(collection, { where: { [idField]: id } }).then(function(data) {
+      console.log('[detail] 云查询', collection, id, '结果=', data && data.length);
       if (data && data.length > 0) {
         var content = that.buildContentFromCloud(id, data[0]);
         content = mergeLocalContact(content, id);
@@ -395,6 +397,7 @@ Page({
         that.completePendingFav(id, content);
       } else if (isLikelyId(id)) {
         // 自定义 id 查不到，再按 _id 查
+        console.log('[detail] 自定义 id 未命中，尝试 _id 查询:', id);
         db.getById(collection, id).then(function(item) {
           if (item) {
             var realId = item.id || id;
@@ -404,10 +407,22 @@ Page({
             that.setData({ content: content, currentId: realId, isFacility: isFac });
             that.syncFavContentIfNeeded(realId, content);
             that.completePendingFav(realId, content);
+          } else {
+            console.warn('[detail] _id 也未命中:', id);
+            wx.showToast({ title: '未找到该内容', icon: 'none' });
           }
-        }).catch(function() {});
+        }).catch(function(err) {
+          console.error('[detail] _id 查询失败:', err);
+          wx.showToast({ title: '内容加载失败', icon: 'none' });
+        });
+      } else {
+        console.warn('[detail] 云查询无结果:', collection, id);
       }
-    }).catch(function() {});
+    }).catch(function(err) {
+      console.error('[detail] 云查询失败:', collection, id, err);
+      // 查询失败时尝试兜底查询
+      that.fetchCloudDetailById(id);
+    });
   },
 
   // 按 _id 或自定义 id 查询所有内容集合（兜底）
