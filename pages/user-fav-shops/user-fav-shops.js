@@ -24,6 +24,55 @@ function saveLocalFavs(favs) {
   } catch (e) {}
 }
 
+function isPlaceholderTitle(title) {
+  if (!title) return true;
+  return title === '未知店铺' || title === '未命名点位' || title === '本地特色点位';
+}
+
+function buildContact(item) {
+  var contact = item.contact;
+  if (!contact || typeof contact !== 'object') {
+    contact = {};
+    if (item.phone) contact.phone = item.phone;
+    if (item.address) contact.address = item.address;
+    if (item.wechat) contact.wechat = item.wechat;
+    if (item.hours) contact.hours = item.hours;
+  }
+  var has = contact && (contact.phone || contact.address || contact.wechat || contact.hours);
+  return has ? contact : null;
+}
+
+function fetchDetailForFav(shopId) {
+  if (!shopId) return Promise.resolve(null);
+  var collection;
+  if (shopId.startsWith('shop-')) {
+    collection = 'content_shops';
+  } else if (shopId.startsWith('farm-')) {
+    collection = 'content_products';
+  } else if (shopId.startsWith('route-')) {
+    collection = 'content_routes';
+  } else if (shopId.startsWith('service-')) {
+    collection = 'content_facilities';
+  } else if (shopId.startsWith('mural-') || shopId === 'paint' || shopId === 'study') {
+    collection = 'content_murals';
+  } else {
+    return Promise.resolve(null);
+  }
+  return db.query(collection, { where: { id: shopId } }).then(function(data) {
+    if (!data || data.length === 0) return null;
+    var item = data[0];
+    return {
+      title: item.name || item.title || '',
+      tag: item.tag || item.coverTag || item.label || item.eyebrow || '',
+      desc: item.desc || item.summary || item.coverSummary || '',
+      contact: buildContact(item)
+    };
+  }).catch(function(err) {
+    console.error('[user-fav-shops] 获取详情失败:', shopId, err);
+    return null;
+  });
+}
+
 function normalizeFavItem(item) {
   if (!item) return null;
   return {
@@ -59,9 +108,36 @@ Page({
     // 再同步云端数据，合并后更新本地缓存
     db.query('fav_shops', { orderBy: 'createTime desc' }).then(function(list) {
       var merged = that.mergeFavList(localFavs, list || []);
-      saveLocalFavs(merged);
-      that.setData({
-        favList: merged.map(normalizeFavItem).filter(function(i) { return i; })
+
+      // 修复本地占位收藏：标题为未知店铺/未命名点位/本地特色点位时，去云端内容集合补全
+      var placeholderIds = merged
+        .filter(function(item) { return isPlaceholderTitle(item.title); })
+        .map(function(item) { return item.shopId; });
+
+      if (placeholderIds.length === 0) {
+        saveLocalFavs(merged);
+        that.setData({
+          favList: merged.map(normalizeFavItem).filter(function(i) { return i; })
+        });
+        return;
+      }
+
+      Promise.all(placeholderIds.map(fetchDetailForFav)).then(function(results) {
+        results.forEach(function(detail, idx) {
+          if (!detail) return;
+          var shopId = placeholderIds[idx];
+          var item = merged.find(function(m) { return m.shopId === shopId; });
+          if (item) {
+            item.title = detail.title || item.title;
+            item.tag = detail.tag || item.tag;
+            item.desc = detail.desc || item.desc;
+            item.contact = detail.contact || item.contact;
+          }
+        });
+        saveLocalFavs(merged);
+        that.setData({
+          favList: merged.map(normalizeFavItem).filter(function(i) { return i; })
+        });
       });
     }).catch(function(err) {
       console.error('[user-fav-shops] 加载云端收藏失败:', err);

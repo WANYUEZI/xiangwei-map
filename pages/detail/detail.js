@@ -260,6 +260,11 @@ function sanitizeTitle(title, item, fallback) {
   return t;
 }
 
+function isPlaceholderTitle(title) {
+  if (!title) return true;
+  return title === '未知店铺' || title === '未命名点位' || title === '本地特色点位';
+}
+
 // ==================== 本地收藏存储（离线/无云库时兜底） ====================
 
 function getLocalFavs() {
@@ -323,17 +328,25 @@ Page({
     currentId: "",
     isFav: false,  // 是否已收藏
     showContact: false,  // 是否显示联系弹窗
-    isFacility: false  // 是否为便民设施
+    isFacility: false,  // 是否为便民设施
+    pendingFav: false  // 内容未加载完时点击收藏，加载成功后自动完成
   },
 
   onLoad(options) {
     const id = options.id || "";
     const that = this;
 
-    // 先从硬编码获取兜底内容；若本地收藏有详情，则优先使用本地详情（离线可用）
+    // 先从硬编码获取兜底内容；本地收藏若是占位（未知店铺/未命名点位等），则不优先使用
     var localContent = getLocalFavContent(id);
-    var fallback = DETAIL_CONTENT[id] || localContent || buildGenericContent(id);
-    this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-') });
+    var fallback;
+    if (DETAIL_CONTENT[id]) {
+      fallback = DETAIL_CONTENT[id];
+    } else if (localContent && !isPlaceholderTitle(localContent.title)) {
+      fallback = localContent;
+    } else {
+      fallback = buildGenericContent(id);
+    }
+    this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-'), pendingFav: false });
 
     // 检查是否已收藏此店铺
     this.checkFavStatus(id);
@@ -376,7 +389,9 @@ Page({
         content = mergeLocalContact(content, id);
         var isFac = id.startsWith('service-');
         that.setData({ content: content, isFacility: isFac });
-        } else if (isLikelyId(id)) {
+        that.syncFavContentIfNeeded(id, content);
+        that.completePendingFav(id, content);
+      } else if (isLikelyId(id)) {
         // 自定义 id 查不到，再按 _id 查
         db.getById(collection, id).then(function(item) {
           if (item) {
@@ -385,6 +400,8 @@ Page({
             content = mergeLocalContact(content, realId);
             var isFac = realId.startsWith('service-');
             that.setData({ content: content, currentId: realId, isFacility: isFac });
+            that.syncFavContentIfNeeded(realId, content);
+            that.completePendingFav(realId, content);
           }
         }).catch(function() {});
       }
@@ -406,6 +423,8 @@ Page({
           content = mergeLocalContact(content, realId);
           var isFac = realId.startsWith('service-');
           that.setData({ content: content, currentId: realId, isFacility: isFac });
+          that.syncFavContentIfNeeded(realId, content);
+          that.completePendingFav(realId, content);
         } else {
           tryNext();
         }
@@ -440,7 +459,7 @@ Page({
       eyebrow: item.eyebrow || (isFarm ? '农产品展示' : (isFacility ? '便民设施' : '特色介绍')),
       coverTag: item.coverTag || item.label || '',
       coverSummary: item.coverSummary || item.desc || item.summary || '',
-      summary: item.summary || item.intro || '',
+      summary: item.summary || item.intro || item.desc || '',
       compare: item.compare || [],
       storyPoints: item.storyPoints || [],
       comments: item.comments || [],
@@ -487,6 +506,46 @@ Page({
     });
   },
 
+  // 若当前点位已收藏，用最新的云端内容刷新本地收藏记录
+  syncFavContentIfNeeded(id, content) {
+    if (!id || !content || isPlaceholderTitle(content.title)) return;
+    var localFavs = migrateLocalFavs(getLocalFavs());
+    var isLocalFav = localFavs.some(function(f) { return f.shopId === id; });
+    if (isLocalFav) {
+      this.updateLocalFav(id, true, content);
+    }
+  },
+
+  // 内容未加载完成时点击了收藏，加载成功后自动完成收藏
+  completePendingFav(id, content) {
+    if (!this.data.pendingFav || this.data.currentId !== id) return;
+    this.setData({ pendingFav: false });
+    if (isPlaceholderTitle(content.title)) {
+      wx.showToast({ title: '商家信息加载失败，无法收藏', icon: 'none', duration: 2000 });
+      return;
+    }
+    this.updateLocalFav(id, true, content);
+    this.setData({ isFav: true });
+    wx.showToast({ title: '收藏成功', icon: 'success' });
+    // 同步云端
+    var that = this;
+    db.query('fav_shops', { where: { shopId: id } }).then(function(list) {
+      if (list && list.length > 0) return;
+      db.add('fav_shops', {
+        shopId: id,
+        title: content.title || '未知店铺',
+        tag: content.coverTag || content.eyebrow || '',
+        desc: content.summary || content.coverSummary || '',
+        contact: content.contact || null,
+        createTime: new Date()
+      }).catch(function(err) {
+        console.error('[detail] 云数据库收藏失败:', err);
+      });
+    }).catch(function(err) {
+      console.error('[detail] 查询收藏失败:', err);
+    });
+  },
+
   // ==================== 收藏店铺 ====================
 
   // 检查当前店铺是否已被收藏（本地 + 云端任一收藏即视为已收藏）
@@ -528,8 +587,16 @@ Page({
         console.error('[detail] 查询收藏失败:', err);
       });
     } else {
-      // 添加收藏：先存本地（含完整详情），再尝试云数据库
-      this.updateLocalFav(id, true, that.data.content);
+      // 添加收藏：先确保 content 不是占位标题，再存本地
+      var content = that.data.content;
+      if (isPlaceholderTitle(content.title)) {
+        // 内容未加载完成，先加载真实数据，加载成功后自动完成收藏
+        that.setData({ pendingFav: true });
+        wx.showToast({ title: '正在加载商家信息...', icon: 'loading', duration: 2000 });
+        that.fetchCloudDetail(id);
+        return;
+      }
+      this.updateLocalFav(id, true, content);
       that.setData({ isFav: true });
       wx.showToast({ title: '收藏成功', icon: 'success' });
 
@@ -540,10 +607,10 @@ Page({
         }
         db.add('fav_shops', {
           shopId: id,
-          title: that.data.content.title || '未知店铺',
-          tag: that.data.content.coverTag || that.data.content.eyebrow || '',
-          desc: that.data.content.summary || that.data.content.coverSummary || '',
-          contact: that.data.content.contact || null,
+          title: content.title || '未知店铺',
+          tag: content.coverTag || content.eyebrow || '',
+          desc: content.summary || content.coverSummary || '',
+          contact: content.contact || null,
           createTime: new Date()
         }).catch(function(err) {
           console.error('[detail] 云数据库收藏失败:', err);
