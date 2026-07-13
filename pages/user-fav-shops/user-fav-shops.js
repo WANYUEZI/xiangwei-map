@@ -47,13 +47,13 @@ function fetchDetailForFav(shopId) {
   var collection;
   if (shopId.startsWith('shop-')) {
     collection = 'content_shops';
-  } else if (shopId.startsWith('farm-')) {
+  } else if (shopId.startsWith('farm-') || shopId.startsWith('product-')) {
     collection = 'content_products';
   } else if (shopId.startsWith('route-')) {
     collection = 'content_routes';
-  } else if (shopId.startsWith('service-')) {
+  } else if (shopId.startsWith('service-') || shopId.startsWith('facility-')) {
     collection = 'content_facilities';
-  } else if (shopId.startsWith('mural-') || shopId === 'paint' || shopId === 'study') {
+  } else if (shopId.startsWith('mural-') || shopId.startsWith('activity-') || shopId === 'paint' || shopId === 'study') {
     collection = 'content_murals';
   } else {
     return Promise.resolve(null);
@@ -64,7 +64,7 @@ function fetchDetailForFav(shopId) {
     return {
       title: item.name || item.title || '',
       tag: item.tag || item.coverTag || item.label || item.eyebrow || '',
-      desc: item.desc || item.summary || item.coverSummary || '',
+      desc: item.desc || item.summary || item.description || item.coverSummary || '',
       contact: buildContact(item)
     };
   }).catch(function(err) {

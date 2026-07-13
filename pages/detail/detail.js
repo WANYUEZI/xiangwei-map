@@ -290,9 +290,9 @@ function getLocalFavContent(id) {
   var favs = migrateLocalFavs(getLocalFavs());
   var item = favs.find(function(f) { return f.shopId === id; });
   if (!item) return null;
-  var isFarm = id.startsWith('farm-');
-  var isActivity = id.startsWith('mural-') || id === 'paint' || id === 'study';
-  var isFacility = id.startsWith('service-');
+  var isFarm = id.startsWith('farm-') || id.startsWith('product-');
+  var isActivity = id.startsWith('mural-') || id.startsWith('activity-') || id === 'paint' || id === 'study';
+  var isFacility = id.startsWith('service-') || id.startsWith('facility-');
   return {
     mode: isFarm ? 'farm' : (isActivity ? 'activity' : 'generic'),
     title: item.title || '未命名点位',
@@ -346,7 +346,7 @@ Page({
     } else {
       fallback = buildGenericContent(id);
     }
-    this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-'), pendingFav: false });
+    this.setData({ content: fallback, currentId: id, isFacility: id.startsWith('service-') || id.startsWith('facility-'), pendingFav: false });
 
     // 检查是否已收藏此店铺
     this.checkFavStatus(id);
@@ -365,16 +365,18 @@ Page({
     if (id.startsWith('shop-')) {
       collection = 'content_shops';
       idField = 'id';
-    } else if (id.startsWith('farm-')) {
+    } else if (id.startsWith('farm-') || id.startsWith('product-')) {
+      // farm- 是初始化数据前缀，product- 是管理员后台自动生成的前缀
       collection = 'content_products';
       idField = 'id';
     } else if (id.startsWith('route-')) {
       collection = 'content_routes';
       idField = 'id';
-    } else if (id.startsWith('service-')) {
+    } else if (id.startsWith('service-') || id.startsWith('facility-')) {
+      // service- 是初始化数据前缀，facility- 是管理员后台自动生成的前缀
       collection = 'content_facilities';
       idField = 'id';
-    } else if (id.startsWith('mural-') || id === 'paint' || id === 'study') {
+    } else if (id.startsWith('mural-') || id === 'paint' || id === 'study' || id.startsWith('activity-')) {
       collection = 'content_murals';
       idField = 'id';
     } else {
@@ -387,7 +389,7 @@ Page({
       if (data && data.length > 0) {
         var content = that.buildContentFromCloud(id, data[0]);
         content = mergeLocalContact(content, id);
-        var isFac = id.startsWith('service-');
+        var isFac = id.startsWith('service-') || id.startsWith('facility-');
         that.setData({ content: content, isFacility: isFac });
         that.syncFavContentIfNeeded(id, content);
         that.completePendingFav(id, content);
@@ -398,7 +400,7 @@ Page({
             var realId = item.id || id;
             var content = that.buildContentFromCloud(realId, item);
             content = mergeLocalContact(content, realId);
-            var isFac = realId.startsWith('service-');
+            var isFac = realId.startsWith('service-') || realId.startsWith('facility-');
             that.setData({ content: content, currentId: realId, isFacility: isFac });
             that.syncFavContentIfNeeded(realId, content);
             that.completePendingFav(realId, content);
@@ -408,7 +410,7 @@ Page({
     }).catch(function() {});
   },
 
-  // 按 _id 查询所有内容集合（兜底）
+  // 按 _id 或自定义 id 查询所有内容集合（兜底）
   fetchCloudDetailById(id) {
     var that = this;
     var collections = ['content_shops', 'content_products', 'content_routes', 'content_facilities', 'content_murals'];
@@ -416,19 +418,39 @@ Page({
     function tryNext() {
       if (i >= collections.length) return;
       var col = collections[i++];
+      // 先按 _id 查
       db.getById(col, id).then(function(item) {
         if (item) {
-          var realId = item.id || id;
-          var content = that.buildContentFromCloud(realId, item);
-          content = mergeLocalContact(content, realId);
-          var isFac = realId.startsWith('service-');
-          that.setData({ content: content, currentId: realId, isFacility: isFac });
-          that.syncFavContentIfNeeded(realId, content);
-          that.completePendingFav(realId, content);
+          applyItem(item);
         } else {
-          tryNext();
+          // 再按自定义 id 字段查
+          db.query(col, { where: { id: id } }).then(function(data) {
+            if (data && data.length > 0) {
+              applyItem(data[0]);
+            } else {
+              tryNext();
+            }
+          }).catch(function() { tryNext(); });
         }
-      }).catch(function() { tryNext(); });
+      }).catch(function() {
+        // getById 失败，尝试按 id 字段查
+        db.query(col, { where: { id: id } }).then(function(data) {
+          if (data && data.length > 0) {
+            applyItem(data[0]);
+          } else {
+            tryNext();
+          }
+        }).catch(function() { tryNext(); });
+      });
+    }
+    function applyItem(item) {
+      var realId = item.id || id;
+      var content = that.buildContentFromCloud(realId, item);
+      content = mergeLocalContact(content, realId);
+      var isFac = realId.startsWith('service-') || realId.startsWith('facility-');
+      that.setData({ content: content, currentId: realId, isFacility: isFac });
+      that.syncFavContentIfNeeded(realId, content);
+      that.completePendingFav(realId, content);
     }
     tryNext();
   },
@@ -436,10 +458,10 @@ Page({
   // 构建云数据到详情页格式
   buildContentFromCloud(id, item) {
     var isShop = id.startsWith('shop-');
-    var isFarm = id.startsWith('farm-');
+    var isFarm = id.startsWith('farm-') || id.startsWith('product-');
     var isRoute = id.startsWith('route-');
-    var isFacility = id.startsWith('service-');
-    var isActivity = id.startsWith('mural-') || id === 'paint' || id === 'study';
+    var isFacility = id.startsWith('service-') || id.startsWith('facility-');
+    var isActivity = id.startsWith('mural-') || id.startsWith('activity-') || id === 'paint' || id === 'study';
 
     var title = sanitizeTitle(item.title, item, id && !isLikelyId(id) ? id : '未命名点位');
 
@@ -458,8 +480,8 @@ Page({
       title: title,
       eyebrow: item.eyebrow || (isFarm ? '农产品展示' : (isFacility ? '便民设施' : '特色介绍')),
       coverTag: item.coverTag || item.label || '',
-      coverSummary: item.coverSummary || item.desc || item.summary || '',
-      summary: item.summary || item.intro || item.desc || '',
+      coverSummary: item.coverSummary || item.desc || item.summary || item.description || '',
+      summary: item.summary || item.intro || item.desc || item.description || '',
       compare: item.compare || [],
       storyPoints: item.storyPoints || [],
       comments: item.comments || [],
