@@ -7,33 +7,7 @@ Page({
     score: 5,
     images: [],
     reviews: [],
-    submitting: false,
-    defaultReviews: [
-      {
-        id: 'default-1',
-        target: '阿婆粿条汤',
-        score: 4.8,
-        starFills: [100, 100, 100, 100, 80],
-        text: '汤底清甜，适合作为早晨第一站。',
-        images: [],
-        displayImages: [],
-        time: '2024-05-01',
-        isDefault: true,
-        likes: 0
-      },
-      {
-        id: 'default-2',
-        target: '山地番薯',
-        score: 4.7,
-        starFills: [100, 100, 100, 100, 70],
-        text: '直播介绍很清楚，适合做伴手礼。',
-        images: [],
-        displayImages: [],
-        time: '2024-05-02',
-        isDefault: true,
-        likes: 0
-      }
-    ]
+    submitting: false
   },
 
   onLoad(options) {
@@ -75,11 +49,10 @@ Page({
             return resolved || (db.isCloudFileID(img) ? '' : img);
           }).filter(function(url) { return !!url; });
         });
-        const allReviews = userReviews.concat(this.data.defaultReviews);
-        this.setData({ reviews: allReviews });
+        this.setData({ reviews: userReviews });
       });
     }).catch(() => {
-      this.setData({ reviews: this.data.defaultReviews });
+      this.setData({ reviews: [] });
     });
   },
 
@@ -210,12 +183,6 @@ Page({
 
   onDeleteReview(event) {
     const id = event.currentTarget.dataset.id;
-    const isDefault = event.currentTarget.dataset.default;
-
-    if (isDefault) {
-      wx.showToast({ title: '示例评价不能删除', icon: 'none' });
-      return;
-    }
 
     wx.showModal({
       title: '确认删除',
@@ -235,17 +202,6 @@ Page({
 
   onLikeTap(event) {
     const id = event.currentTarget.dataset.id;
-    const isDefault = event.currentTarget.dataset.default;
-
-    if (isDefault) {
-      const reviews = this.data.reviews.map(review => {
-        if (review.id === id) return Object.assign({}, review, { likes: review.likes + 1 });
-        return review;
-      });
-      this.setData({ reviews });
-      return;
-    }
-
     const found = this.data.reviews.find(review => review.id === id);
     const currentLikes = found ? (found.likes || 0) : 0;
     db.update('reviews', id, { likes: currentLikes + 1 }).then(() => {
