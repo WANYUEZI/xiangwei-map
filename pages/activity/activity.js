@@ -1,27 +1,14 @@
 const db = require('../../utils/cloud-db.js');
 
-// 硬编码默认数据
-const DEFAULT_ACTIVITIES = [
-  { id: "paint", title: "亲子墙绘上色", time: "周六 10:00", remain: "剩余 8 位", intro: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。", used: false },
-  { id: "study", title: "农田沉浸研学", time: "周日 14:30", remain: "剩余 12 位", intro: "体验农田劳作，了解农耕文化。", used: false }
-];
-
 Page({
   data: {
-    activity: {
-      id: "paint",
-      title: "亲子墙绘上色",
-      time: "周六 10:00",
-      remain: "剩余 8 位",
-      intro: "适合亲子家庭参与，现场提供颜料、围裙和老师指导。",
-      used: false
-    },
-    activities: DEFAULT_ACTIVITIES,
+    activity: null,
+    activities: [],
     selectedPeople: 2
   },
 
   onLoad(options) {
-    var activityId = options.id || 'paint';
+    var activityId = options.id;
     var that = this;
 
     // 从云数据库加载活动（从 content_murals 集合）
@@ -38,10 +25,15 @@ Page({
             used: myBookings.some(function(b) { return b.id === (item.id || item._id); })
           };
         });
-        var current = activities.find(function(a) { return a.id === activityId; }) || activities[0] || that.data.activity;
+        var current = activities.find(function(a) { return a.id === activityId; }) || activities[0];
         that.setData({ activities: activities, activity: current });
+      } else {
+        // 云数据为空：清空列表，不显示写死内容
+        that.setData({ activities: [], activity: null });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ activities: [], activity: null });
+    });
   },
 
   onShow() {
@@ -61,9 +53,9 @@ Page({
   },
 
   onSubmitTap(event) {
-    var id = event.currentTarget.dataset.id || this.data.activity.id;
+    var id = event.currentTarget.dataset.id || (this.data.activity && this.data.activity.id);
     var activity = this.data.activities.find(function(item) { return item.id === id; }) || this.data.activity;
-    if (activity.used) {
+    if (!activity || activity.used) {
       return;
     }
     wx.navigateTo({
