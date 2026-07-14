@@ -12,14 +12,13 @@ Page({
     buyList: [],
     user: {
       name: "乡味游客",
-      desc: "收藏路线、预约活动、记录打卡",
+      desc: "收藏路线、预约活动、分享美食",
       avatar: ""
     },
     entries: [
       { title: "我的预约", desc: "亲子活动与研学课程", count: "0", url: "/pages/user-bookings/user-bookings" },
       { title: "收藏店家", desc: "我收藏的美食探店", count: "0", url: "/pages/user-fav-shops/user-fav-shops" },
       { title: "我的路线", desc: "已使用的文旅推荐路线", count: "0", url: "/pages/user-routes/user-routes" },
-      { title: "打卡记录", desc: "墙绘晒图与路线足迹", count: "6", url: "/pages/user-checkins/user-checkins" },
       { title: "评价留言", desc: "老店美食和农产品反馈", count: "2", url: "/pages/user-reviews/user-reviews" },
       { title: "问卷中心", desc: "参与调查，帮助改进", count: "0", url: "/pages/survey-list/survey-list" }
     ],
@@ -33,7 +32,7 @@ Page({
         isLoggedIn: true,
         isAdmin: loginState.isAdmin || false,
         'user.name': loginState.nickName || '乡味游客',
-        'user.desc': loginState.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、记录打卡',
+        'user.desc': loginState.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、分享美食',
         'user.avatar': loginState.avatarUrl || ''
       });
     }
@@ -303,7 +302,7 @@ Page({
       showLoginModal: false,
       user: {
         name: loginData.nickName,
-        desc: loginData.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、记录打卡',
+        desc: loginData.isAdmin ? '乡味地图后台管理' : '收藏路线、预约活动、分享美食',
         avatar: loginData.avatarUrl || ''
       }
     });

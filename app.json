@@ -11,7 +11,6 @@
     "pages/profile/profile",
     "pages/user-bookings/user-bookings",
     "pages/user-routes/user-routes",
-    "pages/user-checkins/user-checkins",
     "pages/user-reviews/user-reviews",
     "pages/user-support/user-support",
     "pages/user-feedback/user-feedback",

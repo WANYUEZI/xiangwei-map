@@ -17,7 +17,6 @@ const requiredPages = [
   "pages/profile/profile",
   "pages/user-bookings/user-bookings",
   "pages/user-routes/user-routes",
-  "pages/user-checkins/user-checkins",
   "pages/user-reviews/user-reviews",
   "pages/user-support/user-support",
   "pages/user-feedback/user-feedback",
@@ -87,7 +86,6 @@ if (!profileWxml.includes("微信一键登录") || !profileJs.includes("我的�
 for (const target of [
   "pages/user-bookings/user-bookings",
   "pages/user-routes/user-routes",
-  "pages/user-checkins/user-checkins",
   "pages/user-reviews/user-reviews",
   "pages/user-support/user-support",
   "pages/user-feedback/user-feedback",
