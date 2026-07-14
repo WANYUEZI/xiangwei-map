@@ -42,7 +42,7 @@
       <button class="primary-action" style="color: {{theme.primaryBtnText || '#285741'}};" bindtap="onPendingFeatureTap">一键导航</button>
       <button class="ghost-action" bindtap="onRoutesTap">查看路线</button>
     </view>
-    <view class="stats">
+    <view class="stats" wx:if="{{stats.length > 0}}">
       <view class="stat" wx:for="{{stats}}" wx:key="label">
         <text class="stat__value">{{item.value}}</text>
         <text class="stat__label">{{item.label}}</text>

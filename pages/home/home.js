@@ -91,11 +91,7 @@ Page({
       navBgColor: '#2f6b4f'
     },
 
-    stats: [
-      { value: "12", label: "本地老店" },
-      { value: "6", label: "墙绘点位" },
-      { value: "4", label: "亲子活动" }
-    ],
+    stats: [], // 从云数据库实时统计，见 fetchStats()
     quickEntries: [
       { icon: "食", title: "美食探店", desc: "粿条汤/手工面/鼎了粿", type: "food" },
       { icon: "农", title: "农产品", desc: "特产图文与直播广告", type: "farm" },
@@ -241,6 +237,7 @@ Page({
   onShow() {
     this.fetchWeather();
     this.fetchCloudContent(); // 从云数据库同步内容
+    this.fetchStats(); // 从云数据库统计首页数据
     this.checkLatestSurvey(); // 检查最新问卷，弹窗提醒
 
     var myBookings = wx.getStorageSync("myBookings") || [];
@@ -408,6 +405,29 @@ Page({
       }
     }).catch(function() {
       that.setData({ activities: [] });
+    });
+  },
+
+  // 实时统计首页 stats 三个数字（与后台 admin-panel 一致）
+  // 直接用 db.count 统计集合数量，无需云函数
+  fetchStats() {
+    var that = this;
+    Promise.all([
+      db.count('content_shops'),
+      db.count('content_murals')
+    ]).then(function(results) {
+      var shopsCount = results[0] || 0;
+      var muralsCount = results[1] || 0;
+      that.setData({
+        stats: [
+          { value: String(shopsCount), label: '本地老店' },
+          { value: String(muralsCount), label: '墙绘点位' },
+          { value: String(muralsCount), label: '亲子活动' }
+        ]
+      });
+    }).catch(function(err) {
+      console.warn('[home] fetchStats failed:', err);
+      that.setData({ stats: [] });
     });
   },
 
