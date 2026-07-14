@@ -75,32 +75,9 @@
   line-height: 1;
 }
 
-.weather {
-  width: 126rpx;
-  height: 126rpx;
-  padding-top: 22rpx;
-  border: 1rpx solid rgba(255, 250, 241, 0.34);
-  border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.13);
-  text-align: center;
-}
-
-.weather__main,
-.weather__sub,
 .stat__value,
 .stat__label {
   display: block;
-}
-
-.weather__main {
-  font-size: 36rpx;
-  font-weight: 800;
-}
-
-.weather__sub {
-  margin-top: 8rpx;
-  font-size: 20rpx;
-  color: rgba(255, 250, 241, 0.8);
 }
 
 .hero__copy {
@@ -111,34 +88,6 @@
   color: rgba(255, 250, 241, 0.9);
   font-size: 27rpx;
   line-height: 1.65;
-}
-
-/* ====== 天气状态标注条（新增）====== */
-.weather-bar {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-  position: relative;
-  z-index: 1;
-  margin-top: 20rpx;
-  padding: 12rpx 22rpx;
-  border-radius: 999rpx;
-  align-self: flex-start;
-}
-
-.weather-icon {
-  font-size: 26rpx;
-}
-
-.weather-text {
-  color: rgba(255, 250, 241, 0.85);
-  font-size: 23rpx;
-  font-weight: 600;
-}
-
-.weather-divider {
-  color: rgba(255, 250, 241, 0.35);
-  font-size: 20rpx;
 }
 
 .hero__actions {

@@ -13,28 +13,13 @@
     </view>
   </view>
 
-  <!-- ====== Hero 区（天气动态主题色） ====== -->
-  <view
-    class="hero"
-    style="background: linear-gradient(135deg, {{theme.gradientStart}} 0%, {{theme.gradientMiddle}} 48%, {{theme.gradientEnd}} 100%); box-shadow: 0 18rpx 48rpx {{theme.boxShadowColor}};"
-  >
+  <!-- ====== 头部 Banner 区 ====== -->
+  <view class="hero" style="background: linear-gradient(135deg, #2f6b4f 0%, #356b55 48%, #d79a41 100%); box-shadow: 0 18rpx 48rpx rgba(47,107,79,0.26);">
     <view class="hero__top">
       <view>
         <text class="eyebrow">本地特色导览</text>
         <view class="hero__title">乡味地图</view>
       </view>
-      <view class="weather" style="border-color: rgba(255,250,241,0.34); background: rgba(255,255,255,0.13);">
-        <text class="weather__main">{{weatherTemp}}°</text>
-        <text class="weather__sub">{{travelAdvice}}</text>
-      </view>
-    </view>
-
-    <!-- 天气状态标注条 -->
-    <view class="weather-bar" style="background: rgba(255,255,255,0.15);">
-      <text class="weather-icon">{{weatherIcon}}</text>
-      <text class="weather-text">{{weatherDesc}} {{weatherTempMin}}°~{{weatherTemp}}°</text>
-      <text class="weather-divider">|</text>
-      <text class="weather-text">{{weatherLocation}}</text>
     </view>
 
     <view class="hero__copy">老店美食、农产品直播、便民设施、文旅路线和亲子活动，一页快速找到今天的去处。</view>
