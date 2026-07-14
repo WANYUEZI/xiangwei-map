@@ -73,9 +73,9 @@
 
     <view class="review-bottom">
       <view class="review-actions">
-        <text class="action-like" data-id="{{item.id}}" data-default="{{item.isDefault}}" bindtap="onLikeTap">赞 {{item.likes || 0}}</text>
+        <text class="action-like" data-id="{{item.id}}" bindtap="onLikeTap">赞 {{item.likes || 0}}</text>
       </view>
-      <text class="action-delete" data-id="{{item.id}}" data-default="{{item.isDefault}}" bindtap="onDeleteReview" wx:if="{{!item.isDefault}}">删除</text>
+      <text class="action-delete" data-id="{{item.id}}" bindtap="onDeleteReview">删除</text>
     </view>
   </view>
 </view>
