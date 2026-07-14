@@ -103,98 +103,14 @@ Page({
       { icon: "画", title: "墙绘打卡", desc: "导航点位与晒图活动", type: "mural" }
     ],
     banners: [],
-    shops: [
-      {
-        name: "阿婆粿条汤",
-        coverText: "粿汤",
-        tag: "老店 32 年",
-        score: "4.8",
-        starFills: ["100%", "100%", "100%", "100%", "80%"],
-        desc: "清甜骨汤、现切粿条，适合作为清晨第一站。",
-        coverClass: "shop-card__photo--gold",
-        images: [],
-        id: "shop-guotiao"
-      },
-      {
-        name: "古巷手工面",
-        coverText: "手面",
-        tag: "非遗手作",
-        score: "4.7",
-        starFills: ["100%", "100%", "100%", "100%", "70%"],
-        desc: "开放式揉面窗口，适合拍摄短视频和亲子体验。",
-        coverClass: "shop-card__photo--green",
-        images: [],
-        id: "shop-noodle"
-      }
-    ],
-    farmProducts: [
-      { name: "坪埔竹笋", label: "淘宝在售", colorClass: "product-card--red", id: "farm-bamboo-shoots" },
-      { name: "新亨菜脯", label: "淘宝在售", colorClass: "product-card--green", id: "farm-vegetable" },
-      { name: "仙美冬菜", label: "淘宝在售", colorClass: "product-card--gold", id: "farm-dongcai" },
-      { name: "仙美金桔油", label: "淘宝在售", colorClass: "product-card--red", id: "farm-oil" },
-      { name: "仙美乌榄", label: "淘宝在售", colorClass: "product-card--green", id: "farm-wulan" },
-      { name: "硕联糖葱薄饼", label: "淘宝在售", colorClass: "product-card--gold", id: "farm-cookie" },
-    ],
-    // 精选农产品轮播（带照片占位区）
-    featuredProducts: [
-      {
-        name: "新亨菜脯",
-        desc: "非遗工艺，潮汕肠胃守护神",
-        emoji: "🥒",
-        gradient: "linear-gradient(135deg, #5a7a3a, #8ba85c)",
-        id: "farm-vegetable"
-      },
-      {
-        name: "硕联糖葱薄饼",
-        desc: "百年传承，甜而不腻",
-        emoji: "🥞",
-        gradient: "linear-gradient(135deg, #d49a3a, #e8c06a)",
-        id: "farm-cookie"
-      },
-      {
-        name: "坪埔竹笋",
-        desc: "鲜嫩脆爽，山间好味",
-        emoji: "🎋",
-        gradient: "linear-gradient(135deg, #6b8f5e, #9abf88)",
-        id: "farm-bamboo-shoots"
-      }
-    ],
-    services: [
-      { name: "停车场", count: "3处", id: "service-parking", images: [] },
-      { name: "充电桩", count: "8个", id: "service-charging", images: [] },
-      { name: "洗手间", count: "5处", id: "service-restroom", images: [] },
-      { name: "便利超市", count: "2家", id: "service-shop", images: [] }
-    ],
-    routes: [
-      {
-        title: "半日人文古迹游",
-        meta: "蓝田书院 → 凤山寺 → 硕和村古巷",
-        duration: "3.5小时",
-        id: "route-half-day"
-      },
-      {
-        title: "亲子研学一日游",
-        meta: "五房山竹林 → 英花村墙绘 → 糖葱薄饼手作",
-        duration: "5小时",
-        id: "route-family"
-      },
-      {
-        title: "美食寻味路线",
-        meta: "粿条汤老店 → 仙美村菜脯 → 山货展销",
-        duration: "2.5小时",
-        id: "route-food"
-      },
-      {
-        title: "民俗深度体验（正月）",
-        meta: "硕联摆猪羊 → 凤社迎老爷 → 英歌巡游",
-        duration: "全天",
-        id: "route-folk"
-      }
-    ],
-    activities: [
-      { title: "亲子墙绘上色", time: "周六 10:00", remain: "剩余 8 位", id: "paint", used: false },
-      { title: "农田沉浸研学", time: "周日 14:30", remain: "剩余 12 位", id: "study", used: false }
-    ],
+    // 下方各 section 数据均从云数据库拉取；初始为空，避免显示写死/过时的 fallback 内容
+    shops: [],
+    farmProducts: [],
+    // 精选农产品轮播
+    featuredProducts: [],
+    services: [],
+    routes: [],
+    activities: [],
     // ====== 问卷弹窗 ======
     surveyModal: {
       show: false,
@@ -338,6 +254,7 @@ Page({
   },
 
   // 从云数据库加载内容（Web管理后台修改后自动同步）
+  // 重要：云数据为空时也要 setData([]) 清空，否则页面会显示写死的 fallback 数据
   fetchCloudContent() {
     var that = this;
     // 加载轮播图
@@ -383,8 +300,13 @@ Page({
         resolveCloudImageFields(shops, ['images']).then(function(resolved) {
           that.setData({ shops: resolved });
         });
+      } else {
+        // 云数据为空：清空列表，避免显示 fallback 数据
+        that.setData({ shops: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ shops: [] });
+    });
 
     // 加载农产品
     db.query('content_products', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
@@ -417,8 +339,12 @@ Page({
         resolveCloudImageFields(farmProducts.concat(featured), ['images']).then(function() {
           that.setData({ farmProducts: farmProducts, featuredProducts: featured });
         });
+      } else {
+        that.setData({ farmProducts: [], featuredProducts: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ farmProducts: [], featuredProducts: [] });
+    });
 
     // 加载文旅路线
     db.query('content_routes', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
@@ -432,8 +358,12 @@ Page({
           };
         });
         that.setData({ routes: routes });
+      } else {
+        that.setData({ routes: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ routes: [] });
+    });
 
     // 加载便民设施
     db.query('content_facilities', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
@@ -449,8 +379,12 @@ Page({
         resolveCloudImageFields(services, ['images']).then(function(resolved) {
           that.setData({ services: resolved });
         });
+      } else {
+        that.setData({ services: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ services: [] });
+    });
 
     // 加载研学活动/墙绘（从 content_murals 集合加载）
     db.query('content_murals', { where: { status: 'active' }, orderBy: 'sort asc' }).then(data => {
@@ -469,8 +403,12 @@ Page({
         resolveCloudImageFields(activities, ['images']).then(function(resolved) {
           that.setData({ activities: resolved });
         });
+      } else {
+        that.setData({ activities: [] });
       }
-    }).catch(function() {});
+    }).catch(function() {
+      that.setData({ activities: [] });
+    });
   },
 
   // 根据评分生成星级数组

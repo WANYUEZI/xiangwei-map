@@ -1,6 +1,16 @@
 // pages/survey-manage/survey-manage.js
 const db = require('../../utils/cloud-db.js');
 
+// 从本地登录态取管理员密码（与 admin-panel / admin-reviews 一致）
+function getAdminPassword() {
+  try {
+    const loginState = wx.getStorageSync('loginState');
+    return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
+  } catch (e) {
+    return 'admin888';
+  }
+}
+
 Page({
   data: {
     list: [],
@@ -88,10 +98,19 @@ Page({
       content: `${label}「${item.title}」？`,
       success: (res) => {
         if (res.confirm) {
-          db.update('surveys', id, { status: nextStatus, updateTime: new Date() }).then(() => {
+          wx.showLoading({ title: '处理中...' });
+          // 走 adminWeb 云函数（管理端身份），不受 _openid 限制
+          db.callFunc('adminWeb', {
+            action: 'surveyToggle',
+            adminPassword: getAdminPassword(),
+            id: id,
+            status: nextStatus
+          }).then(() => {
+            wx.hideLoading();
             wx.showToast({ title: `已${label}`, icon: 'success' });
             this.loadList();
           }).catch(err => {
+            wx.hideLoading();
             console.error('[survey-manage] 更新状态失败:', err);
             wx.showToast({ title: '操作失败', icon: 'none' });
           });
@@ -109,7 +128,12 @@ Page({
       success: (res) => {
         if (res.confirm) {
           wx.showLoading({ title: '删除中...' });
-          db.remove('surveys', id).then(() => {
+          // 走 adminWeb 云函数（管理端身份），可删除任意 _openid 的问卷
+          db.callFunc('adminWeb', {
+            action: 'surveyDelete',
+            adminPassword: getAdminPassword(),
+            id: id
+          }).then(() => {
             wx.hideLoading();
             wx.showToast({ title: '已删除', icon: 'success' });
             this.loadList();

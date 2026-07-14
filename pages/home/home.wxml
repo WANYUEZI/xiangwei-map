@@ -72,7 +72,7 @@
     </swiper-item>
   </swiper>
 
-  <view class="section">
+  <view class="section" wx:if="{{shops.length > 0}}">
     <view class="section__head">
       <view>
         <text class="section__label">美食探店</text>
@@ -108,7 +108,7 @@
     </view>
   </view>
 
-  <view class="section product-section">
+  <view class="section product-section" wx:if="{{farmProducts.length > 0 || featuredProducts.length > 0}}">
     <view class="section__head">
       <view>
         <text class="section__label">农产品展示</text>
@@ -118,7 +118,7 @@
     </view>
 
     <!-- 精选农产品轮播 -->
-    <swiper class="farm-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
+    <swiper wx:if="{{featuredProducts.length > 0}}" class="farm-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="3000" duration="500" circular="{{true}}">
       <swiper-item wx:for="{{featuredProducts}}" wx:key="index" bindtap="onDetailTap" data-id="{{item.id}}">
         <view class="farm-slide" style="{{item.images && item.images.length ? '' : 'background:' + item.gradient}};">
           <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="farm-slide__bg"></image>
@@ -131,7 +131,7 @@
       </swiper-item>
     </swiper>
 
-    <scroll-view class="product-scroll" scroll-x="true" enable-flex="true">
+    <scroll-view wx:if="{{farmProducts.length > 0}}" class="product-scroll" scroll-x="true" enable-flex="true">
       <view class="product-card {{item.images && item.images.length ? '' : item.colorClass}}" wx:for="{{farmProducts}}" wx:key="index" bindtap="onDetailTap" data-id="{{item.id}}">
         <image wx:if="{{item.images && item.images.length}}" src="{{item.images[0]}}" mode="aspectFill" class="product-card__bg"></image>
         <text class="product-card__label">{{item.label}}</text>
@@ -141,7 +141,7 @@
     </scroll-view>
   </view>
 
-  <view class="section map-section">
+  <view class="section map-section" wx:if="{{services.length > 0}}">
     <view class="section__head">
       <view>
         <text class="section__label">便民服务</text>
@@ -168,7 +168,7 @@
     </view>
   </view>
 
-  <view class="section">
+  <view class="section" wx:if="{{routes.length > 0}}">
     <view class="section__head">
       <view>
         <text class="section__label">游玩服务</text>
@@ -184,7 +184,7 @@
     </view>
   </view>
 
-  <view class="section activity-section">
+  <view class="section activity-section" wx:if="{{activities.length > 0}}">
     <view class="section__head">
       <view>
         <text class="section__label">线上预约</text>
