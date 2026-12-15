@@ -1,4 +1,5 @@
 const db = require('../../utils/cloud-db.js');
+const adminConfig = require('../../utils/admin-config.js');
 
 Page({
   data: {
@@ -11,16 +12,16 @@ Page({
     adminPassword: '',
     buyList: [],
     user: {
-      name: "乡味游客",
-      desc: "收藏路线、预约活动、分享美食",
-      avatar: ""
+      name: '乡味游客',
+      desc: '收藏路线、预约活动、分享美食',
+      avatar: ''
     },
     entries: [
-      { title: "我的预约", desc: "亲子活动与研学课程", count: "0", url: "/pages/user-bookings/user-bookings" },
-      { title: "收藏店家", desc: "我收藏的美食探店", count: "0", url: "/pages/user-fav-shops/user-fav-shops" },
-      { title: "我的路线", desc: "已使用的文旅推荐路线", count: "0", url: "/pages/user-routes/user-routes" },
-      { title: "评价留言", desc: "老店美食和农产品反馈", count: "0", url: "/pages/user-reviews/user-reviews" },
-      { title: "问卷中心", desc: "参与调查，帮助改进", count: "0", url: "/pages/survey-list/survey-list" }
+      { title: '我的预约', desc: '亲子活动与研学课程', count: '0', url: '/pages/user-bookings/user-bookings' },
+      { title: '收藏店家', desc: '我收藏的美食探店', count: '0', url: '/pages/user-fav-shops/user-fav-shops' },
+      { title: '我的路线', desc: '已使用的文旅推荐路线', count: '0', url: '/pages/user-routes/user-routes' },
+      { title: '评价留言', desc: '老店美食和农产品反馈', count: '0', url: '/pages/user-reviews/user-reviews' },
+      { title: '问卷中心', desc: '参与调查，帮助改进', count: '0', url: '/pages/survey-list/survey-list' }
     ],
     tools: []
   },
@@ -43,18 +44,20 @@ Page({
 
     // 过滤管理员专属工具项
     const allTools = [
-      { title: "联系客服", url: "/pages/user-support/user-support" },
-      { title: "意见反馈", url: "/pages/user-feedback/user-feedback" },
-      { title: "关于乡味地图", url: "/pages/user-about/user-about" }
+      { title: '联系客服', url: '/pages/user-support/user-support' },
+      { title: '意见反馈', url: '/pages/user-feedback/user-feedback' },
+      { title: '关于乡味地图', url: '/pages/user-about/user-about' }
     ];
-    const filteredTools = allTools.filter(t => !t.adminOnly || this.data.isAdmin);
+    const filteredTools = allTools.filter((t) => !t.adminOnly || this.data.isAdmin);
     this.setData({ tools: filteredTools });
   },
 
   updateAdminEntry() {
     var isAdmin = this.data.isAdmin;
     var entries = this.data.entries;
-    var hasAdmin = entries.some(function(e) { return e.title === '管理面板'; });
+    var hasAdmin = entries.some(function (e) {
+      return e.title === '管理面板';
+    });
 
     if (isAdmin && !hasAdmin) {
       entries.unshift({
@@ -66,7 +69,9 @@ Page({
       });
       this.setData({ entries: entries });
     } else if (!isAdmin && hasAdmin) {
-      entries = entries.filter(function(e) { return e.title !== '管理面板'; });
+      entries = entries.filter(function (e) {
+        return e.title !== '管理面板';
+      });
       this.setData({ entries: entries });
     }
   },
@@ -76,7 +81,7 @@ Page({
 
     var buyList = wx.getStorageSync('buyList') || [];
     if (buyList.length > 0) {
-      buyList.forEach(function(item) {
+      buyList.forEach(function (item) {
         db.add('buy_list', {
           productId: item.id,
           title: item.title,
@@ -89,7 +94,7 @@ Page({
 
     var myReviews = wx.getStorageSync('myReviews') || [];
     if (myReviews.length > 0) {
-      myReviews.forEach(function(item) {
+      myReviews.forEach(function (item) {
         db.callFunc('addReview', {
           target: item.target,
           score: item.score,
@@ -102,7 +107,7 @@ Page({
 
     var feedbackList = wx.getStorageSync('feedbackList') || [];
     if (feedbackList.length > 0) {
-      feedbackList.forEach(function(item) {
+      feedbackList.forEach(function (item) {
         db.callFunc('submitFeedback', {
           type: item.type,
           typeLabel: item.typeLabel,
@@ -116,7 +121,7 @@ Page({
 
     var myBookings = wx.getStorageSync('myBookings') || [];
     if (myBookings.length > 0) {
-      myBookings.forEach(function(item) {
+      myBookings.forEach(function (item) {
         db.callFunc('addBooking', {
           activityId: item.id,
           title: item.title,
@@ -133,7 +138,7 @@ Page({
 
     var myRoutes = wx.getStorageSync('myRoutes') || [];
     if (myRoutes.length > 0) {
-      myRoutes.forEach(function(item) {
+      myRoutes.forEach(function (item) {
         db.add('routes_used', {
           routeId: item.id,
           title: item.title,
@@ -152,8 +157,8 @@ Page({
   loadCloudData() {
     var that = this;
 
-    db.query('bookings').then(function(list) {
-      var entries = that.data.entries.map(function(entry) {
+    db.query('bookings').then(function (list) {
+      var entries = that.data.entries.map(function (entry) {
         if (entry.title === '我的预约') {
           return Object.assign({}, entry, { count: String(list.length) });
         }
@@ -162,8 +167,8 @@ Page({
       that.setData({ entries: entries });
     });
 
-    db.query('reviews').then(function(list) {
-      var entries = that.data.entries.map(function(entry) {
+    db.query('reviews').then(function (list) {
+      var entries = that.data.entries.map(function (entry) {
         if (entry.title === '评价留言') {
           return Object.assign({}, entry, { count: String(list.length) });
         }
@@ -172,8 +177,8 @@ Page({
       that.setData({ entries: entries });
     });
 
-    db.query('routes_used').then(function(list) {
-      var entries = that.data.entries.map(function(entry) {
+    db.query('routes_used').then(function (list) {
+      var entries = that.data.entries.map(function (entry) {
         if (entry.title === '我的路线') {
           return Object.assign({}, entry, { count: String(list.length) });
         }
@@ -182,8 +187,8 @@ Page({
       that.setData({ entries: entries });
     });
 
-    db.query('buy_list', { orderBy: 'createTime desc' }).then(function(list) {
-      var buyList = list.map(function(item) {
+    db.query('buy_list', { orderBy: 'createTime desc' }).then(function (list) {
+      var buyList = list.map(function (item) {
         return {
           id: item._id,
           productId: item.productId,
@@ -195,8 +200,8 @@ Page({
       that.setData({ buyList: buyList });
     });
 
-    db.query('surveys', { where: { status: 'published' } }).then(function(list) {
-      var entries = that.data.entries.map(function(entry) {
+    db.query('surveys', { where: { status: 'published' } }).then(function (list) {
+      var entries = that.data.entries.map(function (entry) {
         if (entry.title === '问卷中心') {
           return Object.assign({}, entry, { count: String((list || []).length) });
         }
@@ -208,35 +213,43 @@ Page({
     // 查询收藏店家数量（本地 + 云端去重）
     var localFavIds = [];
     try {
-      localFavIds = (wx.getStorageSync('fav_shops') || []).map(function(item) {
-        return typeof item === 'string' ? item : (item && item.shopId);
-      }).filter(function(id) { return id; });
+      localFavIds = (wx.getStorageSync('fav_shops') || [])
+        .map(function (item) {
+          return typeof item === 'string' ? item : item && item.shopId;
+        })
+        .filter(function (id) {
+          return id;
+        });
     } catch (e) {}
 
-    db.query('fav_shops').then(function(list) {
-      var cloudIds = (list || []).map(function(item) { return item.shopId; });
-      var allIds = localFavIds.slice();
-      cloudIds.forEach(function(id) {
-        if (allIds.indexOf(id) < 0) allIds.push(id);
+    db.query('fav_shops')
+      .then(function (list) {
+        var cloudIds = (list || []).map(function (item) {
+          return item.shopId;
+        });
+        var allIds = localFavIds.slice();
+        cloudIds.forEach(function (id) {
+          if (allIds.indexOf(id) < 0) allIds.push(id);
+        });
+        var count = allIds.length;
+        var entries = that.data.entries.map(function (entry) {
+          if (entry.title === '收藏店家') {
+            return Object.assign({}, entry, { count: String(count) });
+          }
+          return entry;
+        });
+        that.setData({ entries: entries });
+      })
+      .catch(function (err) {
+        console.error('[profile] 加载收藏数量失败:', err);
+        var entries = that.data.entries.map(function (entry) {
+          if (entry.title === '收藏店家') {
+            return Object.assign({}, entry, { count: String(localFavIds.length) });
+          }
+          return entry;
+        });
+        that.setData({ entries: entries });
       });
-      var count = allIds.length;
-      var entries = that.data.entries.map(function(entry) {
-        if (entry.title === '收藏店家') {
-          return Object.assign({}, entry, { count: String(count) });
-        }
-        return entry;
-      });
-      that.setData({ entries: entries });
-    }).catch(function(err) {
-      console.error('[profile] 加载收藏数量失败:', err);
-      var entries = that.data.entries.map(function(entry) {
-        if (entry.title === '收藏店家') {
-          return Object.assign({}, entry, { count: String(localFavIds.length) });
-        }
-        return entry;
-      });
-      that.setData({ entries: entries });
-    });
   },
 
   // ========== 弹窗控制 ==========
@@ -375,10 +388,8 @@ Page({
       },
       fail: () => {
         wx.hideLoading();
-        // 降级：云函数不可用时使用硬编码验证
-        const ADMIN_ACCOUNT = 'admin';
-        const ADMIN_PASSWORD = 'admin888';
-        if (adminAccount === ADMIN_ACCOUNT && adminPassword === ADMIN_PASSWORD) {
+        // 降级：云函数不可用时使用本地默认账号校验（默认值见 utils/admin-config.js）
+        if (adminAccount === adminConfig.ADMIN_ACCOUNT && adminPassword === adminConfig.ADMIN_PASSWORD) {
           this.doLogin({
             nickName: '管理员',
             avatarUrl: '',
@@ -432,15 +443,17 @@ Page({
       content: '确定要从想买清单中移除吗？',
       success: (res) => {
         if (res.confirm) {
-          db.remove('buy_list', id).then(() => {
-            var buyList = this.data.buyList.filter(function(item) {
-              return item.id !== id;
+          db.remove('buy_list', id)
+            .then(() => {
+              var buyList = this.data.buyList.filter(function (item) {
+                return item.id !== id;
+              });
+              this.setData({ buyList: buyList });
+              wx.showToast({ title: '已移除', icon: 'success' });
+            })
+            .catch(() => {
+              wx.showToast({ title: '移除失败', icon: 'none' });
             });
-            this.setData({ buyList: buyList });
-            wx.showToast({ title: '已移除', icon: 'success' });
-          }).catch(() => {
-            wx.showToast({ title: '移除失败', icon: 'none' });
-          });
         }
       }
     });

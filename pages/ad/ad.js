@@ -19,20 +19,20 @@ Page({
     finderUserName: 'sphOrtG7JUWPiJs',
 
     // 开屏模式配置
-    adMode: 'poster',           // poster | survey | text | live
+    adMode: 'poster', // poster | survey | text | live
     adText: '欢迎来到乡味地图',
     adTextColor: '#ffffff',
     adTextSize: 48,
     surveyId: '',
     surveyPrompt: '点击参与问卷调查',
     // 直播预告模式
-    liveModeEventId: '',        // 选中的直播事件 _id
-    liveModeData: null,         // 加载的直播事件数据
+    liveModeEventId: '', // 选中的直播事件 _id
+    liveModeData: null, // 加载的直播事件数据
     livePrompt: '点击观看直播',
-    animation: 'fade',          // fade | slide | zoom | none
+    animation: 'fade', // fade | slide | zoom | none
     bgColor: '#2f6b4f',
-    animClass: '',              // 动画 CSS class
-    posterError: false          // 海报图片加载失败
+    animClass: '', // 动画 CSS class
+    posterError: false // 海报图片加载失败
   },
 
   onLoad() {
@@ -60,56 +60,60 @@ Page({
   },
 
   fetchSettings() {
-    db.query('settings', { where: { key: 'ad_config' } }).then(list => {
-      const cfg = (list && list.length > 0) ? list[0] : null;
-      const showForAdmin = cfg ? cfg.showForAdmin !== false : true;
-      if (!showForAdmin && this.isAdminUser()) {
-        wx.switchTab({ url: '/pages/home/home' });
-        return;
-      }
-      if (cfg) {
-        var adMode = cfg.adMode || 'poster';
-        var animation = cfg.animation || 'fade';
-        this.setData({
-          skipDuration: cfg.skipDuration || 3,
-          allowSkip: cfg.allowSkip !== false,
-          showForAdmin: showForAdmin,
-          adMode: adMode,
-          adText: cfg.adText || '欢迎来到乡味地图',
-          adTextColor: cfg.adTextColor || '#ffffff',
-          adTextSize: cfg.adTextSize || 48,
-          surveyId: cfg.surveyId || '',
-          surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
-          animation: animation,
-          bgColor: cfg.bgColor || '#2f6b4f',
-          liveModeEventId: cfg.liveEventId || '',
-          livePrompt: cfg.livePrompt || '点击观看直播'
-        });
-        // 如果是直播预告模式，加载选中的直播事件
-        if (adMode === 'live' && cfg.liveEventId) {
-          this.fetchLiveModeEvent(cfg.liveEventId);
+    db.query('settings', { where: { key: 'ad_config' } })
+      .then((list) => {
+        const cfg = list && list.length > 0 ? list[0] : null;
+        const showForAdmin = cfg ? cfg.showForAdmin !== false : true;
+        if (!showForAdmin && this.isAdminUser()) {
+          wx.switchTab({ url: '/pages/home/home' });
+          return;
         }
-      }
-      // 设置动画 class
-      var animMap = { fade: 'anim-fade-in', slide: 'anim-slide-up', zoom: 'anim-zoom-in', none: '' };
-      this.setData({ animClass: animMap[this.data.animation] || 'anim-fade-in' });
-      this.startAutoSkip();
-    }).catch(() => {
-      this.setData({ animClass: 'anim-fade-in' });
-      this.startAutoSkip();
-    });
+        if (cfg) {
+          var adMode = cfg.adMode || 'poster';
+          var animation = cfg.animation || 'fade';
+          this.setData({
+            skipDuration: cfg.skipDuration || 3,
+            allowSkip: cfg.allowSkip !== false,
+            showForAdmin: showForAdmin,
+            adMode: adMode,
+            adText: cfg.adText || '欢迎来到乡味地图',
+            adTextColor: cfg.adTextColor || '#ffffff',
+            adTextSize: cfg.adTextSize || 48,
+            surveyId: cfg.surveyId || '',
+            surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
+            animation: animation,
+            bgColor: cfg.bgColor || '#2f6b4f',
+            liveModeEventId: cfg.liveEventId || '',
+            livePrompt: cfg.livePrompt || '点击观看直播'
+          });
+          // 如果是直播预告模式，加载选中的直播事件
+          if (adMode === 'live' && cfg.liveEventId) {
+            this.fetchLiveModeEvent(cfg.liveEventId);
+          }
+        }
+        // 设置动画 class
+        var animMap = { fade: 'anim-fade-in', slide: 'anim-slide-up', zoom: 'anim-zoom-in', none: '' };
+        this.setData({ animClass: animMap[this.data.animation] || 'anim-fade-in' });
+        this.startAutoSkip();
+      })
+      .catch(() => {
+        this.setData({ animClass: 'anim-fade-in' });
+        this.startAutoSkip();
+      });
   },
 
   // ==================== 直播预告模式：加载选中的直播事件 ====================
 
   fetchLiveModeEvent(eventId) {
-    db.getById('live_events', eventId).then(record => {
-      if (record) {
-        this.setData({ liveModeData: record });
-      }
-    }).catch(() => {
-      this.setData({ liveModeData: null });
-    });
+    db.getById('live_events', eventId)
+      .then((record) => {
+        if (record) {
+          this.setData({ liveModeData: record });
+        }
+      })
+      .catch(() => {
+        this.setData({ liveModeData: null });
+      });
   },
 
   // 点击直播预告卡片 → 跳转视频号
@@ -151,41 +155,43 @@ Page({
       },
       orderBy: 'liveTime asc',
       limit: 20
-    }).then(list => {
-      if (!list || list.length === 0) {
+    })
+      .then((list) => {
+        if (!list || list.length === 0) {
+          this.setData({ liveEvent: null, liveStatus: 'none' });
+          return;
+        }
+        // 客户端过滤：只保留未结束的直播
+        var validList = list.filter(function (item) {
+          if (!item.endTime) return true;
+          var end = new Date(item.endTime);
+          return end > now;
+        });
+        if (validList.length === 0) {
+          this.setData({ liveEvent: null, liveStatus: 'none' });
+          return;
+        }
+        const liveNow = validList.find((item) => {
+          const start = new Date(item.liveTime);
+          const end = new Date(item.endTime);
+          return start <= now && now <= end;
+        });
+        const upcoming = validList.find((item) => {
+          const start = new Date(item.liveTime);
+          return start > now;
+        });
+        const target = liveNow || upcoming;
+        if (!target) {
+          this.setData({ liveEvent: null, liveStatus: 'none' });
+          return;
+        }
+        const status = liveNow ? 'live' : 'upcoming';
+        this.setData({ liveEvent: target, liveStatus: status });
+        this.startLiveCountdown(target, status);
+      })
+      .catch(() => {
         this.setData({ liveEvent: null, liveStatus: 'none' });
-        return;
-      }
-      // 客户端过滤：只保留未结束的直播
-      var validList = list.filter(function(item) {
-        if (!item.endTime) return true;
-        var end = new Date(item.endTime);
-        return end > now;
       });
-      if (validList.length === 0) {
-        this.setData({ liveEvent: null, liveStatus: 'none' });
-        return;
-      }
-      const liveNow = validList.find(item => {
-        const start = new Date(item.liveTime);
-        const end = new Date(item.endTime);
-        return start <= now && now <= end;
-      });
-      const upcoming = validList.find(item => {
-        const start = new Date(item.liveTime);
-        return start > now;
-      });
-      const target = liveNow || upcoming;
-      if (!target) {
-        this.setData({ liveEvent: null, liveStatus: 'none' });
-        return;
-      }
-      const status = liveNow ? 'live' : 'upcoming';
-      this.setData({ liveEvent: target, liveStatus: status });
-      this.startLiveCountdown(target, status);
-    }).catch(() => {
-      this.setData({ liveEvent: null, liveStatus: 'none' });
-    });
   },
 
   startLiveCountdown(event, status) {
@@ -301,7 +307,9 @@ Page({
       finderUserName: finderUserName || this.data.finderUserName,
       eventId: eventId,
       success: () => console.log('[ad] 跳转直播间成功'),
-      fail: () => { this.openFinderHome(finderUserName); }
+      fail: () => {
+        this.openFinderHome(finderUserName);
+      }
     });
   },
 
@@ -310,7 +318,9 @@ Page({
       finderUserName: finderUserName || this.data.finderUserName,
       feedId: feedId,
       success: () => console.log('[ad] 跳转视频动态成功'),
-      fail: () => { this.openFinderHome(finderUserName); }
+      fail: () => {
+        this.openFinderHome(finderUserName);
+      }
     });
   },
 

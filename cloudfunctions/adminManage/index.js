@@ -5,17 +5,21 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const _ = db.command;
 
-const ADMIN_PASSWORD = 'admin888';
+// 管理员默认密码：优先读取云函数环境变量 ADMIN_PASSWORD，未配置时使用默认值
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin888';
 
 // 检查管理员密码（支持超级管理员 + 数据库管理员）
 async function isValidAdmin(password) {
   if (!password) return false;
   if (password === ADMIN_PASSWORD) return true;
   try {
-    const res = await db.collection('admins').where({
-      password: password,
-      status: 'active'
-    }).count();
+    const res = await db
+      .collection('admins')
+      .where({
+        password: password,
+        status: 'active'
+      })
+      .count();
     return res.total > 0;
   } catch (e) {
     return false;
@@ -43,11 +47,14 @@ async function adminLogin(username, password) {
   }
   // 数据库查询
   try {
-    const res = await db.collection('admins').where({
-      username: username,
-      password: password,
-      status: 'active'
-    }).get();
+    const res = await db
+      .collection('admins')
+      .where({
+        username: username,
+        password: password,
+        status: 'active'
+      })
+      .get();
     if (res.data.length > 0) {
       const admin = res.data[0];
       return {
@@ -78,7 +85,7 @@ exports.main = async (event, context) => {
     return await adminLogin(event.username, event.password);
   }
 
-  if (!await isValidAdmin(event.adminPassword)) {
+  if (!(await isValidAdmin(event.adminPassword))) {
     return { code: -1, data: null, msg: '无管理员权限' };
   }
 
@@ -86,7 +93,6 @@ exports.main = async (event, context) => {
 
   try {
     switch (action) {
-
       case 'get_stats':
         const [revCnt, bookCnt, feedCnt, buyCnt] = await Promise.all([
           db.collection('reviews').count(),
@@ -105,21 +111,24 @@ exports.main = async (event, context) => {
         };
 
       case 'get_all_reviews':
-        const reviews = await db.collection('reviews')
+        const reviews = await db
+          .collection('reviews')
           .orderBy('createTime', 'desc')
           .limit(event.limit || 100)
           .get();
         return { code: 0, data: reviews.data };
 
       case 'get_all_bookings':
-        const bookings = await db.collection('bookings')
+        const bookings = await db
+          .collection('bookings')
           .orderBy('createTime', 'desc')
           .limit(event.limit || 100)
           .get();
         return { code: 0, data: bookings.data };
 
       case 'get_all_feedback':
-        const feedbacks = await db.collection('feedback')
+        const feedbacks = await db
+          .collection('feedback')
           .orderBy('createTime', 'desc')
           .limit(event.limit || 100)
           .get();
@@ -136,18 +145,24 @@ exports.main = async (event, context) => {
         if (!event.bookingId || !event.bookingStatus) {
           return { code: -1, data: null, msg: '缺少 bookingId 或 bookingStatus' };
         }
-        await db.collection('bookings').doc(event.bookingId).update({
-          data: { status: event.bookingStatus }
-        });
+        await db
+          .collection('bookings')
+          .doc(event.bookingId)
+          .update({
+            data: { status: event.bookingStatus }
+          });
         return { code: 0, data: null, msg: '预约状态已更新' };
 
       case 'update_feedback':
         if (!event.feedbackId || !event.feedbackStatus) {
           return { code: -1, data: null, msg: '缺少 feedbackId 或 feedbackStatus' };
         }
-        await db.collection('feedback').doc(event.feedbackId).update({
-          data: { status: event.feedbackStatus }
-        });
+        await db
+          .collection('feedback')
+          .doc(event.feedbackId)
+          .update({
+            data: { status: event.feedbackStatus }
+          });
         return { code: 0, data: null, msg: '反馈状态已更新' };
 
       default:

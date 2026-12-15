@@ -12,7 +12,7 @@ Page({
     description: '',
     questions: [],
     saving: false,
-    typeLabels: { single: '单选题', multiple: '多选题', text: '文本题' },
+    typeLabels: { single: '单选题', multiple: '多选题', text: '文本题' }
   },
 
   onLoad(options) {
@@ -29,48 +29,52 @@ Page({
 
   loadSurvey(id) {
     wx.showLoading({ title: '加载中...' });
-    db.getById('surveys', id).then(data => {
-      wx.hideLoading();
-      if (data) {
-        // 兼容旧数据：将字符串数组格式的 options 转换为对象格式
-        const questions = (data.questions && data.questions.length > 0 ? data.questions : [this.newQuestion('single')]).map(q => {
-          // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
-          let qType = q.type;
-          if (typeof qType === 'number') {
-            qType = TYPE_LIST[qType] || 'single';
-          }
-          const normalized = {
-            id: q.id || ('q' + Date.now() + Math.floor(Math.random() * 1000)),
-            type: qType,
-            title: q.title || '',
-            required: q.required !== undefined ? q.required : true
-          };
-          if (normalized.type === 'single' || normalized.type === 'multiple') {
-            if (q.options && q.options.length > 0) {
-              // 兼容旧格式（字符串数组）和新格式（对象数组）
-              normalized.options = q.options.map(opt => {
-                if (typeof opt === 'string') {
-                  return { id: this.genOptId(), text: opt };
-                }
-                return { id: opt.id || this.genOptId(), text: opt.text || '' };
-              });
-            } else {
-              normalized.options = [this.newOption(), this.newOption()];
+    db.getById('surveys', id)
+      .then((data) => {
+        wx.hideLoading();
+        if (data) {
+          // 兼容旧数据：将字符串数组格式的 options 转换为对象格式
+          const questions = (
+            data.questions && data.questions.length > 0 ? data.questions : [this.newQuestion('single')]
+          ).map((q) => {
+            // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
+            let qType = q.type;
+            if (typeof qType === 'number') {
+              qType = TYPE_LIST[qType] || 'single';
             }
-          }
-          return normalized;
-        });
-        this.setData({
-          title: data.title || '',
-          description: data.description || '',
-          questions: questions
-        });
-      }
-    }).catch(err => {
-      wx.hideLoading();
-      console.error('[survey-edit] 加载失败:', err);
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
+            const normalized = {
+              id: q.id || 'q' + Date.now() + Math.floor(Math.random() * 1000),
+              type: qType,
+              title: q.title || '',
+              required: q.required !== undefined ? q.required : true
+            };
+            if (normalized.type === 'single' || normalized.type === 'multiple') {
+              if (q.options && q.options.length > 0) {
+                // 兼容旧格式（字符串数组）和新格式（对象数组）
+                normalized.options = q.options.map((opt) => {
+                  if (typeof opt === 'string') {
+                    return { id: this.genOptId(), text: opt };
+                  }
+                  return { id: opt.id || this.genOptId(), text: opt.text || '' };
+                });
+              } else {
+                normalized.options = [this.newOption(), this.newOption()];
+              }
+            }
+            return normalized;
+          });
+          this.setData({
+            title: data.title || '',
+            description: data.description || '',
+            questions: questions
+          });
+        }
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        console.error('[survey-edit] 加载失败:', err);
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
   },
 
   // 生成唯一选项 ID
@@ -204,7 +208,7 @@ Page({
         return false;
       }
       if (q.type === 'single' || q.type === 'multiple') {
-        const validOpts = q.options.filter(o => o.text.trim());
+        const validOpts = q.options.filter((o) => o.text.trim());
         if (validOpts.length < 2) {
           wx.showToast({ title: `第${i + 1}题至少2个选项`, icon: 'none' });
           return false;
@@ -222,10 +226,10 @@ Page({
     wx.showLoading({ title: '保存中...' });
 
     // 清理空选项，将对象格式转换回字符串数组（保持数据库格式兼容）
-    const cleanQuestions = this.data.questions.map(q => {
+    const cleanQuestions = this.data.questions.map((q) => {
       const cleaned = { id: q.id, type: q.type, title: q.title.trim(), required: q.required };
       if (q.type === 'single' || q.type === 'multiple') {
-        cleaned.options = q.options.filter(o => o.text.trim()).map(o => o.text.trim());
+        cleaned.options = q.options.filter((o) => o.text.trim()).map((o) => o.text.trim());
       }
       return cleaned;
     });
@@ -259,7 +263,12 @@ Page({
     if (this.data.isEdit) {
       db.update('surveys', this.data.id, payload).then(done).catch(fail);
     } else {
-      db.add('surveys', payload).then(id => { this.setData({ id, isEdit: true }); done(); }).catch(fail);
+      db.add('surveys', payload)
+        .then((id) => {
+          this.setData({ id, isEdit: true });
+          done();
+        })
+        .catch(fail);
     }
   }
 });

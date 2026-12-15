@@ -15,13 +15,13 @@ Page({
     showForAdmin: true,
 
     // 开屏模式
-    adMode: 'poster',          // poster | survey | text | live
-    adModeIndex: 0,            // picker index
+    adMode: 'poster', // poster | survey | text | live
+    adModeIndex: 0, // picker index
     adModeOptions: ['海报模式', '问卷弹窗', '文字开屏', '直播预告'],
     adModeValues: ['poster', 'survey', 'text', 'live'],
 
     // 问卷模式
-    surveyList: [],            // 问卷列表 [{_id, title}]
+    surveyList: [], // 问卷列表 [{_id, title}]
     surveyIndex: 0,
     surveyId: '',
     surveyPrompt: '点击参与问卷调查',
@@ -32,7 +32,7 @@ Page({
     adTextSize: 48,
 
     // 直播预告模式
-    liveEventId: '',           // 选中的直播事件 _id
+    liveEventId: '', // 选中的直播事件 _id
     liveEventIndex: 0,
     livePrompt: '点击观看直播',
 
@@ -55,58 +55,66 @@ Page({
   // ==================== 开屏设置 ====================
 
   loadAdSetting() {
-    db.query('settings', { where: { key: 'ad_config' } }).then(list => {
-      if (list && list.length > 0) {
-        const cfg = list[0];
-        var adMode = cfg.adMode || 'poster';
-        var animation = cfg.animation || 'fade';
-        this.setData({
-          adSkipDuration: cfg.skipDuration || 3,
-          allowSkip: cfg.allowSkip !== false,
-          showForAdmin: cfg.showForAdmin !== false,
-          adSettingId: cfg._id || '',
-          adMode: adMode,
-          adModeIndex: this.data.adModeValues.indexOf(adMode),
-          surveyId: cfg.surveyId || '',
-          surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
-          adText: cfg.adText || '欢迎来到乡味地图',
-          adTextColor: cfg.adTextColor || '#ffffff',
-          adTextSize: cfg.adTextSize || 48,
-          animation: animation,
-          animationIndex: this.data.animationValues.indexOf(animation),
-          bgColor: cfg.bgColor || '#2f6b4f',
-          liveEventId: cfg.liveEventId || '',
-          livePrompt: cfg.livePrompt || '点击观看直播'
-        });
-        // 同步问卷选择
-        this.syncSurveyIndex();
-        // 同步直播事件选择
-        this.syncLiveEventIndex();
-      }
-    }).catch(err => {
-      console.error('[live-manage] 读取开屏设置失败:', err);
-    });
+    db.query('settings', { where: { key: 'ad_config' } })
+      .then((list) => {
+        if (list && list.length > 0) {
+          const cfg = list[0];
+          var adMode = cfg.adMode || 'poster';
+          var animation = cfg.animation || 'fade';
+          this.setData({
+            adSkipDuration: cfg.skipDuration || 3,
+            allowSkip: cfg.allowSkip !== false,
+            showForAdmin: cfg.showForAdmin !== false,
+            adSettingId: cfg._id || '',
+            adMode: adMode,
+            adModeIndex: this.data.adModeValues.indexOf(adMode),
+            surveyId: cfg.surveyId || '',
+            surveyPrompt: cfg.surveyPrompt || '点击参与问卷调查',
+            adText: cfg.adText || '欢迎来到乡味地图',
+            adTextColor: cfg.adTextColor || '#ffffff',
+            adTextSize: cfg.adTextSize || 48,
+            animation: animation,
+            animationIndex: this.data.animationValues.indexOf(animation),
+            bgColor: cfg.bgColor || '#2f6b4f',
+            liveEventId: cfg.liveEventId || '',
+            livePrompt: cfg.livePrompt || '点击观看直播'
+          });
+          // 同步问卷选择
+          this.syncSurveyIndex();
+          // 同步直播事件选择
+          this.syncLiveEventIndex();
+        }
+      })
+      .catch((err) => {
+        console.error('[live-manage] 读取开屏设置失败:', err);
+      });
   },
 
   loadSurveyList() {
-    db.query('surveys', { orderBy: 'createTime desc' }).then(list => {
-      this.setData({ surveyList: list || [] });
-      this.syncSurveyIndex();
-    }).catch(() => {
-      this.setData({ surveyList: [] });
-    });
+    db.query('surveys', { orderBy: 'createTime desc' })
+      .then((list) => {
+        this.setData({ surveyList: list || [] });
+        this.syncSurveyIndex();
+      })
+      .catch(() => {
+        this.setData({ surveyList: [] });
+      });
   },
 
   syncSurveyIndex() {
     if (this.data.surveyList.length > 0 && this.data.surveyId) {
-      var idx = this.data.surveyList.findIndex(s => s._id === this.data.surveyId);
+      var idx = this.data.surveyList.findIndex((s) => s._id === this.data.surveyId);
       if (idx >= 0) this.setData({ surveyIndex: idx });
     }
   },
 
   syncLiveEventIndex() {
     if (this.data.list.length > 0 && this.data.liveEventId) {
-      var idx = this.data.list.findIndex(function(item) { return item._id === this.data.liveEventId; }.bind(this));
+      var idx = this.data.list.findIndex(
+        function (item) {
+          return item._id === this.data.liveEventId;
+        }.bind(this)
+      );
       if (idx >= 0) this.setData({ liveEventIndex: idx });
     }
   },
@@ -217,7 +225,10 @@ Page({
       db.update('settings', this.data.adSettingId, payload).then(done).catch(fail);
     } else {
       db.add('settings', Object.assign({}, payload, { createTime: new Date() }))
-        .then(id => { this.setData({ adSettingId: id }); done(); })
+        .then((id) => {
+          this.setData({ adSettingId: id });
+          done();
+        })
         .catch(fail);
     }
   },
@@ -227,25 +238,27 @@ Page({
   loadList() {
     this.setData({ loading: true });
     db.query('live_events', {
-      orderBy: 'liveTime desc',
-    }).then(list => {
-      const formatted = (list || []).map(item => ({
-        ...item,
-        liveTimeStr: this.formatDate(item.liveTime),
-        endTimeStr: this.formatDate(item.endTime),
-      }));
-      this.setData({ list: formatted, loading: false });
-      this.syncLiveEventIndex();
-    }).catch(err => {
-      console.error('[live-manage] 加载失败:', err);
-      this.setData({ loading: false });
-    });
+      orderBy: 'liveTime desc'
+    })
+      .then((list) => {
+        const formatted = (list || []).map((item) => ({
+          ...item,
+          liveTimeStr: this.formatDate(item.liveTime),
+          endTimeStr: this.formatDate(item.endTime)
+        }));
+        this.setData({ list: formatted, loading: false });
+        this.syncLiveEventIndex();
+      })
+      .catch((err) => {
+        console.error('[live-manage] 加载失败:', err);
+        this.setData({ loading: false });
+      });
   },
 
   formatDate(iso) {
     if (!iso) return '';
     const d = new Date(iso);
-    const pad = n => n.toString().padStart(2, '0');
+    const pad = (n) => n.toString().padStart(2, '0');
     return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   },
 
@@ -276,25 +289,29 @@ Page({
 
   deleteItem(id) {
     wx.showLoading({ title: '删除中...' });
-    db.remove('live_events', id).then(() => {
-      wx.hideLoading();
-      wx.showToast({ title: '已删除', icon: 'success' });
-      this.loadList();
-    }).catch(err => {
-      wx.hideLoading();
-      wx.showToast({ title: '删除失败', icon: 'none' });
-    });
+    db.remove('live_events', id)
+      .then(() => {
+        wx.hideLoading();
+        wx.showToast({ title: '已删除', icon: 'success' });
+        this.loadList();
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        wx.showToast({ title: '删除失败', icon: 'none' });
+      });
   },
 
   onToggleTap(e) {
     const id = e.currentTarget.dataset.id;
-    const item = this.data.list.find(i => i._id === id);
+    const item = this.data.list.find((i) => i._id === id);
     if (!item) return;
     const newVal = !item.enabled;
-    db.update('live_events', id, { enabled: newVal }).then(() => {
-      this.loadList();
-    }).catch(err => {
-      wx.showToast({ title: '操作失败', icon: 'none' });
-    });
+    db.update('live_events', id, { enabled: newVal })
+      .then(() => {
+        this.loadList();
+      })
+      .catch((err) => {
+        wx.showToast({ title: '操作失败', icon: 'none' });
+      });
   }
 });

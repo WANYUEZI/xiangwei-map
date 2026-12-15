@@ -1,0 +1,9 @@
+node_modules/
+.git/
+generated/
+package-lock.json
+*.min.js
+*.min.wxss
+*.wxml
+*.html
+tools/__pycache__/

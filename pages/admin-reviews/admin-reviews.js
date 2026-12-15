@@ -1,5 +1,7 @@
 var db = require('../../utils/cloud-db.js');
-var ADMIN = 'admin888';
+var adminConfig = require('../../utils/admin-config.js');
+
+var ADMIN = adminConfig.ADMIN_PASSWORD;
 var STORAGE_KEY = 'admin_read_reviews';
 
 Page({
@@ -43,11 +45,10 @@ Page({
       content: '确定删除？不可恢复。',
       success: function (r) {
         if (!r.confirm) return;
-        db.callFunc('adminManage', { adminPassword: ADMIN, action: 'delete_review', reviewId: id })
-          .then(function () {
-            wx.showToast({ title: '已删除', icon: 'success' });
-            that.loadData();
-          });
+        db.callFunc('adminManage', { adminPassword: ADMIN, action: 'delete_review', reviewId: id }).then(function () {
+          wx.showToast({ title: '已删除', icon: 'success' });
+          that.loadData();
+        });
       }
     });
   },

@@ -1,8 +1,9 @@
 var db = require('../../utils/cloud-db.js');
+var adminConfig = require('../../utils/admin-config.js');
 
 function getAdminPassword() {
   var loginState = wx.getStorageSync('loginState');
-  return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
+  return loginState && loginState.adminPassword ? loginState.adminPassword : adminConfig.ADMIN_PASSWORD;
 }
 
 // 集合名映射
@@ -23,9 +24,17 @@ var COUNT_COLLECTIONS = [
 Page({
   data: {
     stats: {
-      bookings: 0, reviews: 0, feedback: 0,
-      surveys: 0, surveyResponses: 0,
-      shops: 0, products: 0, facilities: 0, murals: 0, routes: 0, banners: 0
+      bookings: 0,
+      reviews: 0,
+      feedback: 0,
+      surveys: 0,
+      surveyResponses: 0,
+      shops: 0,
+      products: 0,
+      facilities: 0,
+      murals: 0,
+      routes: 0,
+      banners: 0
     },
     newCounts: { bookings: 0, reviews: 0, feedback: 0 },
     loading: true,
@@ -41,27 +50,31 @@ Page({
     var that = this;
 
     // 直接用 db.count 查询各集合数量（不依赖云函数，速度更快更可靠）
-    Promise.all(COUNT_COLLECTIONS.map(function (c) {
-      return db.count(c.col);
-    })).then(function (results) {
-      var stats = {};
-      COUNT_COLLECTIONS.forEach(function (c, i) {
-        stats[c.key] = results[i] || 0;
+    Promise.all(
+      COUNT_COLLECTIONS.map(function (c) {
+        return db.count(c.col);
+      })
+    )
+      .then(function (results) {
+        var stats = {};
+        COUNT_COLLECTIONS.forEach(function (c, i) {
+          stats[c.key] = results[i] || 0;
+        });
+        var newCounts = {
+          bookings: that._countNew('admin_read_bookings', stats.bookings),
+          reviews: that._countNew('admin_read_reviews', stats.reviews),
+          feedback: that._countNew('admin_read_feedback', stats.feedback)
+        };
+        that.setData({
+          stats: stats,
+          newCounts: newCounts,
+          loading: false,
+          refreshTime: that._now()
+        });
+      })
+      .catch(function () {
+        that.setData({ loading: false });
       });
-      var newCounts = {
-        bookings: that._countNew('admin_read_bookings', stats.bookings),
-        reviews: that._countNew('admin_read_reviews', stats.reviews),
-        feedback: that._countNew('admin_read_feedback', stats.feedback)
-      };
-      that.setData({
-        stats: stats,
-        newCounts: newCounts,
-        loading: false,
-        refreshTime: that._now()
-      });
-    }).catch(function () {
-      that.setData({ loading: false });
-    });
 
     // 并行拉取新消息数
     that._fetchNewCounts();
@@ -77,20 +90,22 @@ Page({
     ];
 
     keys.forEach(function (k) {
-      db.callFunc('adminManage', { adminPassword: password, action: k.action }).then(function (list) {
-        list = list || [];
-        var readTime = wx.getStorageSync(k.storage) || 0;
-        var count = 0;
-        list.forEach(function (item) {
-          var t = item.createTime ? new Date(item.createTime).getTime() : 0;
-          if (t > readTime) count++;
+      db.callFunc('adminManage', { adminPassword: password, action: k.action })
+        .then(function (list) {
+          list = list || [];
+          var readTime = wx.getStorageSync(k.storage) || 0;
+          var count = 0;
+          list.forEach(function (item) {
+            var t = item.createTime ? new Date(item.createTime).getTime() : 0;
+            if (t > readTime) count++;
+          });
+          var nc = that.data.newCounts;
+          nc[k.ncKey] = count;
+          that.setData({ newCounts: nc });
+        })
+        .catch(function () {
+          // 云函数不可用时静默失败，不影响主流程
         });
-        var nc = that.data.newCounts;
-        nc[k.ncKey] = count;
-        that.setData({ newCounts: nc });
-      }).catch(function () {
-        // 云函数不可用时静默失败，不影响主流程
-      });
     });
   },
 
@@ -102,9 +117,11 @@ Page({
 
   _now: function () {
     var d = new Date();
-    return [d.getHours(), d.getMinutes()].map(function (x) {
-      return (x < 10 ? '0' : '') + x;
-    }).join(':');
+    return [d.getHours(), d.getMinutes()]
+      .map(function (x) {
+        return (x < 10 ? '0' : '') + x;
+      })
+      .join(':');
   },
 
   // ========== 跳转 ==========

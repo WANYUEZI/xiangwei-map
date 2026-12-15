@@ -10,8 +10,8 @@ Page({
   },
 
   loadBookings() {
-    db.query('bookings', { orderBy: 'createTime desc' }).then(list => {
-      const bookings = list.map(item => ({
+    db.query('bookings', { orderBy: 'createTime desc' }).then((list) => {
+      const bookings = list.map((item) => ({
         _id: item._id,
         id: item.activityId || '',
         title: item.title,
@@ -33,12 +33,14 @@ Page({
       content: '确定要取消这个预约吗？',
       success: (res) => {
         if (res.confirm) {
-          db.remove('bookings', id).then(() => {
-            wx.showToast({ title: '预约已取消', icon: 'success' });
-            this.loadBookings();
-          }).catch(() => {
-            wx.showToast({ title: '取消失败', icon: 'none' });
-          });
+          db.remove('bookings', id)
+            .then(() => {
+              wx.showToast({ title: '预约已取消', icon: 'success' });
+              this.loadBookings();
+            })
+            .catch(() => {
+              wx.showToast({ title: '取消失败', icon: 'none' });
+            });
         }
       }
     });

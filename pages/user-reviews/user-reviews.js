@@ -21,39 +21,45 @@ Page({
   },
 
   loadReviews() {
-    db.query('reviews', { orderBy: 'createTime desc' }).then(list => {
-      const cloudImages = [];
-      const userReviews = (list || []).map(item => {
-        const images = item.images || [];
-        images.forEach(img => {
-          if (db.isCloudFileID(img)) cloudImages.push(img);
+    db.query('reviews', { orderBy: 'createTime desc' })
+      .then((list) => {
+        const cloudImages = [];
+        const userReviews = (list || []).map((item) => {
+          const images = item.images || [];
+          images.forEach((img) => {
+            if (db.isCloudFileID(img)) cloudImages.push(img);
+          });
+          return {
+            id: item._id,
+            target: item.target,
+            score: item.score,
+            starFills: this.calculateStarFills(item.score),
+            text: item.text,
+            images: images,
+            displayImages: images.slice(),
+            time: this.formatTime(item.createTime),
+            isDefault: false,
+            likes: item.likes || 0
+          };
         });
-        return {
-          id: item._id,
-          target: item.target,
-          score: item.score,
-          starFills: this.calculateStarFills(item.score),
-          text: item.text,
-          images: images,
-          displayImages: images.slice(),
-          time: this.formatTime(item.createTime),
-          isDefault: false,
-          likes: item.likes || 0
-        };
-      });
 
-      db.getTempFileURLs(cloudImages).then(urlMap => {
-        userReviews.forEach(review => {
-          review.displayImages = review.images.map(img => {
-            var resolved = urlMap[img];
-            return resolved || (db.isCloudFileID(img) ? '' : img);
-          }).filter(function(url) { return !!url; });
+        db.getTempFileURLs(cloudImages).then((urlMap) => {
+          userReviews.forEach((review) => {
+            review.displayImages = review.images
+              .map((img) => {
+                var resolved = urlMap[img];
+                return resolved || (db.isCloudFileID(img) ? '' : img);
+              })
+              .filter(function (url) {
+                return !!url;
+              });
+          });
+          this.setData({ reviews: userReviews });
         });
-        this.setData({ reviews: userReviews });
+      })
+      .catch(() => {
+        this.setData({ reviews: [] });
       });
-    }).catch(() => {
-      this.setData({ reviews: [] });
-    });
   },
 
   onTargetInput(event) {
@@ -80,8 +86,8 @@ Page({
       count: remaining,
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
-      success: res => {
-        const newImages = res.tempFiles.map(file => file.tempFilePath);
+      success: (res) => {
+        const newImages = res.tempFiles.map((file) => file.tempFilePath);
         this.setData({ images: this.data.images.concat(newImages) });
       }
     });
@@ -121,40 +127,46 @@ Page({
       return;
     }
 
-    db.uploadImages(localImages, 'reviews').then(fileIDs => {
-      submitData.images = fileIDs;
-      this.doSubmitReview(submitData);
-    }).catch(uploadErr => {
-      console.warn('[user-reviews] direct upload failed, fallback to cloud function:', uploadErr);
-      db.prepareImagesForCloudFunction(localImages, { quality: 60 }).then(imageFiles => {
-        submitData.imageFiles = imageFiles;
+    db.uploadImages(localImages, 'reviews')
+      .then((fileIDs) => {
+        submitData.images = fileIDs;
         this.doSubmitReview(submitData);
-      }).catch(err => {
-        console.error('[user-reviews] prepare images failed:', err);
-        wx.hideLoading();
-        this.setData({ submitting: false });
-        wx.showToast({ title: '图片处理失败', icon: 'none' });
+      })
+      .catch((uploadErr) => {
+        console.warn('[user-reviews] direct upload failed, fallback to cloud function:', uploadErr);
+        db.prepareImagesForCloudFunction(localImages, { quality: 60 })
+          .then((imageFiles) => {
+            submitData.imageFiles = imageFiles;
+            this.doSubmitReview(submitData);
+          })
+          .catch((err) => {
+            console.error('[user-reviews] prepare images failed:', err);
+            wx.hideLoading();
+            this.setData({ submitting: false });
+            wx.showToast({ title: '图片处理失败', icon: 'none' });
+          });
       });
-    });
   },
 
   doSubmitReview(submitData) {
-    db.callFunc('addReview', submitData).then(() => {
-      wx.hideLoading();
-      wx.showToast({ title: '评价提交成功', icon: 'success' });
-      this.setData({
-        reviewTarget: '',
-        reviewText: '',
-        score: 5,
-        images: [],
-        submitting: false
+    db.callFunc('addReview', submitData)
+      .then(() => {
+        wx.hideLoading();
+        wx.showToast({ title: '评价提交成功', icon: 'success' });
+        this.setData({
+          reviewTarget: '',
+          reviewText: '',
+          score: 5,
+          images: [],
+          submitting: false
+        });
+        this.loadReviews();
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        this.setData({ submitting: false });
+        wx.showToast({ title: (err && err.msg) || '提交失败', icon: 'none' });
       });
-      this.loadReviews();
-    }).catch(err => {
-      wx.hideLoading();
-      this.setData({ submitting: false });
-      wx.showToast({ title: (err && err.msg) || '提交失败', icon: 'none' });
-    });
   },
 
   calculateStarFills(score) {
@@ -187,14 +199,16 @@ Page({
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这条评价吗？',
-      success: res => {
+      success: (res) => {
         if (res.confirm) {
-          db.remove('reviews', id).then(() => {
-            wx.showToast({ title: '已删除', icon: 'success' });
-            this.loadReviews();
-          }).catch(() => {
-            wx.showToast({ title: '删除失败', icon: 'none' });
-          });
+          db.remove('reviews', id)
+            .then(() => {
+              wx.showToast({ title: '已删除', icon: 'success' });
+              this.loadReviews();
+            })
+            .catch(() => {
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            });
         }
       }
     });
@@ -202,17 +216,19 @@ Page({
 
   onLikeTap(event) {
     const id = event.currentTarget.dataset.id;
-    const found = this.data.reviews.find(review => review.id === id);
-    const currentLikes = found ? (found.likes || 0) : 0;
-    db.update('reviews', id, { likes: currentLikes + 1 }).then(() => {
-      this.loadReviews();
-    }).catch(() => {
-      const reviews = this.data.reviews.map(review => {
-        if (review.id === id) return Object.assign({}, review, { likes: review.likes + 1 });
-        return review;
+    const found = this.data.reviews.find((review) => review.id === id);
+    const currentLikes = found ? found.likes || 0 : 0;
+    db.update('reviews', id, { likes: currentLikes + 1 })
+      .then(() => {
+        this.loadReviews();
+      })
+      .catch(() => {
+        const reviews = this.data.reviews.map((review) => {
+          if (review.id === id) return Object.assign({}, review, { likes: review.likes + 1 });
+          return review;
+        });
+        this.setData({ reviews });
       });
-      this.setData({ reviews });
-    });
   },
 
   onPreviewImage(event) {

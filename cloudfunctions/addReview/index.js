@@ -5,7 +5,9 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 function safeExt(ext) {
-  const value = String(ext || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const value = String(ext || 'jpg')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
   return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(value) ? value : 'jpg';
 }
 
@@ -15,7 +17,7 @@ function cleanBase64(value) {
 
 async function collectImages(event, openid) {
   const images = [];
-  (event.images || []).forEach(item => {
+  (event.images || []).forEach((item) => {
     if (typeof item === 'string' && item) images.push(item);
   });
 

@@ -5,9 +5,9 @@ Page({
   data: {
     list: [],
     loading: true,
-    answeredIds: [],  // 已填写的问卷ID
+    answeredIds: [], // 已填写的问卷ID
     isLoggedIn: false,
-    userInfo: null,
+    userInfo: null
   },
 
   onShow() {
@@ -49,35 +49,39 @@ Page({
     db.query('surveys', {
       where: { status: 'published' },
       orderBy: 'updateTime desc'
-    }).then(list => {
-      const formatted = (list || []).map(item => ({
-        ...item,
-        questionCount: (item.questions || []).length,
-        updateTimeStr: this.formatDate(item.updateTime)
-      }));
-      this.setData({ list: formatted, loading: false });
-      this.checkAnswered(formatted);
-    }).catch(err => {
-      console.error('[survey-list] 加载失败:', err);
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
+    })
+      .then((list) => {
+        const formatted = (list || []).map((item) => ({
+          ...item,
+          questionCount: (item.questions || []).length,
+          updateTimeStr: this.formatDate(item.updateTime)
+        }));
+        this.setData({ list: formatted, loading: false });
+        this.checkAnswered(formatted);
+      })
+      .catch((err) => {
+        console.error('[survey-list] 加载失败:', err);
+        this.setData({ loading: false });
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
   },
 
   checkAnswered(list) {
     // 查询当前用户已提交的回答
     db.query('survey_responses', {
       field: { surveyId: true }
-    }).then(responses => {
-      const answeredIds = (responses || []).map(r => r.surveyId);
-      this.setData({ answeredIds });
-    }).catch(() => {});
+    })
+      .then((responses) => {
+        const answeredIds = (responses || []).map((r) => r.surveyId);
+        this.setData({ answeredIds });
+      })
+      .catch(() => {});
   },
 
   formatDate(iso) {
     if (!iso) return '';
     const d = new Date(iso);
-    const pad = n => n.toString().padStart(2, '0');
+    const pad = (n) => n.toString().padStart(2, '0');
     return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   },
 

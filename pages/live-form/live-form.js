@@ -13,13 +13,13 @@ Page({
     finderUserName: DEFAULT_FINDER,
     eventId: '',
     feedId: '',
-    liveDate: '',      // 日期字符串 YYYY-MM-DD
-    liveTime: '',      // 时间字符串 HH:mm
+    liveDate: '', // 日期字符串 YYYY-MM-DD
+    liveTime: '', // 时间字符串 HH:mm
     endDate: '',
     endTime: '',
     posterTitle: '',
     posterMeta: '',
-    enabled: true,
+    enabled: true
   },
 
   onLoad(opts) {
@@ -30,13 +30,13 @@ Page({
     } else {
       // 新增：默认填充当前日期
       const now = new Date();
-      const pad = n => n.toString().padStart(2, '0');
+      const pad = (n) => n.toString().padStart(2, '0');
       const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       this.setData({
         liveDate: today,
         liveTime: '10:00',
         endDate: today,
-        endTime: '12:00',
+        endTime: '12:00'
       });
     }
   },
@@ -45,43 +45,45 @@ Page({
 
   loadRecord(id) {
     wx.showLoading({ title: '加载中...' });
-    db.getById('live_events', id).then(record => {
-      wx.hideLoading();
-      if (!record) {
-        wx.showToast({ title: '记录不存在', icon: 'none' });
-        setTimeout(() => wx.navigateBack(), 1000);
-        return;
-      }
-      // 解析 ISO 时间为日期和时间
-      const live = this.parseISO(record.liveTime);
-      const end = this.parseISO(record.endTime);
-      this.setData({
-        title: record.title || '',
-        finderUserName: record.finderUserName || DEFAULT_FINDER,
-        eventId: record.eventId || '',
-        feedId: record.feedId || '',
-        liveDate: live.date,
-        liveTime: live.time,
-        endDate: end.date,
-        endTime: end.time,
-        posterTitle: record.posterTitle || '',
-        posterMeta: record.posterMeta || '',
-        enabled: record.enabled !== false,
+    db.getById('live_events', id)
+      .then((record) => {
+        wx.hideLoading();
+        if (!record) {
+          wx.showToast({ title: '记录不存在', icon: 'none' });
+          setTimeout(() => wx.navigateBack(), 1000);
+          return;
+        }
+        // 解析 ISO 时间为日期和时间
+        const live = this.parseISO(record.liveTime);
+        const end = this.parseISO(record.endTime);
+        this.setData({
+          title: record.title || '',
+          finderUserName: record.finderUserName || DEFAULT_FINDER,
+          eventId: record.eventId || '',
+          feedId: record.feedId || '',
+          liveDate: live.date,
+          liveTime: live.time,
+          endDate: end.date,
+          endTime: end.time,
+          posterTitle: record.posterTitle || '',
+          posterMeta: record.posterMeta || '',
+          enabled: record.enabled !== false
+        });
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        console.error('[live-form] 加载失败:', err);
+        wx.showToast({ title: '加载失败', icon: 'none' });
       });
-    }).catch(err => {
-      wx.hideLoading();
-      console.error('[live-form] 加载失败:', err);
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
   },
 
   parseISO(iso) {
     if (!iso) return { date: '', time: '' };
     const d = new Date(iso);
-    const pad = n => n.toString().padStart(2, '0');
+    const pad = (n) => n.toString().padStart(2, '0');
     return {
       date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
-      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`
     };
   },
 
@@ -166,34 +168,38 @@ Page({
       endTime: endISO,
       posterTitle: this.data.posterTitle.trim(),
       posterMeta: this.data.posterMeta.trim(),
-      enabled: this.data.enabled,
+      enabled: this.data.enabled
     };
 
     wx.showLoading({ title: '保存中...' });
 
     if (this.data.isEdit) {
       // 编辑模式：更新
-      db.update('live_events', this.data.id, data).then(() => {
-        wx.hideLoading();
-        wx.showToast({ title: '已保存', icon: 'success' });
-        setTimeout(() => wx.navigateBack(), 800);
-      }).catch(err => {
-        wx.hideLoading();
-        console.error('[live-form] 更新失败:', err);
-        wx.showToast({ title: '保存失败', icon: 'none' });
-      });
+      db.update('live_events', this.data.id, data)
+        .then(() => {
+          wx.hideLoading();
+          wx.showToast({ title: '已保存', icon: 'success' });
+          setTimeout(() => wx.navigateBack(), 800);
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          console.error('[live-form] 更新失败:', err);
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        });
     } else {
       // 新增模式：添加
       data.createTime = new Date().toISOString();
-      db.add('live_events', data).then(() => {
-        wx.hideLoading();
-        wx.showToast({ title: '已添加', icon: 'success' });
-        setTimeout(() => wx.navigateBack(), 800);
-      }).catch(err => {
-        wx.hideLoading();
-        console.error('[live-form] 添加失败:', err);
-        wx.showToast({ title: '保存失败', icon: 'none' });
-      });
+      db.add('live_events', data)
+        .then(() => {
+          wx.hideLoading();
+          wx.showToast({ title: '已添加', icon: 'success' });
+          setTimeout(() => wx.navigateBack(), 800);
+        })
+        .catch((err) => {
+          wx.hideLoading();
+          console.error('[live-form] 添加失败:', err);
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        });
     }
   },
 
@@ -217,5 +223,5 @@ Page({
     const min = d.getMinutes();
     const meta = `${month}月${day}日 ${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
     this.setData({ posterMeta: meta });
-  },
+  }
 });

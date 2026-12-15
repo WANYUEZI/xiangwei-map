@@ -2,6 +2,7 @@
 // 通用内容管理页面 — 通过 type 参数区分内容类型
 // 支持：shop/product/facility/mural/route/banner
 var db = require('../../utils/cloud-db.js');
+var adminConfig = require('../../utils/admin-config.js');
 
 var TYPE_CONFIG = {
   shop: {
@@ -89,7 +90,7 @@ var TYPE_CONFIG = {
 
 function getAdminPassword() {
   var loginState = wx.getStorageSync('loginState');
-  return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
+  return loginState && loginState.adminPassword ? loginState.adminPassword : adminConfig.ADMIN_PASSWORD;
 }
 
 Page({
@@ -127,13 +128,15 @@ Page({
     var that = this;
     var collection = this.data.config.collection;
 
-    db.query(collection, { orderBy: 'sort asc' }).then(function (list) {
-      that.prepareListForDisplay(list || []).then(function (displayList) {
-        that.setData({ list: displayList, loading: false });
+    db.query(collection, { orderBy: 'sort asc' })
+      .then(function (list) {
+        that.prepareListForDisplay(list || []).then(function (displayList) {
+          that.setData({ list: displayList, loading: false });
+        });
+      })
+      .catch(function () {
+        that.setData({ list: [], loading: false });
       });
-    }).catch(function () {
-      that.setData({ list: [], loading: false });
-    });
   },
 
   // ========== 新增/编辑 ==========
@@ -191,7 +194,9 @@ Page({
 
   onEditTap: function (e) {
     var id = e.currentTarget.dataset.id;
-    var item = this.data.list.find(function (x) { return x._id === id; });
+    var item = this.data.list.find(function (x) {
+      return x._id === id;
+    });
     if (!item) return;
 
     var form = {};
@@ -222,7 +227,9 @@ Page({
   onPickerChange: function (e) {
     var key = e.currentTarget.dataset.key;
     var index = e.detail.value;
-    var field = this.data.config.fields.find(function (f) { return f.key === key; });
+    var field = this.data.config.fields.find(function (f) {
+      return f.key === key;
+    });
     if (field && field.options) {
       this.setData({ ['form.' + key]: field.options[index] });
     }
@@ -249,20 +256,22 @@ Page({
         var tempFilePath = res.tempFiles[0].tempFilePath;
         that.setData({ uploading: true });
         wx.showLoading({ title: '上传中...' });
-        db.uploadImage(tempFilePath, 'content').then(function (fileID) {
-          db.getTempFileURL(fileID).then(function (url) {
-            wx.hideLoading();
-            that.setData({
-              ['form.' + key]: fileID,
-              ['formImagePreviews.' + key]: url || fileID,
-              uploading: false
+        db.uploadImage(tempFilePath, 'content')
+          .then(function (fileID) {
+            db.getTempFileURL(fileID).then(function (url) {
+              wx.hideLoading();
+              that.setData({
+                ['form.' + key]: fileID,
+                ['formImagePreviews.' + key]: url || fileID,
+                uploading: false
+              });
             });
+          })
+          .catch(function () {
+            wx.hideLoading();
+            that.setData({ uploading: false });
+            wx.showToast({ title: '上传失败', icon: 'none' });
           });
-        }).catch(function () {
-          wx.hideLoading();
-          that.setData({ uploading: false });
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        });
       }
     });
   },
@@ -284,17 +293,21 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: function (res) {
-        var paths = res.tempFiles.map(function (f) { return f.tempFilePath; });
+        var paths = res.tempFiles.map(function (f) {
+          return f.tempFilePath;
+        });
         that.setData({ uploading: true });
         wx.showLoading({ title: '上传中...' });
-        db.uploadImages(paths, 'content').then(function (fileIDs) {
-          wx.hideLoading();
-          that.setData({ ['form.' + key]: current.concat(fileIDs), uploading: false });
-        }).catch(function () {
-          wx.hideLoading();
-          that.setData({ uploading: false });
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        });
+        db.uploadImages(paths, 'content')
+          .then(function (fileIDs) {
+            wx.hideLoading();
+            that.setData({ ['form.' + key]: current.concat(fileIDs), uploading: false });
+          })
+          .catch(function () {
+            wx.hideLoading();
+            that.setData({ uploading: false });
+            wx.showToast({ title: '上传失败', icon: 'none' });
+          });
       }
     });
   },
@@ -359,7 +372,13 @@ Page({
     if (that.data.editingId) {
       wx.cloud.callFunction({
         name: 'adminWeb',
-        data: { action: 'update', type: that.data.contentType, id: that.data.editingId, adminPassword: password, data: data },
+        data: {
+          action: 'update',
+          type: that.data.contentType,
+          id: that.data.editingId,
+          adminPassword: password,
+          data: data
+        },
         success: function (res) {
           wx.hideLoading();
           if (res.result && res.result.code === 0) {
@@ -438,7 +457,9 @@ Page({
   onToggleStatus: function (e) {
     var that = this;
     var id = e.currentTarget.dataset.id;
-    var item = this.data.list.find(function (x) { return x._id === id; });
+    var item = this.data.list.find(function (x) {
+      return x._id === id;
+    });
     if (!item) return;
 
     var newStatus = item.status === 'active' ? 'inactive' : 'active';
@@ -446,7 +467,13 @@ Page({
 
     wx.cloud.callFunction({
       name: 'adminWeb',
-      data: { action: 'update', type: that.data.contentType, id: id, adminPassword: password, data: { status: newStatus } },
+      data: {
+        action: 'update',
+        type: that.data.contentType,
+        id: id,
+        adminPassword: password,
+        data: { status: newStatus }
+      },
       success: function (res) {
         if (res.result && res.result.code === 0) {
           wx.showToast({ title: newStatus === 'active' ? '已上架' : '已下架', icon: 'none' });

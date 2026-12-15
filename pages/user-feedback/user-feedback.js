@@ -21,8 +21,8 @@ Page({
   },
 
   loadFeedbackHistory() {
-    db.query('feedback', { orderBy: 'createTime desc' }).then(list => {
-      var feedbackList = list.map(item => ({
+    db.query('feedback', { orderBy: 'createTime desc' }).then((list) => {
+      var feedbackList = list.map((item) => ({
         id: item._id,
         type: item.type,
         typeLabel: item.typeLabel,
@@ -63,7 +63,7 @@ Page({
       mediaType: ['image'],
       sourceType: ['album', 'camera'],
       success: (res) => {
-        const newImages = res.tempFiles.map(file => file.tempFilePath);
+        const newImages = res.tempFiles.map((file) => file.tempFilePath);
         this.setData({
           images: this.data.images.concat(newImages)
         });
@@ -86,7 +86,7 @@ Page({
 
     wx.showLoading({ title: '提交中...' });
 
-    var typeLabel = this.data.feedbackTypes.find(t => t.value === this.data.selectedType).label;
+    var typeLabel = this.data.feedbackTypes.find((t) => t.value === this.data.selectedType).label;
     var submitData = {
       type: this.data.selectedType,
       typeLabel: typeLabel,
@@ -99,13 +99,15 @@ Page({
     var isCloudImage = hasImages && this.data.images[0].indexOf('cloud://') === 0;
 
     if (hasImages && !isCloudImage) {
-      db.uploadImages(this.data.images, 'feedback').then(fileIDs => {
-        submitData.images = fileIDs;
-        this.doSubmitFeedback(submitData);
-      }).catch(() => {
-        wx.hideLoading();
-        wx.showToast({ title: '图片上传失败', icon: 'none' });
-      });
+      db.uploadImages(this.data.images, 'feedback')
+        .then((fileIDs) => {
+          submitData.images = fileIDs;
+          this.doSubmitFeedback(submitData);
+        })
+        .catch(() => {
+          wx.hideLoading();
+          wx.showToast({ title: '图片上传失败', icon: 'none' });
+        });
     } else {
       submitData.images = this.data.images;
       this.doSubmitFeedback(submitData);
@@ -113,20 +115,22 @@ Page({
   },
 
   doSubmitFeedback(submitData) {
-    db.callFunc('submitFeedback', submitData).then(() => {
-      wx.hideLoading();
-      wx.showToast({ title: '反馈提交成功', icon: 'success' });
-      this.setData({
-        selectedType: 'suggestion',
-        content: '',
-        contact: '',
-        images: []
+    db.callFunc('submitFeedback', submitData)
+      .then(() => {
+        wx.hideLoading();
+        wx.showToast({ title: '反馈提交成功', icon: 'success' });
+        this.setData({
+          selectedType: 'suggestion',
+          content: '',
+          contact: '',
+          images: []
+        });
+        this.loadFeedbackHistory();
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        wx.showToast({ title: err.msg || '提交失败', icon: 'none' });
       });
-      this.loadFeedbackHistory();
-    }).catch(err => {
-      wx.hideLoading();
-      wx.showToast({ title: err.msg || '提交失败', icon: 'none' });
-    });
   },
 
   formatTime(date) {
@@ -146,7 +150,7 @@ Page({
 
   onFeedbackTap(event) {
     const id = event.currentTarget.dataset.id;
-    const feedback = this.data.feedbackList.find(f => f.id === id);
+    const feedback = this.data.feedbackList.find((f) => f.id === id);
     if (feedback) {
       wx.showModal({
         title: '反馈详情',
@@ -163,12 +167,14 @@ Page({
       content: '确定要删除这条反馈记录吗？',
       success: (res) => {
         if (res.confirm) {
-          db.remove('feedback', id).then(() => {
-            wx.showToast({ title: '已删除', icon: 'success' });
-            this.loadFeedbackHistory();
-          }).catch(() => {
-            wx.showToast({ title: '删除失败', icon: 'none' });
-          });
+          db.remove('feedback', id)
+            .then(() => {
+              wx.showToast({ title: '已删除', icon: 'success' });
+              this.loadFeedbackHistory();
+            })
+            .catch(() => {
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            });
         }
       }
     });

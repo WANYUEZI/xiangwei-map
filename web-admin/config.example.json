@@ -1,0 +1,7 @@
+{
+  "env": "your-cloud-env-id",
+  "appid": "your-appid",
+  "appsecret": "",
+  "adminPassword": "请设置一个足够复杂的密码",
+  "port": 8080
+}

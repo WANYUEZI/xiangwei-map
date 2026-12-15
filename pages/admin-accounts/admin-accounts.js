@@ -1,8 +1,10 @@
 // pages/admin-accounts/admin-accounts.js
 // 管理员账号管理 — 列表/新增/编辑/删除/启用禁用
+var adminConfig = require('../../utils/admin-config.js');
+
 function getAdminPassword() {
   var loginState = wx.getStorageSync('loginState');
-  return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
+  return loginState && loginState.adminPassword ? loginState.adminPassword : adminConfig.ADMIN_PASSWORD;
 }
 
 Page({
@@ -67,7 +69,9 @@ Page({
   formatDate: function (ts) {
     if (!ts) return '—';
     var d = new Date(ts);
-    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var pad = function (n) {
+      return n < 10 ? '0' + n : '' + n;
+    };
     return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate());
   },
 
@@ -89,7 +93,9 @@ Page({
 
   onEditTap: function (e) {
     var id = e.currentTarget.dataset.id;
-    var item = this.data.list.find(function (x) { return x._id === id; });
+    var item = this.data.list.find(function (x) {
+      return x._id === id;
+    });
     if (!item || item.isSuper) return;
 
     this.setData({
@@ -240,7 +246,9 @@ Page({
   onToggleStatus: function (e) {
     var that = this;
     var id = e.currentTarget.dataset.id;
-    var item = this.data.list.find(function (x) { return x._id === id; });
+    var item = this.data.list.find(function (x) {
+      return x._id === id;
+    });
     if (!item || item.isSuper) return;
 
     var newStatus = item.status === 'active' ? 'inactive' : 'active';

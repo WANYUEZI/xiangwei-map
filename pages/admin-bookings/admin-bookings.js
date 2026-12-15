@@ -1,5 +1,7 @@
 var db = require('../../utils/cloud-db.js');
-var ADMIN = 'admin888';
+var adminConfig = require('../../utils/admin-config.js');
+
+var ADMIN = adminConfig.ADMIN_PASSWORD;
 var STORAGE_KEY = 'admin_read_bookings';
 
 Page({

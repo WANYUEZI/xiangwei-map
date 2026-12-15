@@ -199,7 +199,9 @@
   padding: 100rpx 0;
 }
 
-.empty-icon { font-size: 80rpx; }
+.empty-icon {
+  font-size: 80rpx;
+}
 
 .empty-title {
   font-size: 32rpx;

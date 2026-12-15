@@ -231,7 +231,7 @@ button {
   font-size: 42rpx;
   font-weight: 800;
   z-index: 1;
-  text-shadow: 0 2rpx 8rpx rgba(0,0,0,0.4);
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.4);
 }
 
 .farm-hero__swiper {
@@ -270,7 +270,6 @@ button {
   font-size: 34rpx;
   font-weight: 800;
 }
-
 
 .photo-row {
   margin-top: 18rpx;

@@ -5,29 +5,39 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const APPID = 'wx2f5f9a324d0b9386';
-const APP_SECRET = '8b217cd1154741d71f166f6da6468ab5';
-const ENV_ID = 'cloud1-d7gpvtcoj86d9ea28';
+// 凭证从环境变量读取，避免把密钥写进代码库
+// 使用前在终端设置：WX_APPID / WX_APP_SECRET / WX_ENV_ID
+const APPID = process.env.WX_APPID || '';
+const APP_SECRET = process.env.WX_APP_SECRET || '';
+const ENV_ID = process.env.WX_ENV_ID || '';
+
+if (!APPID || !APP_SECRET) {
+  console.warn('[提示] 未检测到 WX_APPID / WX_APP_SECRET 环境变量，需要调用微信接口的功能将不可用。');
+}
 
 // ==================== HTTP 请求工具 ====================
 function request(url, options = {}) {
   return new Promise((resolve, reject) => {
     const mod = url.startsWith('https') ? https : http;
-    const req = mod.request(url, {
-      method: options.method || 'GET',
-      headers: options.headers || {}
-    }, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try {
-          const json = JSON.parse(data);
-          resolve({ statusCode: res.statusCode, headers: res.headers, json, raw: data });
-        } catch (e) {
-          resolve({ statusCode: res.statusCode, headers: res.headers, json: null, raw: data });
-        }
-      });
-    });
+    const req = mod.request(
+      url,
+      {
+        method: options.method || 'GET',
+        headers: options.headers || {}
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (chunk) => (data += chunk));
+        res.on('end', () => {
+          try {
+            const json = JSON.parse(data);
+            resolve({ statusCode: res.statusCode, headers: res.headers, json, raw: data });
+          } catch (e) {
+            resolve({ statusCode: res.statusCode, headers: res.headers, json: null, raw: data });
+          }
+        });
+      }
+    );
     req.on('error', reject);
     if (options.body) req.write(options.body);
     req.end();
@@ -125,7 +135,7 @@ async function main() {
   await listTriggers(token, 'adminWeb');
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('执行出错:', err);
   process.exit(1);
 });

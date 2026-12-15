@@ -5,9 +5,9 @@ Page({
   data: {
     surveyId: '',
     survey: null,
-    answers: {},    // { questionId: value | [values] }
+    answers: {}, // { questionId: value | [values] }
     loading: true,
-    submitting: false,
+    submitting: false
   },
 
   onLoad(options) {
@@ -40,46 +40,48 @@ Page({
   },
 
   loadSurvey() {
-    db.getById('surveys', this.data.surveyId).then(data => {
-      if (data) {
-        // 规范化选项数据：兼容字符串数组和对象数组，确保有唯一 id 供 wx:key 使用
-        if (data.questions) {
-          data.questions = data.questions.map(q => {
-            // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
-            const typeMap = ['single', 'multiple', 'text'];
-            if (typeof q.type === 'number') {
-              q.type = typeMap[q.type] || 'single';
-            }
-            if (q.options && q.options.length > 0) {
-              q.options = q.options.map((opt, i) => {
-                if (typeof opt === 'string') {
-                  return { id: 'opt_' + q.id + '_' + i, text: opt };
-                }
-                return { id: opt.id || ('opt_' + q.id + '_' + i), text: opt.text || '' };
-              });
-            }
-            return q;
-          });
-        }
-        // 初始化答案
-        const answers = {};
-        (data.questions || []).forEach(q => {
-          if (q.type === 'multiple') {
-            answers[q.id] = [];
-          } else {
-            answers[q.id] = '';
+    db.getById('surveys', this.data.surveyId)
+      .then((data) => {
+        if (data) {
+          // 规范化选项数据：兼容字符串数组和对象数组，确保有唯一 id 供 wx:key 使用
+          if (data.questions) {
+            data.questions = data.questions.map((q) => {
+              // 修复旧 bug：type 可能被存为数字（0/1/2）而非字符串
+              const typeMap = ['single', 'multiple', 'text'];
+              if (typeof q.type === 'number') {
+                q.type = typeMap[q.type] || 'single';
+              }
+              if (q.options && q.options.length > 0) {
+                q.options = q.options.map((opt, i) => {
+                  if (typeof opt === 'string') {
+                    return { id: 'opt_' + q.id + '_' + i, text: opt };
+                  }
+                  return { id: opt.id || 'opt_' + q.id + '_' + i, text: opt.text || '' };
+                });
+              }
+              return q;
+            });
           }
-        });
-        this.setData({ survey: data, answers: answers, loading: false });
-      } else {
+          // 初始化答案
+          const answers = {};
+          (data.questions || []).forEach((q) => {
+            if (q.type === 'multiple') {
+              answers[q.id] = [];
+            } else {
+              answers[q.id] = '';
+            }
+          });
+          this.setData({ survey: data, answers: answers, loading: false });
+        } else {
+          this.setData({ loading: false });
+          wx.showToast({ title: '问卷不存在', icon: 'none' });
+        }
+      })
+      .catch((err) => {
+        console.error('[survey-answer] 加载失败:', err);
         this.setData({ loading: false });
-        wx.showToast({ title: '问卷不存在', icon: 'none' });
-      }
-    }).catch(err => {
-      console.error('[survey-answer] 加载失败:', err);
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
   },
 
   // 单选
@@ -142,7 +144,7 @@ Page({
     wx.showLoading({ title: '提交中...' });
 
     const { survey, answers } = this.data;
-    const answerList = survey.questions.map(q => ({
+    const answerList = survey.questions.map((q) => ({
       questionId: q.id,
       value: answers[q.id]
     }));
@@ -159,16 +161,18 @@ Page({
       nickName: loginState.nickName || '乡味游客',
       avatarUrl: loginState.avatarUrl || '',
       isAdmin: loginState.isAdmin || false
-    }).then(() => {
-      wx.hideLoading();
-      this.setData({ submitting: false });
-      wx.showToast({ title: '提交成功', icon: 'success' });
-      setTimeout(() => wx.navigateBack(), 1000);
-    }).catch(err => {
-      wx.hideLoading();
-      this.setData({ submitting: false });
-      console.error('[survey-answer] 提交失败:', err);
-      wx.showToast({ title: '提交失败，请重试', icon: 'none' });
-    });
+    })
+      .then(() => {
+        wx.hideLoading();
+        this.setData({ submitting: false });
+        wx.showToast({ title: '提交成功', icon: 'success' });
+        setTimeout(() => wx.navigateBack(), 1000);
+      })
+      .catch((err) => {
+        wx.hideLoading();
+        this.setData({ submitting: false });
+        console.error('[survey-answer] 提交失败:', err);
+        wx.showToast({ title: '提交失败，请重试', icon: 'none' });
+      });
   }
 });

@@ -1,13 +1,14 @@
 // pages/survey-manage/survey-manage.js
 const db = require('../../utils/cloud-db.js');
+const adminConfig = require('../../utils/admin-config.js');
 
 // 从本地登录态取管理员密码（与 admin-panel / admin-reviews 一致）
 function getAdminPassword() {
   try {
     const loginState = wx.getStorageSync('loginState');
-    return (loginState && loginState.adminPassword) ? loginState.adminPassword : 'admin888';
+    return loginState && loginState.adminPassword ? loginState.adminPassword : adminConfig.ADMIN_PASSWORD;
   } catch (e) {
-    return 'admin888';
+    return adminConfig.ADMIN_PASSWORD;
   }
 }
 
@@ -15,7 +16,7 @@ Page({
   data: {
     list: [],
     loading: true,
-    responseCounts: {},  // { surveyId: count }
+    responseCounts: {} // { surveyId: count }
   },
 
   onShow() {
@@ -26,38 +27,42 @@ Page({
     this.setData({ loading: true });
     db.query('surveys', {
       orderBy: 'createTime desc'
-    }).then(list => {
-      const formatted = (list || []).map(item => ({
-        ...item,
-        createTimeStr: this.formatDate(item.createTime),
-        statusLabel: this.statusLabel(item.status),
-        questionCount: (item.questions || []).length
-      }));
-      this.setData({ list: formatted, loading: false });
-      this.loadResponseCounts(formatted);
-    }).catch(err => {
-      console.error('[survey-manage] 加载失败:', err);
-      this.setData({ loading: false });
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
+    })
+      .then((list) => {
+        const formatted = (list || []).map((item) => ({
+          ...item,
+          createTimeStr: this.formatDate(item.createTime),
+          statusLabel: this.statusLabel(item.status),
+          questionCount: (item.questions || []).length
+        }));
+        this.setData({ list: formatted, loading: false });
+        this.loadResponseCounts(formatted);
+      })
+      .catch((err) => {
+        console.error('[survey-manage] 加载失败:', err);
+        this.setData({ loading: false });
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      });
   },
 
   loadResponseCounts(list) {
     const counts = {};
     let pending = list.length;
     if (pending === 0) return;
-    list.forEach(item => {
-      db.count('survey_responses', { surveyId: item._id }).then(n => {
-        counts[item._id] = n;
-        if (--pending === 0) {
-          this.setData({ responseCounts: counts });
-        }
-      }).catch(() => {
-        counts[item._id] = 0;
-        if (--pending === 0) {
-          this.setData({ responseCounts: counts });
-        }
-      });
+    list.forEach((item) => {
+      db.count('survey_responses', { surveyId: item._id })
+        .then((n) => {
+          counts[item._id] = n;
+          if (--pending === 0) {
+            this.setData({ responseCounts: counts });
+          }
+        })
+        .catch(() => {
+          counts[item._id] = 0;
+          if (--pending === 0) {
+            this.setData({ responseCounts: counts });
+          }
+        });
     });
   },
 
@@ -69,7 +74,7 @@ Page({
   formatDate(iso) {
     if (!iso) return '';
     const d = new Date(iso);
-    const pad = n => n.toString().padStart(2, '0');
+    const pad = (n) => n.toString().padStart(2, '0');
     return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   },
 
@@ -89,9 +94,9 @@ Page({
 
   onToggleStatus(e) {
     const id = e.currentTarget.dataset.id;
-    const item = this.data.list.find(i => i._id === id);
+    const item = this.data.list.find((i) => i._id === id);
     if (!item) return;
-    const nextStatus = item.status === 'published' ? 'closed' : (item.status === 'closed' ? 'published' : 'published');
+    const nextStatus = item.status === 'published' ? 'closed' : item.status === 'closed' ? 'published' : 'published';
     const label = nextStatus === 'published' ? '发布' : '关闭';
     wx.showModal({
       title: `确认${label}`,
@@ -105,15 +110,17 @@ Page({
             adminPassword: getAdminPassword(),
             id: id,
             status: nextStatus
-          }).then(() => {
-            wx.hideLoading();
-            wx.showToast({ title: `已${label}`, icon: 'success' });
-            this.loadList();
-          }).catch(err => {
-            wx.hideLoading();
-            console.error('[survey-manage] 更新状态失败:', err);
-            wx.showToast({ title: '操作失败', icon: 'none' });
-          });
+          })
+            .then(() => {
+              wx.hideLoading();
+              wx.showToast({ title: `已${label}`, icon: 'success' });
+              this.loadList();
+            })
+            .catch((err) => {
+              wx.hideLoading();
+              console.error('[survey-manage] 更新状态失败:', err);
+              wx.showToast({ title: '操作失败', icon: 'none' });
+            });
         }
       }
     });
@@ -133,15 +140,17 @@ Page({
             action: 'surveyDelete',
             adminPassword: getAdminPassword(),
             id: id
-          }).then(() => {
-            wx.hideLoading();
-            wx.showToast({ title: '已删除', icon: 'success' });
-            this.loadList();
-          }).catch(err => {
-            wx.hideLoading();
-            console.error('[survey-manage] 删除失败:', err);
-            wx.showToast({ title: '删除失败', icon: 'none' });
-          });
+          })
+            .then(() => {
+              wx.hideLoading();
+              wx.showToast({ title: '已删除', icon: 'success' });
+              this.loadList();
+            })
+            .catch((err) => {
+              wx.hideLoading();
+              console.error('[survey-manage] 删除失败:', err);
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            });
         }
       }
     });

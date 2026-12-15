@@ -114,8 +114,8 @@
 }
 
 .entry-card--admin {
-  background: linear-gradient(135deg, rgba(47,107,79,.12), rgba(189,87,52,.08));
-  border: 1rpx solid rgba(47,107,79,.25);
+  background: linear-gradient(135deg, rgba(47, 107, 79, 0.12), rgba(189, 87, 52, 0.08));
+  border: 1rpx solid rgba(47, 107, 79, 0.25);
 }
 
 .entry-card__title {
@@ -237,8 +237,12 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .modal-container {
@@ -253,8 +257,14 @@
 }
 
 @keyframes slideUp {
-  from { transform: translateY(60rpx); opacity: 0; }
-  to   { transform: translateY(0);     opacity: 1; }
+  from {
+    transform: translateY(60rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .modal-close {

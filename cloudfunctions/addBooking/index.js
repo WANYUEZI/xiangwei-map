@@ -15,10 +15,13 @@ exports.main = async (event, context) => {
 
   // 防重复预约（同一用户 + 同一活动 ID）
   if (event.activityId) {
-    const existing = await db.collection('bookings').where({
-      _openid: openid,
-      activityId: event.activityId
-    }).count();
+    const existing = await db
+      .collection('bookings')
+      .where({
+        _openid: openid,
+        activityId: event.activityId
+      })
+      .count();
 
     if (existing.total > 0) {
       return { code: -2, data: null, msg: '您已预约过此活动' };

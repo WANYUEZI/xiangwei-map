@@ -20,9 +20,11 @@
 }
 .banner-overlay {
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   padding: 24rpx 28rpx;
-  background: linear-gradient(transparent, rgba(0,0,0,0.5));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
 }
 .banner-title {
   color: #fff;
@@ -105,7 +107,6 @@
   border-radius: 999rpx;
   font-size: 27rpx;
   font-weight: 700;
-
 }
 
 .primary-action {
@@ -422,7 +423,6 @@
   z-index: 1;
 }
 
-
 .product-card--red {
   background: #bd5734;
 }
@@ -562,7 +562,6 @@
   font-weight: 800;
 }
 
-
 .route-card,
 .activity-card {
   position: relative;
@@ -619,8 +618,6 @@
   font-weight: 800;
   line-height: 58rpx;
 }
-
-
 
 .activity-card__button {
   background: #bd5734;

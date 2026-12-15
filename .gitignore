@@ -1,4 +1,29 @@
-.superpowers/
+# ---------- 依赖与构建产物 ----------
 node_modules/
-.env.local
+dist/
+build/
+vue-admin/dist/
+generated/
+
+# ---------- 本地/私有配置（含密钥，禁止提交） ----------
+.env
+.env.*
+!.env.example
+project.private.config.json
+web-admin/config.json
+vue-admin/.env.local
+
+# ---------- 系统与编辑器 ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# ---------- 临时目录与缓存 ----------
+__pycache__/
+*.pyc
+.cache/
+.tmp/
+.superpowers/
 .workbuddy/

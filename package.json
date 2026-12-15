@@ -1,0 +1,13 @@
+{
+  "name": "wexin-appset",
+  "version": "1.0.0",
+  "private": true,
+  "description": "乡味地图 — 本地文旅微信小程序（云开发）",
+  "scripts": {
+    "format": "prettier --write \"**/*.{js,json,wxss,vue,md}\"",
+    "format:check": "prettier --check \"**/*.{js,json,wxss,vue,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
