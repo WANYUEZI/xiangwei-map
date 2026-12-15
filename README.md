@@ -1,4 +1,6 @@
-# 乡味地图 · 本地文旅微信小程序
+# 乡味地图 (Xiangwei Map) · 本地文旅微信小程序
+
+[简体中文](README.md) | [English](README.en.md)
 
 一个基于**微信小程序原生框架 + 云开发**的本地文旅导览与预约小程序，附带两个可选的管理后台（原生 Node 服务端 / Vue 3 + Vite 前端）。
 
@@ -31,11 +33,12 @@
 ## 目录结构
 
 ```
-wexin_appset/
+xiangwei-map/
 ├── app.js / app.json / app.wxss      小程序入口与全局配置
 ├── pages/                            小程序页面（每个页面含 .js/.json/.wxml/.wxss）
 ├── utils/                            公共模块
 │   ├── cloud-db.js                   云数据库访问封装
+│   ├── app-config.js                 AppID 与云环境 ID（唯一来源）
 │   └── admin-config.js               管理员默认账号/密码集中配置
 ├── cloudfunctions/                   云函数
 │   ├── getOpenid/                    获取用户 openid
