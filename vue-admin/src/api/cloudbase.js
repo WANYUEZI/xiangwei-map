@@ -66,5 +66,5 @@ export function getLoginMode() {
 }
 
 export function getEnvId() {
-  return 'cloud1-d7gpvtcoj86d9ea28';
+  return import.meta.env.VITE_WX_ENV_ID || 'cloud1-d3gykjonf1d880e6e';
 }

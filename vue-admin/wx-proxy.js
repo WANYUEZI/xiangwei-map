@@ -9,11 +9,16 @@
 import https from 'https';
 
 // ====== 配置 ======
-const APPID = 'wx2f5f9a324d0b9386';
+// 默认值与小程序端保持一致（见 utils/app-config.js），
+// 如需指向其他环境，在 vue-admin/.env.local 中设置 WX_APPID / WX_ENV_ID / WX_APP_SECRET 覆盖
+const DEFAULT_APPID = 'wx30f8f01092217324';
+const DEFAULT_ENV_ID = 'cloud1-d3gykjonf1d880e6e';
+
+let APPID = DEFAULT_APPID;
 // AppSecret 从环境变量读取（vite.config.js 中通过 loadEnv 加载）
 // 获取方式：mp.weixin.qq.com → 开发管理 → 开发设置 → AppSecret
 let APP_SECRET = '';
-const ENV_ID = 'cloud1-d7gpvtcoj86d9ea28';
+let ENV_ID = DEFAULT_ENV_ID;
 const FUNCTION_NAME = 'adminWeb';
 
 // ====== Access Token 缓存 ======
@@ -108,8 +113,10 @@ function readBody(req) {
 }
 
 export function wxProxyPlugin(env = {}) {
-  // 从 Vite 加载的环境变量中读取 AppSecret
+  // 从 Vite 加载的环境变量中读取配置，未配置时回退到默认值
   APP_SECRET = env.WX_APP_SECRET || process.env.WX_APP_SECRET || '';
+  APPID = env.WX_APPID || process.env.WX_APPID || DEFAULT_APPID;
+  ENV_ID = env.WX_ENV_ID || process.env.WX_ENV_ID || DEFAULT_ENV_ID;
 
   return {
     name: 'wx-cloud-proxy',

@@ -1,7 +1,7 @@
 {
-  "env": "your-cloud-env-id",
-  "appid": "your-appid",
+  "env": "cloud1-d3gykjonf1d880e6e",
+  "appid": "wx30f8f01092217324",
   "appsecret": "",
-  "adminPassword": "请设置一个足够复杂的密码",
+  "adminPassword": "",
   "port": 8080
 }

@@ -101,9 +101,9 @@ survey_modal_dismissed
 
 | 变量             | 作用                                   | 使用位置                                                                    |
 | ---------------- | -------------------------------------- | --------------------------------------------------------------------------- |
-| `WX_APPID`       | 小程序 AppID                           | `web-admin/server.js`、`tools/cloud-api-helper.js`                          |
+| `WX_APPID`       | 小程序 AppID                           | `web-admin/server.js`、`vue-admin/wx-proxy.js`、`tools/cloud-api-helper.js` |
 | `WX_APP_SECRET`  | 小程序 AppSecret（**不要提交到仓库**） | `web-admin/server.js`、`tools/cloud-api-helper.js`、`vue-admin/wx-proxy.js` |
-| `WX_ENV_ID`      | 云开发环境 ID                          | `web-admin/server.js`、`tools/cloud-api-helper.js`                          |
+| `WX_ENV_ID`      | 云开发环境 ID                          | `web-admin/server.js`、`vue-admin/wx-proxy.js`、`tools/cloud-api-helper.js` |
 | `ADMIN_PASSWORD` | 管理端密码，云函数中覆盖默认值         | `cloudfunctions/*`、`web-admin/server.js`                                   |
 | `PORT`           | `web-admin` 监听端口，默认 8080        | `web-admin/server.js`                                                       |
 | `VITE_ADMIN_PW`  | `vue-admin` 构建时注入的管理密码       | `vue-admin/src/api/cloudbase.js`                                            |
@@ -138,10 +138,23 @@ npm run format:check
 
 WXML 文件因模板语法特殊，不纳入自动格式化，保持手工对齐。
 
+## 配置基线
+
+全项目统一使用同一套身份配置，改动时按下表逐项核对：
+
+| 配置      | 统一取值                   | 定义位置                                                              |
+| --------- | -------------------------- | --------------------------------------------------------------------- |
+| AppID     | `wx30f8f01092217324`       | `project.config.json`、`utils/app-config.js`、`vue-admin/wx-proxy.js` |
+| 云环境 ID | `cloud1-d3gykjonf1d880e6e` | `utils/app-config.js`（小程序唯一来源）、`vue-admin/wx-proxy.js`      |
+
+- 小程序端的 AppID / 环境 ID 集中定义在 `utils/app-config.js`，`app.js` 引用该常量，不再写死。
+- `project.config.json` 的 `appid` 必须与上表一致（JSON 无法引用 JS 常量，需手工同步）。
+- `cloudfunctions/adminWeb` 使用 `tcb.SYMBOL_CURRENT_ENV`，自动指向它被部署的环境，无需写死。
+- 两个 Web 后台的 AppID / 环境 ID 支持环境变量覆盖（`WX_APPID`、`WX_ENV_ID`），未配置时回退到上表默认值。
+
 ## 已知事项
 
 - `tools/validate-miniapp.js` 是早期的自检脚本，其中「routes 页必须记录已用路线」等断言与当前业务不一致，运行会失败，可按需更新或忽略。
-- 云环境 ID 在 `app.js`、`web-admin/config.json`、`vue-admin/wx-proxy.js` 中各自独立配置，迁移环境时需同步修改。
 
 ## License
 

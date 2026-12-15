@@ -1,4 +1,6 @@
 // app.js — 云开发初始化
+const { CLOUD_ENV_ID } = require('./utils/app-config.js');
+
 App({
   onLaunch() {
     console.log('小程序启动 — 初始化云开发');
@@ -9,11 +11,8 @@ App({
     }
 
     wx.cloud.init({
-      // env 说明：
-      // 1. 开通云开发后，在云开发控制台可以看到环境 ID
-      // 2. 将下面的 'your-env-id' 替换为你的环境 ID
-      // 3. 如果只有一个环境，也可以省略 env 参数
-      env: 'cloud1-d3gykjonf1d880e6e',
+      // 环境 ID 统一定义在 utils/app-config.js，这里不再重复写死
+      env: CLOUD_ENV_ID,
       traceUser: true
     });
 

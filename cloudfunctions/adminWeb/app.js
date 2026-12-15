@@ -9,8 +9,9 @@ const fs = require('fs');
 const path = require('path');
 
 // 初始化 CloudBase SDK（HTTP 函数中使用 @cloudbase/node-sdk）
+// 使用当前部署环境，避免硬编码环境 ID 与小程序端不一致
 const app = tcb.init({
-  env: 'cloud1-d7gpvtcoj86d9ea28'
+  env: tcb.SYMBOL_CURRENT_ENV
 });
 const db = app.database();
 const _ = db.command;

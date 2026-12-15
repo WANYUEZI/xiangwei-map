@@ -19,7 +19,7 @@
       <table>
         <tr>
           <td style="width: 200px">云开发环境</td>
-          <td><code>cloud1-d7gpvtcoj86d9ea28</code></td>
+          <td><code>cloud1-d3gykjonf1d880e6e</code></td>
         </tr>
         <tr>
           <td>云函数</td>
